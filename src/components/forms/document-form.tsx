@@ -26,16 +26,14 @@ import { buildDocumentPayload } from "./shared/document-payload";
 import { saveDocument } from "./shared/save-document";
 import { resolveCustomer, resolveProducts } from "./shared/resolve-document-data";
 import { importInvoicePdf } from "./shared/pdf-import";
+import { ATOMIC_DOCUMENT_KINDS, saveDocumentAtomic, type SavedDocument } from "./shared/save-document-atomic";
 
 const db = supabase as any;
 
 const CUSTOMER_COLUMNS =
   "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email, bank_account_id";
 const PRODUCT_COLUMNS = "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
-const BANK_COLUMNS =
-  "id, bank_name, account_holder_name, account_number, ifsc_code, branch_name, branch_code, upi_id, is_default, is_active";
 const REFERENCE_STALE_MS = 5 * 60 * 1000;
-const BANK_ACCOUNTS_KEY = ["company-bank-accounts"];
 
 const DOCUMENT_NUMBER_LABELS: Record<string, string> = {
   tax_invoice: "Invoice Number",
@@ -45,42 +43,11 @@ const DOCUMENT_NUMBER_LABELS: Record<string, string> = {
   debit_note: "Debit Note Number",
 };
 
-const BANK_SNAPSHOT_FIELDS = [
-  ["bank_name", "bank_name_snapshot"],
-  ["account_holder_name", "bank_account_holder_snapshot"],
-  ["account_number", "bank_account_number_snapshot"],
-  ["ifsc_code", "bank_ifsc_snapshot"],
-  ["branch_name", "bank_branch_snapshot"],
-  ["branch_code", "bank_branch_code_snapshot"],
-  ["upi_id", "bank_upi_id_snapshot"],
-] as const;
-
 const getDocumentNumberLabel = (type: string) => DOCUMENT_NUMBER_LABELS[type] ?? "Document Number";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const addSortedUnique = (list: string[], value: string) => (list.includes(value) ? list : [...list, value].sort());
-
-const fetchBankAccounts = async (): Promise<any[]> => {
-  const { data, error } = await db.from("company_bank_accounts").select(BANK_COLUMNS).eq("is_active", true);
-  if (error) throw error;
-  return data ?? [];
-};
-
-const fetchBankAccountById = async (id: string) => {
-  const { data, error } = await db.from("company_bank_accounts").select(BANK_COLUMNS).eq("id", id).maybeSingle();
-  if (error) throw error;
-  return data;
-};
-
-const buildBankSnapshot = (bank: any, existingInvoice?: Record<string, any>) => {
-  if (!bank) return null;
-  const snapshot: Record<string, any> = { id: bank.id };
-  for (const [field, snapshotField] of BANK_SNAPSHOT_FIELDS) {
-    snapshot[field] = existingInvoice?.[snapshotField] ?? bank[field] ?? null;
-  }
-  return snapshot;
-};
 
 type InvoiceConfigFn = ReturnType<typeof useInvoiceConfig>["cfg"];
 
@@ -313,7 +280,7 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
       setReferenceChallanNumber(inv.reference_challan_number ?? "");
       setReferenceChallanDates(
         (inv.reference_challan_dates as string[] | null) ??
-        (inv.reference_challan_date ? [inv.reference_challan_date] : []),
+          (inv.reference_challan_date ? [inv.reference_challan_date] : []),
       );
     }
     if (isChallan) {
@@ -472,6 +439,66 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
       }
       if (items.length === 0) throw new Error("Add at least one item");
 
+      const buildPayload = (resolved: { id: string; name: string; gst: string | null; address: string | null }) =>
+        buildDocumentPayload({
+          isNote,
+          invoiceType: documentType,
+          invoiceDate,
+          customerId: resolved.id,
+          customerName: resolved.name,
+          customerGst: resolved.gst,
+          customerAddress: resolved.address,
+          workOrder,
+          deliveryMode,
+          contactPerson: nameTyped,
+          contactMobile: custMobile,
+          notes,
+          status,
+          referenceChallanNumber,
+          referenceChallanDates,
+          isChallan,
+          isTaxInvoice,
+          isIGST,
+          challanNumber,
+          documentNumber,
+          poNumber,
+          poDate,
+          challanDates,
+          movementReason,
+          transporterName,
+          placeOfDispatch,
+          placeOfDelivery,
+          totals,
+          freight,
+          packing,
+          otherCharges,
+          transportCharges,
+          deliveryCharges,
+          paymentTerms,
+        });
+
+      if (ATOMIC_DOCUMENT_KINDS.has(documentType)) {
+        return saveDocumentAtomic({
+          supabase,
+          documentType,
+          editId,
+          payload: buildPayload({ id: "", name: custCompany, gst: custGst || null, address: custAddress || null }),
+          items,
+          productTexts,
+          customer: {
+            id: customerId,
+            name: customerText,
+            company: custCompany,
+            address: custAddress,
+            mobile: custMobile,
+            email: custEmail,
+            gst: custGst,
+          },
+          isChallan,
+          imported: !!(isTaxInvoice && (importMode || pdfImported)),
+        });
+      }
+
       const [cust, resolvedItems] = await Promise.all([
         resolveCustomer({
           supabase,
@@ -486,48 +513,13 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
           createdBy: user?.id,
         }),
         resolveProducts({ supabase, items, productTexts, products }),
-        qc.fetchQuery({ queryKey: BANK_ACCOUNTS_KEY, staleTime: REFERENCE_STALE_MS, queryFn: fetchBankAccounts }),
       ]);
 
-      const existingInvoice = isEdit ? (existing?.invoice as Record<string, any> | undefined) : undefined;
-      const linkedBankAccount = await fetchBankAccountById(cust.bank_account_id);
-      const bankSnapshot = buildBankSnapshot(linkedBankAccount, existingInvoice);
-
-      const payload = buildDocumentPayload({
-        isNote,
-        invoiceType: documentType,
-        invoiceDate,
-        customerId: cust.id,
-        customerName: cust.company_name || cust.customer_name,
-        customerGst: cust.gst_number,
-        customerAddress: custAddress.trim() || cust.billing_address,
-        workOrder,
-        deliveryMode,
-        contactPerson: nameTyped,
-        contactMobile: custMobile,
-        notes,
-        status,
-        referenceChallanNumber,
-        referenceChallanDates,
-        isChallan,
-        isTaxInvoice,
-        isIGST,
-        challanNumber,
-        documentNumber,
-        poNumber,
-        poDate,
-        challanDates,
-        movementReason,
-        transporterName,
-        placeOfDispatch,
-        placeOfDelivery,
-        totals,
-        freight,
-        packing,
-        otherCharges,
-        transportCharges,
-        deliveryCharges,
-        paymentTerms,
+      const payload = buildPayload({
+        id: cust.id,
+        name: cust.company_name || cust.customer_name,
+        gst: cust.gst_number,
+        address: custAddress.trim() || cust.billing_address,
       });
 
       return saveDocument({
@@ -546,14 +538,14 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
         isTaxInvoice,
         importMode,
         pdfImported,
-      });
+      }) as Promise<SavedDocument>;
     },
 
     onSuccess: async (inv, status) => {
       qc.invalidateQueries({ queryKey: ["customers-list"] });
       qc.invalidateQueries({ queryKey: ["products-list"] });
 
-      if (isTaxInvoice) {
+      if (isTaxInvoice && !inv.history_logged) {
         const [event, message] = isEdit
           ? (["edited", "Invoice edited"] as const)
           : importMode || pdfImported

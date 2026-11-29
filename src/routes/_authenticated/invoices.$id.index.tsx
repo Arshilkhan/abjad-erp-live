@@ -190,7 +190,6 @@ function InvoiceDetail() {
       "debit_note",
     ];
 
-    // Use the secure database function for invoices and notes.
     if (invoiceBackedKinds.includes(kind)) {
       const { data: newId, error } = await supabase.rpc(
         "duplicate_invoice_document",
