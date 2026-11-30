@@ -235,13 +235,23 @@ function AuthPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="p1">Password</Label>
-                    <button
-                      type="button"
-                      onClick={() => setMode("forgot-email")}
-                      className="text-sm font-medium text-primary hover:underline"
-                    >
-                      Forgot password?
-                    </button>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setMode("forgot-email")}
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        Forgot password
+                      </button>
+                      <h2>|</h2>
+                      <a
+                        href="/privacy-policy"
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        Privacy policy
+                      </a>
+                    </div>
                   </div>
                   <div className="relative">
                     <Input
