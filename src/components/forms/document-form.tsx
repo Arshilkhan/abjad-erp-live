@@ -193,6 +193,7 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
   const [challanDates, setChallanDates] = useState<string[]>([]);
   const [challanDateInput, setChallanDateInput] = useState("");
   const [documentNumber, setDocumentNumber] = useState("");
+  const manuallyEditedDocumentNumberRef = useRef(false);
   const [poNumber, setPoNumber] = useState("");
   const [poDate, setPoDate] = useState("");
   const [workOrder, setWorkOrder] = useState("");
@@ -243,6 +244,53 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     staleTime: REFERENCE_STALE_MS,
     queryFn: async () => (await supabase.from("company_profile").select("state_code").limit(1).maybeSingle()).data,
   });
+
+  const { data: suggestedDocumentNumber } = useQuery({
+    queryKey: ["document-number-suggestion", documentType, invoiceDate],
+    enabled: !isEdit && !importMode && !isChallan && Boolean(invoiceDate),
+    staleTime: 0,
+    queryFn: async () => {
+      const { data: financialYear, error: financialYearError } = await db
+        .from("f_year")
+        .select("id")
+        .lte("start_date", invoiceDate)
+        .gte("end_date", invoiceDate)
+        .maybeSingle();
+
+      if (financialYearError) throw financialYearError;
+      if (!financialYear?.id) {
+        throw new Error(`No financial year is configured for ${invoiceDate}.`);
+      }
+
+      const { data: numbers, error: numbersError } = await db
+        .from(docTable)
+        .select("invoice_number")
+        .eq("invoice_type", documentType)
+        .eq("financial_year_id", financialYear.id);
+
+      if (numbersError) throw numbersError;
+
+      const highestNumber = (numbers ?? []).reduce((highest: number, row: any) => {
+        const value = String(row.invoice_number ?? "").trim();
+        return /^\d{3}$/.test(value) ? Math.max(highest, Number(value)) : highest;
+      }, 0);
+
+      if (highestNumber >= 999) {
+        throw new Error("The three-digit document number limit (999) has been reached for this financial year.");
+      }
+
+      return String(highestNumber + 1).padStart(3, "0");
+    },
+  });
+
+  useEffect(() => {
+    if (
+      isEdit || importMode || pdfImported || isChallan ||
+      manuallyEditedDocumentNumberRef.current || !suggestedDocumentNumber
+    ) return;
+
+    setDocumentNumber(suggestedDocumentNumber);
+  }, [suggestedDocumentNumber, isEdit, importMode, pdfImported, isChallan]);
 
   const { data: existing } = useQuery({
     queryKey: ["invoice-edit", documentType, editId],
@@ -364,6 +412,11 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     const grand = Math.round(preRound);
     return { net, tax, disc, subtotal, grand, round_off: grand - preRound };
   }, [items, freight, packing, otherCharges, transportCharges, deliveryCharges]);
+
+  const handleDocumentNumberChange = useCallback((value: string) => {
+    manuallyEditedDocumentNumberRef.current = true;
+    setDocumentNumber(value);
+  }, []);
 
   const addChallanDate = useCallback(() => {
     if (!challanDateInput) return;
@@ -703,7 +756,7 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
           addChallanDate={addChallanDate}
           handlePdf={handlePdf}
           documentNumber={documentNumber}
-          setDocumentNumber={setDocumentNumber}
+          setDocumentNumber={handleDocumentNumberChange}
           poNumber={poNumber}
           setPoNumber={setPoNumber}
           poDate={poDate}

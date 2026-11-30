@@ -231,13 +231,9 @@ export function DocumentDetails({
               <Input
                 value={documentNumber}
                 onChange={(e) => setDocumentNumber(e.target.value)}
-                placeholder="e.g. AEW/INV/2026-27/001"
                 className="font-mono"
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                Enter the official document number. It must be unique within this document type.
-              </p>
             </div>
           )}
 
@@ -261,7 +257,6 @@ export function DocumentDetails({
                 setCustomerId(opt.id);
                 setCustomerText(opt.label);
               }}
-              placeholder="Type a customer name — new names are saved automatically"
             />
 
             {!customerId && customerText.trim() && (
@@ -285,7 +280,6 @@ export function DocumentDetails({
               rows={2}
               value={custAddress}
               onChange={(e) => setCustAddress(e.target.value)}
-              placeholder="Customer billing address"
             />
           </div>
 
@@ -340,7 +334,6 @@ export function DocumentDetails({
                 <Input
                   value={poNumber}
                   onChange={(e) => setPoNumber(e.target.value)}
-                  placeholder="Enter purchase order number"
                 />
               </div>
               <div className="space-y-1.5">
@@ -356,7 +349,6 @@ export function DocumentDetails({
                 <Input
                   value={referenceChallanNumber}
                   onChange={(e) => setReferenceChallanNumber(e.target.value)}
-                  placeholder="Enter reference challan number"
                 />
               </div>
 
@@ -447,7 +439,6 @@ export function DocumentDetails({
 
                 <Input
                   value={challanNumber}
-                  placeholder="DC-001, DC-002, DC-003"
                   onChange={(e) => setChallanNumber(e.target.value)}
                 />
 

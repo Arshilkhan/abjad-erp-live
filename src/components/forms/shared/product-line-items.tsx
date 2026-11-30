@@ -70,7 +70,7 @@ export function ProductLineItems({
               <tr>
                 <th className="w-10 p-2 text-left">#</th>
                 <th className="w-48 p-2 text-left">Product</th>
-                <th className="w-24 p-2 text-left">HSN</th>
+                <th className="w-24 p-2 text-left">HSN*</th>
                 <th className="p-2 text-left">Description</th>
                 <th className="w-20 p-2 text-right">Qty</th>
                 <th className="w-16 p-2 text-left">UOM</th>
@@ -129,6 +129,7 @@ export function ProductLineItems({
                       <Input
                         className="h-8 font-mono text-xs"
                         value={it.hsn_code}
+                        required
                         onChange={(e) =>
                           setItem(idx, {
                             hsn_code: e.target.value,
@@ -373,6 +374,7 @@ export function ProductLineItems({
                       <Input
                         className="h-9 font-mono text-xs"
                         value={it.hsn_code}
+                        required
                         onChange={(e) =>
                           setItem(idx, {
                             hsn_code: e.target.value,

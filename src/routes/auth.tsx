@@ -56,8 +56,6 @@ function AuthPage() {
   }, []);
 
   useEffect(() => {
-    // Don't redirect during the password-recovery flow: verifyOtp(recovery)
-    // establishes a recovery session which must land on the new-password screen.
     if (!checkingRecoveryRefresh && !loading && user && mode === "signin") nav({ to: "/dashboard" });
   }, [user, loading, mode, nav, checkingRecoveryRefresh]);
 
