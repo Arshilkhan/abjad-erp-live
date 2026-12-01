@@ -1,7 +1,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -38,6 +38,8 @@ import { formatINR, formatDate, billNo } from "@/lib/format";
 import { Plus, RotateCcw, Ban, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/lib/invoice-history";
+import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
 
 export const Route = createFileRoute("/_authenticated/payments")({
   head: () => ({ meta: [{ title: "Payments — ABJAD ERP" }] }),
@@ -137,8 +139,53 @@ function getUnallocatedAmount(payment: Payment, allocations: Allocation[]) {
   );
 }
 
+const ALL_FINANCIAL_YEARS = "__all_financial_years__";
+
 function PaymentsPage() {
   const qc = useQueryClient();
+  const {
+    financialYears,
+    selectedFinancialYearId: defaultFinancialYearId,
+    isLoading: financialYearsLoading,
+  } = useFinancialYears();
+  const [selectedFinancialYearId, setSelectedFinancialYearId] = useState(() =>
+    typeof window !== "undefined"
+      ? window.sessionStorage.getItem("abjad-payments-financial-year") ?? ""
+      : "",
+  );
+
+  // Use the shared hook's active year as the initial default, while keeping
+  // this page's All Financial Years choice independent of other pages.
+  useEffect(() => {
+    const selectedYearExists = financialYears.some(
+      (year) => year.id === selectedFinancialYearId,
+    );
+    if (
+      (!selectedFinancialYearId ||
+        (selectedFinancialYearId !== ALL_FINANCIAL_YEARS && !selectedYearExists)) &&
+      defaultFinancialYearId
+    ) {
+      setSelectedFinancialYearId(defaultFinancialYearId);
+    }
+  }, [
+    defaultFinancialYearId,
+    financialYears,
+    selectedFinancialYearId,
+  ]);
+
+  useEffect(() => {
+    if (selectedFinancialYearId && typeof window !== "undefined") {
+      window.sessionStorage.setItem(
+        "abjad-payments-financial-year",
+        selectedFinancialYearId,
+      );
+    }
+  }, [selectedFinancialYearId]);
+
+  const selectedFinancialYear = financialYears.find(
+    (year) => year.id === selectedFinancialYearId,
+  );
+  const isAllFinancialYears = selectedFinancialYearId === ALL_FINANCIAL_YEARS;
 
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [allocationPayment, setAllocationPayment] = useState<Payment | null>(
@@ -163,94 +210,191 @@ function PaymentsPage() {
   });
 
   const invoicesQuery = useQuery({
-    queryKey: ["outstanding"],
+    queryKey: ["payment-invoices"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("invoices")
-        .select(
-          "id, customer_id, invoice_number, customer_name_snapshot, invoice_date, grand_total, amount_paid, status",
-        )
-        .eq("invoice_type", "tax_invoice")
-        .in("status", ["sent", "partial"])
-        .order("invoice_date", { ascending: true });
+      const pageSize = 1000;
+      const rows: Invoice[] = [];
 
-      if (error) throw error;
-      return (data ?? []) as Invoice[];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from("invoices")
+          .select(
+            "id, customer_id, invoice_number, customer_name_snapshot, invoice_date, grand_total, amount_paid, status",
+          )
+          .eq("invoice_type", "tax_invoice")
+          .in("status", ["sent", "partial", "paid"])
+          .order("invoice_date", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + pageSize - 1);
+
+        if (error) throw error;
+        rows.push(...((data ?? []) as Invoice[]));
+        if (!data || data.length < pageSize) break;
+      }
+
+      return rows;
     },
   });
 
   const paymentsQuery = useQuery({
     queryKey: ["payment-history"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("payments")
-        .select(
-          "id, customer_id, invoice_id, payment_date, amount, mode, reference, notes, status, cancellation_reason, customers(customer_name, company_name)",
-        )
-        .order("payment_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(500);
+      const pageSize = 1000;
+      const rows: Payment[] = [];
 
-      if (error) throw error;
-      return (data ?? []) as unknown as Payment[];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from("payments")
+          .select(
+            "id, customer_id, invoice_id, payment_date, amount, mode, reference, notes, status, cancellation_reason, customers(customer_name, company_name)",
+          )
+          .order("payment_date", { ascending: false })
+          .order("created_at", { ascending: false })
+          .range(from, from + pageSize - 1);
+
+        if (error) throw error;
+        rows.push(...((data ?? []) as unknown as Payment[]));
+        if (!data || data.length < pageSize) break;
+      }
+
+      return rows;
     },
   });
 
   const allocationsQuery = useQuery({
     queryKey: ["payment-allocations"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("payment_allocations")
-        .select(
-          "id, payment_id, invoice_id, allocated_amount, status, reversal_reason, reversed_at, invoices(invoice_number)",
-        );
+      const pageSize = 1000;
+      const rows: Allocation[] = [];
 
-      if (error) throw error;
-      return (data ?? []) as unknown as Allocation[];
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from("payment_allocations")
+          .select(
+            "id, payment_id, invoice_id, allocated_amount, status, reversal_reason, reversed_at, invoices(invoice_number)",
+          )
+          .order("id", { ascending: true })
+          .range(from, from + pageSize - 1);
+
+        if (error) throw error;
+        rows.push(...((data ?? []) as unknown as Allocation[]));
+        if (!data || data.length < pageSize) break;
+      }
+
+      return rows;
     },
   });
 
   const customers = customersQuery.data ?? [];
-  const outstanding = invoicesQuery.data ?? [];
+  const allInvoices = invoicesQuery.data ?? [];
   const payments = paymentsQuery.data ?? [];
   const allocations = allocationsQuery.data ?? [];
 
   const isLoading =
+    financialYearsLoading ||
     customersQuery.isLoading ||
     invoicesQuery.isLoading ||
     paymentsQuery.isLoading ||
     allocationsQuery.isLoading;
 
   const refreshData = () => {
-    void qc.invalidateQueries({ queryKey: ["outstanding"] });
+    void qc.invalidateQueries({ queryKey: ["payment-invoices"] });
     void qc.invalidateQueries({ queryKey: ["payment-history"] });
     void qc.invalidateQueries({ queryKey: ["payment-allocations"] });
     void qc.invalidateQueries({ queryKey: ["invoices"] });
     void qc.invalidateQueries({ queryKey: ["payment-customers"] });
   };
 
+  const financialYearInvoices = useMemo(() => {
+    if (isAllFinancialYears) return allInvoices;
+    if (!selectedFinancialYear) return [];
+
+    return allInvoices.filter(
+      (invoice) =>
+        invoice.invoice_date >= selectedFinancialYear.start_date &&
+        invoice.invoice_date <= selectedFinancialYear.end_date,
+    );
+  }, [allInvoices, isAllFinancialYears, selectedFinancialYear]);
+
+  // Sales are based on finalized tax invoice totals, independent of receipts.
+  const totalSales = financialYearInvoices.reduce(
+    (total, invoice) => total + Number(invoice.grand_total ?? 0),
+    0,
+  );
+
+  const outstanding = financialYearInvoices.filter(
+    (invoice) =>
+      ["sent", "partial"].includes(invoice.status) &&
+      getInvoiceDue(invoice) > 0.009,
+  );
   const totalOutstanding = outstanding.reduce(
     (total, invoice) => total + getInvoiceDue(invoice),
     0,
   );
-
   const overdue = outstanding.filter(
-    (invoice) => invoice.invoice_date < localDate() && getInvoiceDue(invoice) > 0,
+    (invoice) => invoice.invoice_date < localDate(),
   ).length;
 
+  const financialYearInvoiceIds = useMemo(
+    () => new Set(financialYearInvoices.map((invoice) => invoice.id)),
+    [financialYearInvoices],
+  );
+
+  // Unallocated balances belong to the receipt date. Allocated portions
+  // belong to the financial year of the invoice they were applied to.
   const receivedPayments = payments.filter(
     (payment) => payment.status === "received",
   );
-
-  const unallocatedPayments = receivedPayments.filter(
-    (payment) => getUnallocatedAmount(payment, allocations) > 0.009,
-  );
-
+  const unallocatedPayments = receivedPayments.filter((payment) => {
+    const unallocatedAmount = getUnallocatedAmount(payment, allocations);
+    if (unallocatedAmount <= 0.009) return false;
+    if (isAllFinancialYears) return true;
+    if (!selectedFinancialYear) return false;
+    return (
+      payment.payment_date >= selectedFinancialYear.start_date &&
+      payment.payment_date <= selectedFinancialYear.end_date
+    );
+  });
   const totalUnallocated = unallocatedPayments.reduce(
-    (total, payment) =>
-      total + getUnallocatedAmount(payment, allocations),
+    (total, payment) => total + getUnallocatedAmount(payment, allocations),
     0,
   );
+
+  // Allocated portions follow the financial year of their invoice. Only
+  // active allocations from received receipts are counted.
+  const receivedPaymentIds = new Set(receivedPayments.map((payment) => payment.id));
+  const totalAllocatedCollected = allocations.reduce((total, allocation) => {
+    if (
+      allocation.status !== "active" ||
+      !receivedPaymentIds.has(allocation.payment_id) ||
+      !financialYearInvoiceIds.has(allocation.invoice_id)
+    ) {
+      return total;
+    }
+
+    return total + Number(allocation.allocated_amount ?? 0);
+  }, 0);
+
+  // The collected figure combines allocated amounts by invoice FY and the
+  // remaining unallocated balance by the original receipt date.
+  const paymentsCollected = totalAllocatedCollected + totalUnallocated;
+
+  const visibleHistoryPayments = payments.filter((payment) => {
+    if (isAllFinancialYears) return true;
+    if (!selectedFinancialYear) return false;
+
+    const hasAllocationInYear = allocations.some(
+      (allocation) =>
+        allocation.payment_id === payment.id &&
+        financialYearInvoiceIds.has(allocation.invoice_id),
+    );
+    const hasUnallocatedBalanceInYear =
+      getUnallocatedAmount(payment, allocations) > 0.009 &&
+      payment.payment_date >= selectedFinancialYear.start_date &&
+      payment.payment_date <= selectedFinancialYear.end_date;
+
+    return hasAllocationInYear || hasUnallocatedBalanceInYear;
+  });
 
   const openReceipt = () => setReceiptOpen(true);
 
@@ -267,7 +411,26 @@ function PaymentsPage() {
         }
       />
 
-      <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {isAllFinancialYears
+            ? "Showing combined figures across all financial years"
+            : selectedFinancialYear
+              ? `Showing figures for ${selectedFinancialYear.year_label}`
+              : "Loading financial year…"}
+        </p>
+        <FinancialYearSelector
+          financialYears={financialYears}
+          selectedFinancialYearId={selectedFinancialYearId}
+          onChange={setSelectedFinancialYearId}
+          disabled={financialYearsLoading}
+          includeAllOption
+        />
+      </div>
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Stat label="Total Sales" value={formatINR(totalSales)} />
+        <Stat label="Payments Collected" value={formatINR(paymentsCollected)} />
         <Stat
           label="Total Outstanding"
           value={formatINR(totalOutstanding)}
@@ -294,7 +457,7 @@ function PaymentsPage() {
             Unallocated ({unallocatedPayments.length})
           </TabsTrigger>
           <TabsTrigger value="history">
-            Receipt History ({payments.length})
+            Receipt History ({visibleHistoryPayments.length})
           </TabsTrigger>
         </TabsList>
 
@@ -468,7 +631,7 @@ function PaymentsPage() {
                 </TableHeader>
 
                 <TableBody>
-                  {!isLoading && payments.length === 0 && (
+                  {!isLoading && visibleHistoryPayments.length === 0 && (
                     <TableRow>
                       <TableCell
                         colSpan={8}
@@ -479,9 +642,12 @@ function PaymentsPage() {
                     </TableRow>
                   )}
 
-                  {payments.map((payment) => {
+                  {visibleHistoryPayments.map((payment) => {
                     const paymentAllocations = allocations.filter(
-                      (allocation) => allocation.payment_id === payment.id,
+                      (allocation) =>
+                        allocation.payment_id === payment.id &&
+                        (isAllFinancialYears ||
+                          financialYearInvoiceIds.has(allocation.invoice_id)),
                     );
 
                     return (
@@ -499,7 +665,9 @@ function PaymentsPage() {
                         <TableCell>
                           {paymentAllocations.length === 0 ? (
                             <span className="text-xs text-muted-foreground">
-                              Unallocated
+                              {getUnallocatedAmount(payment, allocations) > 0.009
+                                ? "Unallocated balance"
+                                : "No allocations in this financial year"}
                             </span>
                           ) : (
                             <div className="space-y-1">
@@ -600,7 +768,10 @@ function PaymentsPage() {
       {allocationPayment && (
         <AllocatePaymentDialog
           payment={allocationPayment}
-          invoices={outstanding}
+          invoices={allInvoices.filter((invoice) =>
+            ["sent", "partial"].includes(invoice.status) &&
+            getInvoiceDue(invoice) > 0.009
+          )}
           allocations={allocations}
           onClose={() => setAllocationPayment(null)}
           onSaved={refreshData}

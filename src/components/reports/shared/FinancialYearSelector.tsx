@@ -6,6 +6,7 @@ type FinancialYearSelectorProps = {
     onChange: (value: string) => void;
     disabled?: boolean;
     className?: string;
+    includeAllOption?: boolean;
 };
 
 export function FinancialYearSelector({
@@ -14,6 +15,7 @@ export function FinancialYearSelector({
     onChange,
     disabled = false,
     className = "",
+    includeAllOption = false,
 }: FinancialYearSelectorProps) {
     return (
         <div className={`flex items-center gap-3 ${className}`}>
@@ -34,11 +36,16 @@ export function FinancialYearSelector({
                 {financialYears.length === 0 ? (
                     <option value="">No financial years available</option>
                 ) : (
-                    financialYears.map((year) => (
+                    <>
+                    {includeAllOption && (
+                        <option value="__all_financial_years__">All Financial Years</option>
+                    )}
+                    {financialYears.map((year) => (
                         <option key={year.id} value={year.id}>
                             {year.year_label}
                         </option>
-                    ))
+                    ))}
+                    </>
                 )}
             </select>
         </div>
