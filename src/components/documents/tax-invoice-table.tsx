@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Pencil, Ban } from "lucide-react";
+import { Pencil, Ban, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,9 @@ import {
 import { formatINR, formatDate, billNo } from "@/lib/format";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { logInvoiceEvent } from "@/lib/invoice-history";
 
 export const taxInvoiceStatusStyles: Record<string, string> = {
     paid: "bg-[color:oklch(0.92_0.06_155)] text-[color:oklch(0.35_0.14_155)] border-transparent",
@@ -39,6 +42,39 @@ export function TaxInvoiceTable({
     const { canPerform } = useAuth();
     const canCancelTaxInvoice = canPerform("tax_invoice", "cancel");
     const canCreateTaxInvoice = canPerform("tax_invoice", "create");
+
+    const [markingSentId, setMarkingSentId] = useState<string | null>(null);
+
+    const markInvoiceSent = async (invoice: any) => {
+        if (invoice.status !== "draft" || markingSentId) return;
+
+        setMarkingSentId(invoice.id);
+        try {
+            const { error } = await supabase
+                .from("invoices")
+                .update({ status: "sent" })
+                .eq("id", invoice.id)
+                .eq("status", "draft");
+
+            if (error) throw error;
+
+            await logInvoiceEvent(
+                invoice.id,
+                "sent",
+                "Marked as sent from invoice table",
+            );
+
+            toast.success(`Invoice ${billNo(invoice.invoice_number)} marked as sent`);
+            await Promise.all([
+                qc.invalidateQueries({ queryKey: ["invoices"] }),
+                qc.invalidateQueries({ queryKey: ["invoice", "tax_invoice", invoice.id] }),
+            ]);
+        } catch (error: any) {
+            toast.error(error?.message ?? "Could not mark invoice as sent");
+        } finally {
+            setMarkingSentId(null);
+        }
+    };
 
     const [sortField, setSortField] = useState<SortField | null>(() => {
         const saved = localStorage.getItem("abjad-erp-tax-invoice-sort-field");
@@ -279,6 +315,19 @@ export function TaxInvoiceTable({
                                                     <Pencil className="h-3.5 w-3.5" />
                                                 </Link>
                                             </Button>
+
+                                            {r.status === "draft" && (
+                                                <Button
+                                                    size="icon"
+                                                    variant="ghost"
+                                                    title="Mark as sent"
+                                                    aria-label={`Mark invoice ${billNo(r.invoice_number)} as sent`}
+                                                    disabled={markingSentId !== null}
+                                                    onClick={() => markInvoiceSent(r)}
+                                                >
+                                                    <Send className={`h-3.5 w-3.5 ${markingSentId === r.id ? "opacity-50" : ""}`} />
+                                                </Button>
+                                            )}
 
                                             {canCancelTaxInvoice && (
                                                 <CancelInvoiceDialog
