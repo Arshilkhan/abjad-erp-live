@@ -1,4 +1,3 @@
-
 import { amountInWords } from "@/lib/format";
 
 interface BuildDocumentPayloadArgs {
@@ -114,9 +113,7 @@ export function buildDocumentPayload({
     Object.assign(payload, {
       challan_number: challanNumber || null,
       challan_date: challanDates[0] || invoiceDate,
-      challan_dates: challanDates.length
-        ? challanDates
-        : [invoiceDate],
+      challan_dates: challanDates.length ? challanDates : [invoiceDate],
       movement_reason: movementReason || null,
       transporter_name: transporterName.trim() || null,
       place_of_dispatch: placeOfDispatch.trim() || null,

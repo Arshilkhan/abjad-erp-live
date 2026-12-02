@@ -42,7 +42,10 @@ function PrivacyPolicyPage() {
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <a href="https://abjadengineeringworks.in" className="flex min-w-0 items-center gap-3">
+          <a
+            href="https://abjadengineeringworks.in"
+            className="flex min-w-0 items-center gap-3"
+          >
             <img
               src={logo}
               alt="ABJAD Engineering Works"
@@ -52,7 +55,9 @@ function PrivacyPolicyPage() {
               <span className="block text-sm font-semibold tracking-tight">
                 Abjad Engineering Works
               </span>
-              <span className="block text-xs text-muted-foreground">ABJAD ERP</span>
+              <span className="block text-xs text-muted-foreground">
+                ABJAD ERP
+              </span>
             </span>
           </a>
           <Link
@@ -69,7 +74,10 @@ function PrivacyPolicyPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             On this page
           </p>
-          <nav aria-label="Privacy policy sections" className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-1">
+          <nav
+            aria-label="Privacy policy sections"
+            className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 lg:grid-cols-1"
+          >
             {sections.map((section) => (
               <a
                 key={section.id}
@@ -90,9 +98,9 @@ function PrivacyPolicyPage() {
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
               This policy explains how Abjad Engineering Works collects, uses,
-              stores, processes, and protects information when you use ABJAD ERP,
-              including Google account authentication and Google Drive backup
-              functionality.
+              stores, processes, and protects information when you use ABJAD
+              ERP, including Google account authentication and Google Drive
+              backup functionality.
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               <span>Effective date: November 30, 2026</span>
@@ -111,21 +119,27 @@ function PrivacyPolicyPage() {
                 application and its integrations.
               </p>
               <p>
-                <strong>Application:</strong> ABJAD ERP<br />
-                <strong>Organization:</strong> Abjad Engineering Works<br />
+                <strong>Application:</strong> ABJAD ERP
+                <br />
+                <strong>Organization:</strong> Abjad Engineering Works
+                <br />
                 <strong>Website:</strong>{" "}
-                <a href="https://abjadengineeringworks.in">abjadengineeringworks.in</a>
+                <a href="https://abjadengineeringworks.in">
+                  abjadengineeringworks.in
+                </a>
                 <br />
                 <strong>Contact email:</strong>{" "}
-                <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>
+                <a href="mailto:abjadenggworks@gmail.com">
+                  abjadenggworks@gmail.com
+                </a>
               </p>
             </section>
 
             <section id="information-we-collect">
               <h2>2. Information We Collect</h2>
               <p>
-                Depending on the features used, ABJAD ERP may collect and process
-                the following categories of information.
+                Depending on the features used, ABJAD ERP may collect and
+                process the following categories of information.
               </p>
               <h3>2.1 Account and authentication information</h3>
               <ul>
@@ -163,13 +177,21 @@ function PrivacyPolicyPage() {
                 <li>Provide and maintain ERP functionality.</li>
                 <li>Authenticate users and manage accounts.</li>
                 <li>Manage business transactions and operational records.</li>
-                <li>Maintain customer, supplier, product, and inventory information.</li>
+                <li>
+                  Maintain customer, supplier, product, and inventory
+                  information.
+                </li>
                 <li>Generate business documents and reports.</li>
                 <li>Enforce role-based access permissions.</li>
                 <li>Provide document backup and recovery functionality.</li>
                 <li>Maintain application security.</li>
-                <li>Diagnose technical issues and improve system reliability.</li>
-                <li>Provide additional features, including AI-enabled functionality where available.</li>
+                <li>
+                  Diagnose technical issues and improve system reliability.
+                </li>
+                <li>
+                  Provide additional features, including AI-enabled
+                  functionality where available.
+                </li>
               </ul>
             </section>
 
@@ -177,24 +199,30 @@ function PrivacyPolicyPage() {
               <h2>4. Google Account Authentication and Google Drive</h2>
               <h3>4.1 Google account authentication</h3>
               <p>
-                Users may use their own Google accounts to authenticate or connect
-                to ABJAD ERP. Google authentication is handled through Google's
-                official OAuth authorization process. ABJAD ERP does not request
-                or collect users' Google account passwords.
+                Users may use their own Google accounts to authenticate or
+                connect to ABJAD ERP. Google authentication is handled through
+                Google's official OAuth authorization process. ABJAD ERP does
+                not request or collect users' Google account passwords.
               </p>
               <h3>4.2 Google Drive document backup</h3>
               <p>
-                ABJAD ERP allows users to back up business documents generated or
-                maintained within the ERP to their respective connected Google
-                Drive accounts. The backup functionality covers ERP documents
-                and files. It does not include a complete database backup,
-                database tables, or the underlying Supabase database.
+                ABJAD ERP allows users to back up business documents generated
+                or maintained within the ERP to their respective connected
+                Google Drive accounts. The backup functionality covers ERP
+                documents and files. It does not include a complete database
+                backup, database tables, or the underlying Supabase database.
               </p>
-              <p>Depending on the functionality used and permissions granted, Google Drive access may be used to:</p>
+              <p>
+                Depending on the functionality used and permissions granted,
+                Google Drive access may be used to:
+              </p>
               <ul>
                 <li>Connect to the user's authorized Google Drive account.</li>
                 <li>Create or upload ERP document backup files.</li>
-                <li>Access previously created backup files when restoration is required.</li>
+                <li>
+                  Access previously created backup files when restoration is
+                  required.
+                </li>
                 <li>Manage application-related backup files.</li>
               </ul>
               <p>
@@ -215,8 +243,8 @@ function PrivacyPolicyPage() {
                 circumstances permitted by Google's policies, including user
                 consent, security investigations, legal requirements, or other
                 permitted operational purposes. ABJAD's use and transfer of
-                information received from Google APIs will comply with the Google
-                API Services User Data Policy, including its Limited Use
+                information received from Google APIs will comply with the
+                Google API Services User Data Policy, including its Limited Use
                 requirements.
               </p>
               <h3>4.4 Google Drive backup retention and revocation</h3>
@@ -227,9 +255,13 @@ function PrivacyPolicyPage() {
                 automatically delete previously uploaded backup files.
               </p>
               <p>
-                Users can review or revoke ABJAD ERP's Google account permissions
-                at{" "}
-                <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
+                Users can review or revoke ABJAD ERP's Google account
+                permissions at{" "}
+                <a
+                  href="https://myaccount.google.com/permissions"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Google Account permissions
                 </a>
                 . Users should separately manage and delete backup files from
@@ -249,8 +281,8 @@ function PrivacyPolicyPage() {
                 The application also uses supporting infrastructure and services
                 for deployment, hosting, communication, scheduled operations,
                 and application functionality. Access to information is
-                controlled through applicable authentication, authorization,
-                and database security mechanisms.
+                controlled through applicable authentication, authorization, and
+                database security mechanisms.
               </p>
               <p>
                 ABJAD takes reasonable technical and organizational measures to
@@ -266,15 +298,40 @@ function PrivacyPolicyPage() {
                 maintain its functionality. These services include:
               </p>
               <ul>
-                <li><strong>Supabase:</strong> Database hosting and related infrastructure.</li>
-                <li><strong>Vercel:</strong> Application hosting, deployment, and infrastructure.</li>
-                <li><strong>Render:</strong> Supporting application services and infrastructure.</li>
-                <li><strong>Resend:</strong> Email delivery and communication.</li>
-                <li><strong>Google:</strong> Account authentication and Google Drive integration.</li>
-                <li><strong>Google Gemini:</strong> AI-enabled application functionality.</li>
-                <li><strong>Groq:</strong> AI-enabled application functionality.</li>
-                <li><strong>OpenRouter:</strong> Access to AI models and related functionality.</li>
-                <li><strong>Scheduled job services (CRON):</strong> Automated and scheduled application operations.</li>
+                <li>
+                  <strong>Supabase:</strong> Database hosting and related
+                  infrastructure.
+                </li>
+                <li>
+                  <strong>Vercel:</strong> Application hosting, deployment, and
+                  infrastructure.
+                </li>
+                <li>
+                  <strong>Render:</strong> Supporting application services and
+                  infrastructure.
+                </li>
+                <li>
+                  <strong>Resend:</strong> Email delivery and communication.
+                </li>
+                <li>
+                  <strong>Google:</strong> Account authentication and Google
+                  Drive integration.
+                </li>
+                <li>
+                  <strong>Google Gemini:</strong> AI-enabled application
+                  functionality.
+                </li>
+                <li>
+                  <strong>Groq:</strong> AI-enabled application functionality.
+                </li>
+                <li>
+                  <strong>OpenRouter:</strong> Access to AI models and related
+                  functionality.
+                </li>
+                <li>
+                  <strong>Scheduled job services (CRON):</strong> Automated and
+                  scheduled application operations.
+                </li>
               </ul>
               <p>
                 Depending on the feature being used, relevant information may be
@@ -289,7 +346,11 @@ function PrivacyPolicyPage() {
 
             <section id="sharing">
               <h2>7. Information Sharing</h2>
-              <p>ABJAD does not sell personal or business information. Information may be shared with or processed by service providers when necessary to:</p>
+              <p>
+                ABJAD does not sell personal or business information.
+                Information may be shared with or processed by service providers
+                when necessary to:
+              </p>
               <ul>
                 <li>Operate and maintain ABJAD ERP.</li>
                 <li>Provide database and hosting infrastructure.</li>
@@ -308,8 +369,8 @@ function PrivacyPolicyPage() {
             <section id="retention-deletion">
               <h2>8. Data Retention and Deletion</h2>
               <p>
-                ABJAD retains information for as long as necessary to provide ERP
-                services, maintain business records, meet applicable legal
+                ABJAD retains information for as long as necessary to provide
+                ERP services, maintain business records, meet applicable legal
                 obligations, and resolve disputes.
               </p>
               <h3>8.1 ERP account deletion</h3>
@@ -339,7 +400,10 @@ function PrivacyPolicyPage() {
 
             <section id="security">
               <h2>9. Security Measures</h2>
-              <p>ABJAD takes reasonable steps to protect information processed through ABJAD ERP. Security measures may include:</p>
+              <p>
+                ABJAD takes reasonable steps to protect information processed
+                through ABJAD ERP. Security measures may include:
+              </p>
               <ul>
                 <li>Secure HTTPS communication.</li>
                 <li>Authentication and authorization controls.</li>
@@ -362,26 +426,76 @@ function PrivacyPolicyPage() {
                 <li>Request access to their personal information.</li>
                 <li>Request correction of inaccurate information.</li>
                 <li>Request deletion of eligible personal information.</li>
-                <li>Raise concerns about the processing of their information.</li>
+                <li>
+                  Raise concerns about the processing of their information.
+                </li>
                 <li>Revoke optional third-party integrations.</li>
-                <li>Request clarification about how their information is used.</li>
+                <li>
+                  Request clarification about how their information is used.
+                </li>
               </ul>
               <p>
                 Privacy-related requests can be submitted to{" "}
-                <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>.
-                Account deletion requests must be handled by the ABJAD Super Admin.
+                <a href="mailto:abjadenggworks@gmail.com">
+                  abjadenggworks@gmail.com
+                </a>
+                . Account deletion requests must be handled by the ABJAD Super
+                Admin.
               </p>
             </section>
 
             <section id="third-party-policies">
               <h2>11. Third-Party Privacy Policies</h2>
-              <p>The following third-party privacy policies may be relevant when using ABJAD ERP:</p>
+              <p>
+                The following third-party privacy policies may be relevant when
+                using ABJAD ERP:
+              </p>
               <ul>
-                <li><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google Privacy Policy</a></li>
-                <li><a href="https://supabase.com/privacy" target="_blank" rel="noreferrer">Supabase Privacy Policy</a></li>
-                <li><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noreferrer">Vercel Privacy Policy</a></li>
-                <li><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">Resend Privacy Policy</a></li>
-                <li><a href="https://render.com/privacy" target="_blank" rel="noreferrer">Render Privacy Policy</a></li>
+                <li>
+                  <a
+                    href="https://policies.google.com/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Google Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://supabase.com/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Supabase Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://vercel.com/legal/privacy-policy"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Vercel Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://resend.com/legal/privacy-policy"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Resend Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://render.com/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Render Privacy Policy
+                  </a>
+                </li>
               </ul>
               <p>
                 Other AI service providers may have their own applicable privacy
@@ -393,8 +507,8 @@ function PrivacyPolicyPage() {
               <h2>12. Children's Privacy</h2>
               <p>
                 ABJAD ERP is intended for business and organizational use and is
-                not designed for children. We do not knowingly collect children's
-                personal information in violation of applicable laws.
+                not designed for children. We do not knowingly collect
+                children's personal information in violation of applicable laws.
               </p>
             </section>
 
@@ -419,15 +533,23 @@ function PrivacyPolicyPage() {
                 <p className="font-semibold">ABJAD ENGINEERING WORKS</p>
                 <p className="mt-1 text-sm text-muted-foreground">ABJAD ERP</p>
                 <p className="mt-4 text-sm leading-6">
-                  Unit 08, G-Wing, Udyog Bhavan-02,<br />
-                  MIDC, Ambarnath, Thane – 421506,<br />
+                  Unit 08, G-Wing, Udyog Bhavan-02,
+                  <br />
+                  MIDC, Ambarnath, Thane – 421506,
+                  <br />
                   Maharashtra, India.
                 </p>
                 <p className="mt-4 text-sm">
-                  <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>
+                  <a href="mailto:abjadenggworks@gmail.com">
+                    abjadenggworks@gmail.com
+                  </a>
                 </p>
                 <p className="mt-1 text-sm">
-                  <a href="https://abjadengineerinworks.in" target="_blank" rel="noreferrer">
+                  <a
+                    href="https://abjadengineerinworks.in"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     abjadengineerinworks.in
                   </a>
                 </p>
@@ -436,7 +558,8 @@ function PrivacyPolicyPage() {
           </div>
 
           <footer className="border-t border-border py-6 text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Abjad Engineering Works. All rights reserved.
+            © {new Date().getFullYear()} Abjad Engineering Works. All rights
+            reserved.
           </footer>
         </article>
       </div>

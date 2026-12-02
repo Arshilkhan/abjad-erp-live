@@ -1,4 +1,3 @@
-
 import type { Dispatch, SetStateAction } from "react";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -105,10 +104,7 @@ function buildIdIndex(rows: any[], nameFields: string[]): Map<string, string> {
 }
 
 /** Calls setter only when the value is truthy. */
-function applyIfPresent<T>(
-  setter: Setter<T>,
-  value: T | undefined | null
-) {
+function applyIfPresent<T>(setter: Setter<T>, value: T | undefined | null) {
   if (value) setter(value);
 }
 
@@ -252,7 +248,7 @@ export async function importInvoicePdf({
 
     const count = importedItems.length;
     toast.success(
-      `Imported ${count} line item${count === 1 ? "" : "s"} from the document.`
+      `Imported ${count} line item${count === 1 ? "" : "s"} from the document.`,
     );
   } catch (e: any) {
     toast.error(e?.message || "Could not read that document.");

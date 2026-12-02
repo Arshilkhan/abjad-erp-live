@@ -1,14 +1,9 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PANELS } from "@/lib/panels";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
-type DocumentAction =
-  | "create"
-  | "duplicate"
-  | "cancel"
-  | "download_pdf";
+type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 
 type DocumentPermissions = Record<SalesDocumentKind, DocumentAction[]>;
 
@@ -23,9 +18,7 @@ const DOCUMENT_PANEL_MAP: Record<SalesDocumentKind, string> = {
   debit_note: "credit-debit-notes",
 };
 
-const DOCUMENT_KINDS = Object.keys(
-  DOCUMENT_PANEL_MAP
-) as SalesDocumentKind[];
+const DOCUMENT_KINDS = Object.keys(DOCUMENT_PANEL_MAP) as SalesDocumentKind[];
 
 const DOCUMENT_ACTIONS: DocumentAction[] = [
   "create",
@@ -34,10 +27,7 @@ const DOCUMENT_ACTIONS: DocumentAction[] = [
   "download_pdf",
 ];
 
-async function assertAdmin(context: {
-  supabase: any;
-  userId: string;
-}) {
+async function assertAdmin(context: { supabase: any; userId: string }) {
   const [superAdmin, admin] = await Promise.all([
     context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -76,7 +66,7 @@ function validatePanels(panels: string[]): string[] {
 
 function validateDocumentPermissions(
   panels: string[],
-  permissions: DocumentPermissionsInput
+  permissions: DocumentPermissionsInput,
 ) {
   const result: {
     document_kind: SalesDocumentKind;
@@ -121,30 +111,22 @@ export const listAppUsers = createServerFn({ method: "GET" })
 
     const { supabase } = context;
 
-    const [
-      profilesResult,
-      rolesResult,
-      panelsResult,
-      actionsResult,
-    ] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, full_name, email, created_at")
-        .order("created_at"),
+    const [profilesResult, rolesResult, panelsResult, actionsResult] =
+      await Promise.all([
+        supabase
+          .from("profiles")
+          .select("id, full_name, email, created_at")
+          .order("created_at"),
 
-      supabase
-        .from("user_roles")
-        .select("user_id, role"),
+        supabase.from("user_roles").select("user_id, role"),
 
-      supabase
-        .from("user_panel_permissions")
-        .select("user_id, panel"),
+        supabase.from("user_panel_permissions").select("user_id, panel"),
 
-      // Temporary any cast until Supabase types are regenerated.
-      (supabase as any)
-        .from("user_document_action_permissions")
-        .select("user_id, document_kind, action"),
-    ]);
+        // Temporary any cast until Supabase types are regenerated.
+        (supabase as any)
+          .from("user_document_action_permissions")
+          .select("user_id, document_kind, action"),
+      ]);
 
     if (profilesResult.error) throw new Error(profilesResult.error.message);
     if (rolesResult.error) throw new Error(rolesResult.error.message);
@@ -217,14 +199,13 @@ export const createAppUser = createServerFn({ method: "POST" })
         ...input,
         panels: validatePanels(input.panels),
       };
-    }
+    },
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context as any);
 
-    const { supabaseAdmin } = await import(
-      "@/integrations/supabase/client.server"
-    );
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
 
     const { data: created, error: createError } =
       await supabaseAdmin.auth.admin.createUser({
@@ -252,17 +233,15 @@ export const createAppUser = createServerFn({ method: "POST" })
       throw new Error(profileError.message);
     }
 
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .upsert(
-        {
-          user_id: userId,
-          role: "viewer",
-        },
-        {
-          onConflict: "user_id,role",
-        }
-      );
+    const { error: roleError } = await supabaseAdmin.from("user_roles").upsert(
+      {
+        user_id: userId,
+        role: "viewer",
+      },
+      {
+        onConflict: "user_id,role",
+      },
+    );
 
     if (roleError) {
       throw new Error(roleError.message);
@@ -275,7 +254,7 @@ export const createAppUser = createServerFn({ method: "POST" })
           data.panels.map((panel) => ({
             user_id: userId,
             panel,
-          }))
+          })),
         );
 
       if (panelError) {
@@ -303,7 +282,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
 
       const documentPermissions = validateDocumentPermissions(
         panels,
-        input.documentPermissions ?? {}
+        input.documentPermissions ?? {},
       );
 
       return {
@@ -311,14 +290,13 @@ export const setUserPanels = createServerFn({ method: "POST" })
         panels,
         documentPermissions,
       };
-    }
+    },
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context as any);
 
-    const { supabaseAdmin } = await import(
-      "@/integrations/supabase/client.server"
-    );
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
 
     const adminDb = supabaseAdmin as any;
 
@@ -339,7 +317,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
           data.panels.map((panel) => ({
             user_id: data.userId,
             panel,
-          }))
+          })),
         );
 
       if (insertPanelsError) {
@@ -365,7 +343,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
             user_id: data.userId,
             document_kind: permission.document_kind,
             action: permission.action,
-          }))
+          })),
         );
 
       if (insertActionsError) {
@@ -392,13 +370,10 @@ export const deleteAppUser = createServerFn({ method: "POST" })
       throw new Error("You cannot delete your own account");
     }
 
-    const { supabaseAdmin } = await import(
-      "@/integrations/supabase/client.server"
-    );
+    const { supabaseAdmin } =
+      await import("@/integrations/supabase/client.server");
 
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(
-      data.userId
-    );
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
 
     if (error) throw new Error(error.message);
 

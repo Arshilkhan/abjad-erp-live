@@ -7,12 +7,14 @@ export const Route = createFileRoute("/_authenticated/challans/")({
       { title: "Delivery Challans — ABJAD ERP" },
       {
         name: "description",
-        content: "Every delivery challan issued to customers, filed in one place.",
+        content:
+          "Every delivery challan issued to customers, filed in one place.",
       },
       { property: "og:title", content: "Delivery Challans — ABJAD ERP" },
       {
         property: "og:description",
-        content: "Every delivery challan issued to customers, filed in one place.",
+        content:
+          "Every delivery challan issued to customers, filed in one place.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -1,11 +1,4 @@
-
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 
@@ -80,17 +73,12 @@ export function TypeaheadInput({
     const spaceAbove = rect.top - gap - edgePadding;
 
     const openAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
-    const availableSpace = Math.max(
-      100,
-      openAbove ? spaceAbove : spaceBelow,
-    );
+    const availableSpace = Math.max(100, openAbove ? spaceAbove : spaceBelow);
 
     const maxHeight = Math.min(320, availableSpace);
 
     setPosition({
-      top: openAbove
-        ? rect.top - gap - maxHeight
-        : rect.bottom + gap,
+      top: openAbove ? rect.top - gap - maxHeight : rect.bottom + gap,
       left: rect.left,
       width: Math.max(rect.width, 220),
       maxHeight,

@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -121,8 +120,7 @@ function getAllocatedAmount(payment: Payment, allocations: Allocation[]) {
   return allocations
     .filter(
       (allocation) =>
-        allocation.payment_id === payment.id &&
-        allocation.status === "active",
+        allocation.payment_id === payment.id && allocation.status === "active",
     )
     .reduce(
       (total, allocation) => total + Number(allocation.allocated_amount),
@@ -150,7 +148,7 @@ function PaymentsPage() {
   } = useFinancialYears();
   const [selectedFinancialYearId, setSelectedFinancialYearId] = useState(() =>
     typeof window !== "undefined"
-      ? window.sessionStorage.getItem("abjad-payments-financial-year") ?? ""
+      ? (window.sessionStorage.getItem("abjad-payments-financial-year") ?? "")
       : "",
   );
 
@@ -162,16 +160,13 @@ function PaymentsPage() {
     );
     if (
       (!selectedFinancialYearId ||
-        (selectedFinancialYearId !== ALL_FINANCIAL_YEARS && !selectedYearExists)) &&
+        (selectedFinancialYearId !== ALL_FINANCIAL_YEARS &&
+          !selectedYearExists)) &&
       defaultFinancialYearId
     ) {
       setSelectedFinancialYearId(defaultFinancialYearId);
     }
-  }, [
-    defaultFinancialYearId,
-    financialYears,
-    selectedFinancialYearId,
-  ]);
+  }, [defaultFinancialYearId, financialYears, selectedFinancialYearId]);
 
   useEffect(() => {
     if (selectedFinancialYearId && typeof window !== "undefined") {
@@ -362,7 +357,9 @@ function PaymentsPage() {
 
   // Allocated portions follow the financial year of their invoice. Only
   // active allocations from received receipts are counted.
-  const receivedPaymentIds = new Set(receivedPayments.map((payment) => payment.id));
+  const receivedPaymentIds = new Set(
+    receivedPayments.map((payment) => payment.id),
+  );
   const totalAllocatedCollected = allocations.reduce((total, allocation) => {
     if (
       allocation.status !== "active" ||
@@ -511,7 +508,9 @@ function PaymentsPage() {
                         <TableCell>
                           {invoice.customer_name_snapshot ?? "—"}
                         </TableCell>
-                        <TableCell>{formatDate(invoice.invoice_date)}</TableCell>
+                        <TableCell>
+                          {formatDate(invoice.invoice_date)}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatINR(invoice.grand_total)}
                         </TableCell>
@@ -576,7 +575,9 @@ function PaymentsPage() {
 
                     return (
                       <TableRow key={payment.id}>
-                        <TableCell>{formatDate(payment.payment_date)}</TableCell>
+                        <TableCell>
+                          {formatDate(payment.payment_date)}
+                        </TableCell>
                         <TableCell>
                           {getCustomerName(payment.customers)}
                         </TableCell>
@@ -652,7 +653,9 @@ function PaymentsPage() {
 
                     return (
                       <TableRow key={payment.id}>
-                        <TableCell>{formatDate(payment.payment_date)}</TableCell>
+                        <TableCell>
+                          {formatDate(payment.payment_date)}
+                        </TableCell>
                         <TableCell>
                           {getCustomerName(payment.customers)}
                         </TableCell>
@@ -665,7 +668,8 @@ function PaymentsPage() {
                         <TableCell>
                           {paymentAllocations.length === 0 ? (
                             <span className="text-xs text-muted-foreground">
-                              {getUnallocatedAmount(payment, allocations) > 0.009
+                              {getUnallocatedAmount(payment, allocations) >
+                              0.009
                                 ? "Unallocated balance"
                                 : "No allocations in this financial year"}
                             </span>
@@ -677,14 +681,19 @@ function PaymentsPage() {
                                   className="flex flex-wrap items-center gap-1 text-xs"
                                 >
                                   <span className="font-mono">
-                                    {billNo(allocation.invoices?.invoice_number)}
+                                    {billNo(
+                                      allocation.invoices?.invoice_number,
+                                    )}
                                   </span>
                                   <span className="text-muted-foreground">
                                     {formatINR(allocation.allocated_amount)}
                                   </span>
 
                                   {allocation.status === "reversed" ? (
-                                    <Badge variant="outline" className="text-[9px]">
+                                    <Badge
+                                      variant="outline"
+                                      className="text-[9px]"
+                                    >
                                       Reversed
                                     </Badge>
                                   ) : (
@@ -693,7 +702,9 @@ function PaymentsPage() {
                                       variant="ghost"
                                       className="h-6 px-2"
                                       title="Reverse allocation"
-                                      onClick={() => setReversalAllocation(allocation)}
+                                      onClick={() =>
+                                        setReversalAllocation(allocation)
+                                      }
                                     >
                                       <RotateCcw className="h-3 w-3" />
                                     </Button>
@@ -723,23 +734,19 @@ function PaymentsPage() {
                             <div className="flex justify-end gap-1">
                               {getUnallocatedAmount(payment, allocations) >
                                 0.009 && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() =>
-                                      setAllocationPayment(payment)
-                                    }
-                                  >
-                                    Allocate
-                                  </Button>
-                                )}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setAllocationPayment(payment)}
+                                >
+                                  Allocate
+                                </Button>
+                              )}
                               <Button
                                 size="icon"
                                 variant="ghost"
                                 title="Cancel receipt"
-                                onClick={() =>
-                                  setCancellationPayment(payment)
-                                }
+                                onClick={() => setCancellationPayment(payment)}
                               >
                                 <Ban className="h-4 w-4 text-destructive" />
                               </Button>
@@ -768,9 +775,10 @@ function PaymentsPage() {
       {allocationPayment && (
         <AllocatePaymentDialog
           payment={allocationPayment}
-          invoices={allInvoices.filter((invoice) =>
-            ["sent", "partial"].includes(invoice.status) &&
-            getInvoiceDue(invoice) > 0.009
+          invoices={allInvoices.filter(
+            (invoice) =>
+              ["sent", "partial"].includes(invoice.status) &&
+              getInvoiceDue(invoice) > 0.009,
           )}
           allocations={allocations}
           onClose={() => setAllocationPayment(null)}
@@ -862,7 +870,10 @@ function RecordReceiptDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !value && !saving && onClose()}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => !value && !saving && onClose()}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Record Customer Receipt</DialogTitle>
@@ -966,19 +977,15 @@ function RecordReceiptDialog({
               Receipt allocation
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              This receipt will be recorded against the customer only.
-              It will not automatically be applied to any invoice.
-              You can allocate it to one or more invoices afterwards.
+              This receipt will be recorded against the customer only. It will
+              not automatically be applied to any invoice. You can allocate it
+              to one or more invoices afterwards.
             </p>
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button onClick={save} disabled={saving}>
@@ -1011,8 +1018,7 @@ function AllocatePaymentDialog({
 
   const customerInvoices = invoices.filter(
     (invoice) =>
-      invoice.customer_id === payment.customer_id &&
-      getInvoiceDue(invoice) > 0,
+      invoice.customer_id === payment.customer_id && getInvoiceDue(invoice) > 0,
   );
 
   const selectedInvoice = customerInvoices.find(
@@ -1027,9 +1033,7 @@ function AllocatePaymentDialog({
     const invoice = customerInvoices.find((item) => item.id === id);
 
     if (invoice) {
-      setAmount(
-        Math.min(remaining, getInvoiceDue(invoice)).toFixed(2),
-      );
+      setAmount(Math.min(remaining, getInvoiceDue(invoice)).toFixed(2));
     } else {
       setAmount("");
     }
@@ -1065,13 +1069,11 @@ function AllocatePaymentDialog({
     setSaving(true);
 
     try {
-      const { error } = await supabase
-        .from("payment_allocations")
-        .insert({
-          payment_id: payment.id,
-          invoice_id: invoiceId,
-          allocated_amount: parsedAmount,
-        });
+      const { error } = await supabase.from("payment_allocations").insert({
+        payment_id: payment.id,
+        invoice_id: invoiceId,
+        allocated_amount: parsedAmount,
+      });
 
       if (error) throw error;
 
@@ -1114,9 +1116,7 @@ function AllocatePaymentDialog({
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Receipt Amount</span>
-              <span className="tabular-nums">
-                {formatINR(payment.amount)}
-              </span>
+              <span className="tabular-nums">{formatINR(payment.amount)}</span>
             </div>
             <div className="mt-1 flex justify-between font-semibold">
               <span>Available to Allocate</span>
@@ -1183,11 +1183,7 @@ function AllocatePaymentDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button
@@ -1288,11 +1284,7 @@ function ReverseAllocationDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button
@@ -1325,8 +1317,7 @@ function CancelPaymentDialog({
 
   const activeAllocations = allocations.filter(
     (allocation) =>
-      allocation.payment_id === payment.id &&
-      allocation.status === "active",
+      allocation.payment_id === payment.id && allocation.status === "active",
   );
 
   const cancel = async () => {
@@ -1362,7 +1353,9 @@ function CancelPaymentDialog({
         );
       }
 
-      toast.success("Receipt cancelled. Its allocations are no longer counted as paid.");
+      toast.success(
+        "Receipt cancelled. Its allocations are no longer counted as paid.",
+      );
       onSaved();
       onClose();
     } catch (error: any) {
@@ -1387,9 +1380,7 @@ function CancelPaymentDialog({
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Receipt Amount</span>
-              <span className="font-semibold">
-                {formatINR(payment.amount)}
-              </span>
+              <span className="font-semibold">{formatINR(payment.amount)}</span>
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Active Allocations</span>
@@ -1415,11 +1406,7 @@ function CancelPaymentDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Keep Receipt
           </Button>
           <Button
@@ -1447,8 +1434,9 @@ function Stat({
   return (
     <Card className="relative overflow-hidden">
       <div
-        className={`absolute inset-y-0 left-0 w-1 ${accent === "warning" ? "bg-warning" : "bg-primary"
-          }`}
+        className={`absolute inset-y-0 left-0 w-1 ${
+          accent === "warning" ? "bg-warning" : "bg-primary"
+        }`}
       />
       <CardContent className="p-5">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

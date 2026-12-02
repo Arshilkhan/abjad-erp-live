@@ -1,4 +1,3 @@
-
 import type { ReactNode } from "react";
 import { ReportDateRange } from "./ReportDateRange";
 
@@ -26,19 +25,10 @@ export function ReportToolbar({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       {hasDateRange && (
-        <ReportDateRange
-          from={from}
-          to={to}
-          onFrom={onFrom}
-          onTo={onTo}
-        />
+        <ReportDateRange from={from} to={to} onFrom={onFrom} onTo={onTo} />
       )}
 
-      {actions && (
-        <div className="flex items-center gap-2">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
   );
 }

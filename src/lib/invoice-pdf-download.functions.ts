@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -13,30 +12,18 @@ export const downloadInvoicePdf = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 
-    const { fetchSalesDocument } = await import(
-      "./sales-document-fetch.server"
-    );
+    const { fetchSalesDocument } =
+      await import("./sales-document-fetch.server");
 
-    const doc = await fetchSalesDocument(
-      supabase,
-      data.invoiceId,
-      data.kind,
-    );
+    const doc = await fetchSalesDocument(supabase, data.invoiceId, data.kind);
 
     if (!doc) {
       throw new Error("Document not found");
     }
 
-    const {
-      invoice,
-      items,
-      company,
-      customerBankAccount,
-    } = doc;
+    const { invoice, items, company, customerBankAccount } = doc;
 
-    const { buildInvoicePdf } = await import(
-      "./invoice-pdf-build.server"
-    );
+    const { buildInvoicePdf } = await import("./invoice-pdf-build.server");
 
     const pdfBytes = await buildInvoicePdf(
       invoice,

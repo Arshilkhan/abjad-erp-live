@@ -10,16 +10,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_ROLES } from "@/lib/panels";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
-export type DocumentAction =
-  | "create"
-  | "duplicate"
-  | "cancel"
-  | "download_pdf";
+export type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 
-export type DocumentPermissions = Record<
-  SalesDocumentKind,
-  DocumentAction[]
->;
+export type DocumentPermissions = Record<SalesDocumentKind, DocumentAction[]>;
 
 const DOCUMENT_PANEL_MAP: Record<SalesDocumentKind, string> = {
   tax_invoice: "invoices",
@@ -50,7 +43,7 @@ interface AuthCtx {
   canAccess: (panel: string) => boolean;
   canPerform: (
     documentKind: SalesDocumentKind,
-    action: DocumentAction
+    action: DocumentAction,
   ) => boolean;
   refreshAccess: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -66,8 +59,8 @@ const Ctx = createContext<AuthCtx>({
   isAdmin: false,
   canAccess: () => false,
   canPerform: () => false,
-  refreshAccess: async () => { },
-  signOut: async () => { },
+  refreshAccess: async () => {},
+  signOut: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -129,7 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ) {
             nextPermissions[kind].push(action);
           }
-        });
+        },
+      );
     }
 
     setRoles(nextRoles);
@@ -210,12 +204,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAdmin = roles.some((role) => ADMIN_ROLES.includes(role));
 
-  const canAccess = (panel: string) =>
-    isAdmin || panels.includes(panel);
+  const canAccess = (panel: string) => isAdmin || panels.includes(panel);
 
   const canPerform = (
     documentKind: SalesDocumentKind,
-    action: DocumentAction
+    action: DocumentAction,
   ) => {
     if (isAdmin) return true;
 

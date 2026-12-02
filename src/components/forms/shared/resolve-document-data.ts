@@ -1,4 +1,3 @@
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LineItem } from "./types";
 
@@ -139,8 +138,7 @@ export async function resolveProducts({
     }
 
     const match = products.find(
-      (p: any) =>
-        (p.product_name ?? "").toLowerCase() === typed.toLowerCase(),
+      (p: any) => (p.product_name ?? "").toLowerCase() === typed.toLowerCase(),
     );
 
     if (match) {

@@ -1,4 +1,4 @@
-import * as React from 'react'
+import * as React from "react";
 
 import {
   Body,
@@ -9,12 +9,12 @@ import {
   Html,
   Preview,
   Text,
-} from '@react-email/components'
+} from "@react-email/components";
 
 interface RecoveryEmailProps {
-  siteName: string
-  confirmationUrl: string
-  token: string
+  siteName: string;
+  confirmationUrl: string;
+  token: string;
 }
 
 export const RecoveryEmail = ({
@@ -49,46 +49,46 @@ export const RecoveryEmail = ({
       </Container>
     </Body>
   </Html>
-)
+);
 
-export default RecoveryEmail
+export default RecoveryEmail;
 
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
+const main = { backgroundColor: "#ffffff", fontFamily: "Arial, sans-serif" };
+const container = { padding: "20px 25px" };
 const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
+  fontSize: "22px",
+  fontWeight: "bold" as const,
+  color: "#000000",
+  margin: "0 0 20px",
+};
 const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
+  fontSize: "14px",
+  color: "#55575d",
+  lineHeight: "1.5",
+  margin: "0 0 25px",
+};
 const button = {
-  backgroundColor: '#000000',
-  color: '#ffffff',
-  fontSize: '14px',
-  border: '1px solid #000000',
-  borderRadius: '8px',
-  padding: '12px 20px',
-  textDecoration: 'none',
-}
+  backgroundColor: "#000000",
+  color: "#ffffff",
+  fontSize: "14px",
+  border: "1px solid #000000",
+  borderRadius: "8px",
+  padding: "12px 20px",
+  textDecoration: "none",
+};
 const codeBox = {
-  fontSize: '32px',
-  fontWeight: 'bold' as const,
-  letterSpacing: '8px',
-  textAlign: 'center' as const,
-  color: '#000000',
-  backgroundColor: '#f4f4f5',
-  border: '1px solid #e4e4e7',
-  borderRadius: '8px',
-  padding: '16px 0',
-  margin: '0 0 25px',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+  fontSize: "32px",
+  fontWeight: "bold" as const,
+  letterSpacing: "8px",
+  textAlign: "center" as const,
+  color: "#000000",
+  backgroundColor: "#f4f4f5",
+  border: "1px solid #e4e4e7",
+  borderRadius: "8px",
+  padding: "16px 0",
+  margin: "0 0 25px",
+};
+const footer = { fontSize: "12px", color: "#999999", margin: "30px 0 0" };
 // Rendered as a text child, which React may HTML-escape: keep this CSS free of >, &, and quotes.
 const darkModeCss = `
   @media (prefers-color-scheme: dark) {
@@ -96,4 +96,4 @@ const darkModeCss = `
   }
   [data-ogsc] .dm-btn { background-color: #ffffff !important; color: #000000 !important; }
   [data-ogsb] .dm-btn { background-color: #ffffff !important; color: #000000 !important; }
-`
+`;

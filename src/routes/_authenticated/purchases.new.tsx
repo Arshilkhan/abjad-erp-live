@@ -8,7 +8,10 @@ export const Route = createFileRoute("/_authenticated/purchases/new")({
       { title: "New Purchase Order — ABJAD ERP" },
       { name: "description", content: "Create a new vendor purchase order." },
       { property: "og:title", content: "New Purchase Order — ABJAD ERP" },
-      { property: "og:description", content: "Create a new vendor purchase order." },
+      {
+        property: "og:description",
+        content: "Create a new vendor purchase order.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -26,11 +29,5 @@ function NewPurchaseOrderPage() {
     await returnToPurchases();
   };
 
-  return (
-    <NewPODialog
-      open
-      onClose={returnToPurchases}
-      onSaved={handleSaved}
-    />
-  );
+  return <NewPODialog open onClose={returnToPurchases} onSaved={handleSaved} />;
 }

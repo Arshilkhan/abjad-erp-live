@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatINR } from "@/lib/format";
@@ -20,22 +19,20 @@ export function StockReport() {
   const { data: rows = [] } = useQuery({
     queryKey: ["rep-stock"],
     queryFn: async () =>
-      (await supabase
-        .from("products")
-        .select(
-          "product_code, name, hsn_code, current_stock, min_stock, unit_price, uom",
-        )
-        .order("name")).data ?? [],
+      (
+        await supabase
+          .from("products")
+          .select(
+            "product_code, name, hsn_code, current_stock, min_stock, unit_price, uom",
+          )
+          .order("name")
+      ).data ?? [],
   });
 
   const enriched = rows.map((row: any) => ({
     ...row,
-    value:
-      Number(row.current_stock ?? 0) *
-      Number(row.unit_price ?? 0),
-    low:
-      Number(row.current_stock ?? 0) <=
-      Number(row.min_stock ?? 0),
+    value: Number(row.current_stock ?? 0) * Number(row.unit_price ?? 0),
+    low: Number(row.current_stock ?? 0) <= Number(row.min_stock ?? 0),
   }));
 
   const totalValue = enriched.reduce(
@@ -50,9 +47,7 @@ export function StockReport() {
         <Button
           size="sm"
           variant="outline"
-          onClick={() =>
-            downloadCSV(`stock_${today()}.csv`, enriched)
-          }
+          onClick={() => downloadCSV(`stock_${today()}.csv`, enriched)}
         >
           <Download className="mr-1 h-4 w-4" />
           CSV
@@ -85,19 +80,14 @@ export function StockReport() {
             )}
 
             {enriched.map((row: any, index: number) => (
-              <TableRow
-                key={index}
-                className={row.low ? "bg-warning/5" : ""}
-              >
+              <TableRow key={index} className={row.low ? "bg-warning/5" : ""}>
                 <TableCell className="font-mono text-xs">
                   {row.product_code}
                 </TableCell>
                 <TableCell>
                   {row.name}
                   {row.low && (
-                    <span className="ml-2 text-xs text-warning">
-                      ● low
-                    </span>
+                    <span className="ml-2 text-xs text-warning">● low</span>
                   )}
                 </TableCell>
                 <TableCell className="font-mono text-xs">

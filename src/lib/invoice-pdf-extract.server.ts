@@ -108,7 +108,8 @@ export type ExtractedInvoice = {
   items: ExtractedItem[];
 };
 
-const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
+const GEMINI_ENDPOINT =
+  "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const GROQ_RESPONSES_ENDPOINT = "https://api.groq.com/openai/v1/responses";
 const OPENROUTER_RESPONSES_ENDPOINT = "https://openrouter.ai/api/v1/responses";
@@ -166,7 +167,9 @@ function normalize(raw: any): ExtractedInvoice {
 
   return {
     reference_challan_number: str(raw?.reference_challan_number),
-    reference_challan_dates: dates(raw?.reference_challan_dates ?? raw?.reference_challan_date),
+    reference_challan_dates: dates(
+      raw?.reference_challan_dates ?? raw?.reference_challan_date,
+    ),
     customer_name: customerName,
     customer_address: str(raw?.customer_address),
     company_name: customerName || str(raw?.company_name),
@@ -198,8 +201,7 @@ function parseContent(content: string): ExtractedInvoice {
     if (direct && typeof direct === "object" && !Array.isArray(direct)) {
       return normalize(direct);
     }
-  } catch {
-  }
+  } catch {}
 
   const match = content.match(JSON_OBJECT);
   if (!match) {
@@ -241,14 +243,20 @@ function apiError(status: number, body: string): ProviderError {
   return new ProviderError(message, status);
 }
 
-const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 const isPermanentProviderError = (error: unknown): boolean =>
   error instanceof ProviderError && PERMANENT_STATUSES.has(error.status);
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function withTransientRetry<T>(operation: () => Promise<T>, provider: string, model: string): Promise<T> {
+async function withTransientRetry<T>(
+  operation: () => Promise<T>,
+  provider: string,
+  model: string,
+): Promise<T> {
   try {
     return await operation();
   } catch (error) {
@@ -256,13 +264,19 @@ async function withTransientRetry<T>(operation: () => Promise<T>, provider: stri
     if (error instanceof ProviderError && NO_RETRY_STATUSES.has(error.status)) {
       throw error;
     }
-    console.warn(`[Invoice AI] ${provider}/${model} failed; retrying once:`, errorMessage(error));
+    console.warn(
+      `[Invoice AI] ${provider}/${model} failed; retrying once:`,
+      errorMessage(error),
+    );
     await sleep(RETRY_DELAY_MS);
     return operation();
   }
 }
 
-function getModelList(configuredValue: string | undefined, defaults: string[]): string[] {
+function getModelList(
+  configuredValue: string | undefined,
+  defaults: string[],
+): string[] {
   const configured = configuredValue
     ?.split(",")
     .map((model) => model.trim())
@@ -271,9 +285,13 @@ function getModelList(configuredValue: string | undefined, defaults: string[]): 
   return [...new Set(configured?.length ? configured : defaults)];
 }
 
-const stripDataUrl = (fileData: string) => fileData.slice(fileData.indexOf(",") + 1);
+const stripDataUrl = (fileData: string) =>
+  fileData.slice(fileData.indexOf(",") + 1);
 
-async function extractWordText(fileData: string, extension: "doc" | "docx"): Promise<string> {
+async function extractWordText(
+  fileData: string,
+  extension: "doc" | "docx",
+): Promise<string> {
   const buffer = Buffer.from(stripDataUrl(fileData), "base64");
 
   if (extension === "docx") {
@@ -291,7 +309,11 @@ async function extractWordText(fileData: string, extension: "doc" | "docx"): Pro
   const { default: WordExtractor } = await import("word-extractor");
   const document = await new WordExtractor().extract(buffer);
 
-  const text = [document.getHeaders({ includeFooters: true }), document.getBody(), document.getFooters()]
+  const text = [
+    document.getHeaders({ includeFooters: true }),
+    document.getBody(),
+    document.getFooters(),
+  ]
     .filter(Boolean)
     .join("\n\n")
     .trim();
@@ -326,7 +348,11 @@ function buildGeminiBody(fileData: string, wordText?: string): string {
   });
 }
 
-async function extractWithGemini(body: string, apiKey: string, model: string): Promise<ExtractedInvoice> {
+async function extractWithGemini(
+  body: string,
+  apiKey: string,
+  model: string,
+): Promise<ExtractedInvoice> {
   const res = await fetch(`${GEMINI_ENDPOINT}/${model}:generateContent`, {
     method: "POST",
     headers: {
@@ -350,9 +376,11 @@ async function extractWithGemini(body: string, apiKey: string, model: string): P
   return parseContent(content);
 }
 
-
 function getResponsesOutputText(response: any): string {
-  if (typeof response?.output_text === "string" && response.output_text.trim()) {
+  if (
+    typeof response?.output_text === "string" &&
+    response.output_text.trim()
+  ) {
     return response.output_text;
   }
 
@@ -479,7 +507,6 @@ async function extractWithOpenRouter(
   return parseContent(output);
 }
 
-
 export async function extractInvoiceFromFile(
   fileData: string,
   fileName: string,
@@ -546,8 +573,7 @@ export async function extractInvoiceFromFile(
   // 2. Groq — Word documents only
   // Groq's Responses API accepts text and images, not direct PDF files.
   if (wordText && groqKey) {
-    const groqModel =
-      process.env["GROQ_MODEL"] || DEFAULT_GROQ_MODEL;
+    const groqModel = process.env["GROQ_MODEL"] || DEFAULT_GROQ_MODEL;
 
     try {
       console.info(`[Invoice AI] Trying Groq fallback: ${groqModel}`);

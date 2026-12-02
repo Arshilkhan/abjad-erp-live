@@ -1,12 +1,7 @@
-
 import { sortByInvoiceNumber } from "./shared/invoice-sort";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  formatINR,
-  formatDate,
-  billNo,
-} from "@/lib/format";
+import { formatINR, formatDate, billNo } from "@/lib/format";
 import {
   Table,
   TableBody,
@@ -28,35 +23,30 @@ interface ReportDateProps {
   onTo: (value: string) => void;
 }
 
-export function OutstandingReport({
-  from,
-  to,
-  onFrom,
-  onTo,
-}: ReportDateProps) {
+export function OutstandingReport({ from, to, onFrom, onTo }: ReportDateProps) {
   const { data: rows = [] } = useQuery({
     queryKey: ["rep-outstanding"],
     queryFn: async () =>
-      (await supabase
-        .from("invoices")
-        .select(
-          "invoice_number, invoice_date, customer_name_snapshot, grand_total, amount_paid, status",
-        )
-        .in("status", ["sent", "partial"])
-        .order("invoice_date")).data ?? [],
+      (
+        await supabase
+          .from("invoices")
+          .select(
+            "invoice_number, invoice_date, customer_name_snapshot, grand_total, amount_paid, status",
+          )
+          .in("status", ["sent", "partial"])
+          .order("invoice_date")
+      ).data ?? [],
   });
 
   const sortedRows = sortByInvoiceNumber(rows);
 
   const enriched = sortedRows.map((row: any) => {
-    const due =
-      Number(row.grand_total) - Number(row.amount_paid);
+    const due = Number(row.grand_total) - Number(row.amount_paid);
 
     const days = Math.max(
       0,
       Math.floor(
-        (Date.now() - new Date(row.invoice_date).getTime()) /
-        86400000,
+        (Date.now() - new Date(row.invoice_date).getTime()) / 86400000,
       ),
     );
 
@@ -70,9 +60,7 @@ export function OutstandingReport({
         <Button
           size="sm"
           variant="outline"
-          onClick={() =>
-            downloadCSV(`outstanding_${today()}.csv`, enriched)
-          }
+          onClick={() => downloadCSV(`outstanding_${today()}.csv`, enriched)}
         >
           <Download className="mr-1 h-4 w-4" />
           CSV
@@ -122,10 +110,9 @@ export function OutstandingReport({
                   {formatINR(row.due)}
                 </TableCell>
                 <TableCell
-                  className={`text-right ${row.days > 30
-                    ? "text-warning font-semibold"
-                    : ""
-                    }`}
+                  className={`text-right ${
+                    row.days > 30 ? "text-warning font-semibold" : ""
+                  }`}
                 >
                   {row.days}d
                 </TableCell>

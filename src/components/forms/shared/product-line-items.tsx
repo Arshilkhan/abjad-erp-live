@@ -1,10 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -76,9 +71,7 @@ export function ProductLineItems({
                 <th className="w-16 p-2 text-left">UOM</th>
 
                 {isChallan ? (
-                  <th className="w-40 p-2 text-left">
-                    Serial / Batch No.
-                  </th>
+                  <th className="w-40 p-2 text-left">Serial / Batch No.</th>
                 ) : (
                   <>
                     <th className="w-24 p-2 text-right">Rate</th>
@@ -209,11 +202,7 @@ export function ProductLineItems({
                               className="h-8 min-w-0 text-right tabular-nums"
                               type="number"
                               min={0}
-                              max={
-                                it.discount_mode === "pct"
-                                  ? 100
-                                  : undefined
-                              }
+                              max={it.discount_mode === "pct" ? 100 : undefined}
                               step="0.01"
                               value={it.discount_value}
                               aria-label={`Discount value for item ${it.sr_no}`}
@@ -467,9 +456,7 @@ export function ProductLineItems({
                             className="h-9 min-w-0 flex-1 tabular-nums"
                             type="number"
                             min={0}
-                            max={
-                              it.discount_mode === "pct" ? 100 : undefined
-                            }
+                            max={it.discount_mode === "pct" ? 100 : undefined}
                             step="0.01"
                             value={it.discount_value}
                             aria-label={`Discount value for item ${it.sr_no}`}

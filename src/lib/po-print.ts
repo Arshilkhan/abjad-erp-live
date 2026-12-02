@@ -11,11 +11,19 @@ const esc = (v: any) =>
 const nl2br = (v: any) => esc(v).replace(/\n/g, "<br/>");
 
 /** Builds a Tally-style Purchase Order HTML document (A4, print ready). */
-export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Record<string, any> | null): string {
+export function buildPOHtml(
+  po: any,
+  items: any[],
+  company: Company,
+  vendor?: Record<string, any> | null,
+): string {
   const companyBlock = [
     esc(company?.name ?? "Company"),
     nl2br(company?.address),
-    [company?.city, company?.state, company?.pincode].filter(Boolean).map(esc).join(", "),
+    [company?.city, company?.state, company?.pincode]
+      .filter(Boolean)
+      .map(esc)
+      .join(", "),
     company?.email ? `E-Mail : ${esc(company.email)}` : "",
   ]
     .filter(Boolean)
@@ -30,7 +38,10 @@ export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Re
     .filter(Boolean)
     .join("<br/>");
 
-  const taxTotal = Number(po.igst_amount ?? 0) + Number(po.cgst_amount ?? 0) + Number(po.sgst_amount ?? 0);
+  const taxTotal =
+    Number(po.igst_amount ?? 0) +
+    Number(po.cgst_amount ?? 0) +
+    Number(po.sgst_amount ?? 0);
   const qtyTotal = items.reduce((a, i) => a + Number(i.quantity ?? 0), 0);
 
   const rows = items
@@ -162,14 +173,21 @@ export function printPOHtml(html: string) {
 }
 
 /** Builds a mailto: link forwarding the PO to the vendor. */
-export function buildPOMailto(po: any, vendorEmail: string, companyName?: string | null) {
-  const subject = `Purchase Order ${po.po_number} — ${companyName ?? ""}`.trim();
+export function buildPOMailto(
+  po: any,
+  vendorEmail: string,
+  companyName?: string | null,
+) {
+  const subject =
+    `Purchase Order ${po.po_number} — ${companyName ?? ""}`.trim();
   const body = [
     `Dear ${po.vendor_name_snapshot ?? "Supplier"},`,
     "",
     `Please find our Purchase Order ${po.po_number} dated ${formatDate(po.po_date)}.`,
     `Order value: ${formatINR(po.grand_total)}`,
-    po.expected_date ? `Expected delivery: ${formatDate(po.expected_date)}` : "",
+    po.expected_date
+      ? `Expected delivery: ${formatDate(po.expected_date)}`
+      : "",
     "",
     "The purchase order PDF is attached.",
     "",

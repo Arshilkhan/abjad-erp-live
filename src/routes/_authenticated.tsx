@@ -1,4 +1,3 @@
-
 import {
   createFileRoute,
   Outlet,
@@ -143,7 +142,10 @@ function AuthedLayout() {
 
                     {canCreateCreditNote && (
                       <DropdownMenuItem asChild>
-                        <Link to="/credit-debit-notes/new" search={{ kind: "credit_note" }}>
+                        <Link
+                          to="/credit-debit-notes/new"
+                          search={{ kind: "credit_note" }}
+                        >
                           <FileText /> New Credit Note
                         </Link>
                       </DropdownMenuItem>
@@ -151,7 +153,10 @@ function AuthedLayout() {
 
                     {canCreateDebitNote && (
                       <DropdownMenuItem asChild>
-                        <Link to="/credit-debit-notes/new" search={{ kind: "debit_note" }}>
+                        <Link
+                          to="/credit-debit-notes/new"
+                          search={{ kind: "debit_note" }}
+                        >
                           <FileText /> New Debit Note
                         </Link>
                       </DropdownMenuItem>

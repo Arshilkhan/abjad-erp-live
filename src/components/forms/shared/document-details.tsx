@@ -34,7 +34,7 @@ interface InvoiceSettings {
 }
 
 interface DocumentDetailsProps {
-  isNote: boolean
+  isNote: boolean;
   referenceChallanNumber: string;
   referenceChallanDates: string[];
   referenceChallanDateInput: string;
@@ -167,7 +167,11 @@ export function DocumentDetails({
       <Card className="lg:col-span-2">
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="text-base">
-            {isChallan ? "Delivery Challan Details" : isNote ? `${docLabel} Details` : "Invoice Details"}
+            {isChallan
+              ? "Delivery Challan Details"
+              : isNote
+                ? `${docLabel} Details`
+                : "Invoice Details"}
           </CardTitle>
 
           {!isEdit && isTaxInvoice && (
@@ -318,7 +322,11 @@ export function DocumentDetails({
 
           <div className="space-y-1.5">
             <Label className="text-xs">
-              {isChallan ? "Delivery Challan Date" : isNote ? `${docLabel} Date` : "Date"}
+              {isChallan
+                ? "Delivery Challan Date"
+                : isNote
+                  ? `${docLabel} Date`
+                  : "Date"}
             </Label>
             <Input
               type="date"
@@ -359,7 +367,9 @@ export function DocumentDetails({
                   <Input
                     type="date"
                     value={referenceChallanDateInput}
-                    onChange={(e) => setReferenceChallanDateInput(e.target.value)}
+                    onChange={(e) =>
+                      setReferenceChallanDateInput(e.target.value)
+                    }
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
@@ -392,7 +402,7 @@ export function DocumentDetails({
                           className="text-muted-foreground hover:text-destructive"
                           onClick={() =>
                             setReferenceChallanDates((prev) =>
-                              prev.filter((x) => x !== d)
+                              prev.filter((x) => x !== d),
                             )
                           }
                         >
@@ -410,10 +420,7 @@ export function DocumentDetails({
             <div className="col-span-2 space-y-1.5">
               <Label className="text-xs">Reason for Movement</Label>
 
-              <Select
-                value={movementReason}
-                onValueChange={setMovementReason}
-              >
+              <Select value={movementReason} onValueChange={setMovementReason}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -557,16 +564,12 @@ export function DocumentDetails({
                 </div>
 
                 <div className="mt-2 rounded bg-secondary px-2 py-1 text-xs font-medium">
-                  {isIGST
-                    ? "Inter-state → IGST"
-                    : "Intra-state → SGST + CGST"}
+                  {isIGST ? "Inter-state → IGST" : "Intra-state → SGST + CGST"}
                 </div>
               </>
             ) : customerText.trim() ? (
               <>
-                <div className="font-medium">
-                  {custCompany || customerText}
-                </div>
+                <div className="font-medium">{custCompany || customerText}</div>
 
                 <div className="text-xs text-muted-foreground">
                   New customer — saved when you save this invoice.
@@ -574,9 +577,7 @@ export function DocumentDetails({
 
                 <div className="pt-2 text-xs">
                   <span className="text-muted-foreground">GST:</span>{" "}
-                  <span className="font-mono">
-                    {custGst || "—"}
-                  </span>
+                  <span className="font-mono">{custGst || "—"}</span>
                 </div>
 
                 <div className="text-xs">

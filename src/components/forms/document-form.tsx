@@ -1,4 +1,7 @@
-import { salesDocumentConfig, type SalesDocumentKind } from "@/lib/sales-documents";
+import {
+  salesDocumentConfig,
+  type SalesDocumentKind,
+} from "@/lib/sales-documents";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +18,11 @@ import { ArrowLeft } from "lucide-react";
 import { formatINR, amountInWords } from "@/lib/format";
 import { logInvoiceEvent } from "@/lib/invoice-history";
 import { useInvoiceConfig } from "@/lib/invoice-config";
-import { computeItem, emptyItem, type LineItem } from "@/components/forms/shared/types";
+import {
+  computeItem,
+  emptyItem,
+  type LineItem,
+} from "@/components/forms/shared/types";
 import { Row, ChargeRow } from "@/components/forms/shared/totals-section";
 import { ProductLineItems } from "@/components/forms/shared/product-line-items";
 import { DocumentDetails } from "@/components/forms/shared/document-details";
@@ -24,15 +31,22 @@ import { DocumentFormCore } from "@/components/forms/shared/document-form-core";
 import { getDocumentFormConfig } from "./shared/document-config";
 import { buildDocumentPayload } from "./shared/document-payload";
 import { saveDocument } from "./shared/save-document";
-import { resolveCustomer, resolveProducts } from "./shared/resolve-document-data";
+import {
+  resolveCustomer,
+  resolveProducts,
+} from "./shared/resolve-document-data";
 import { importInvoicePdf } from "./shared/pdf-import";
-import { ATOMIC_DOCUMENT_KINDS, saveDocumentAtomic, type SavedDocument } from "./shared/save-document-atomic";
-
-const db = supabase as any;
+import {
+  ATOMIC_DOCUMENT_KINDS,
+  saveDocumentAtomic,
+  type SavedDocument,
+} from "./shared/save-document-atomic";
+import { hydrateDocumentForm } from "./shared/hydrate-document-form";
 
 const CUSTOMER_COLUMNS =
-  "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email, bank_account_id";
-const PRODUCT_COLUMNS = "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
+  "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email";
+const PRODUCT_COLUMNS =
+  "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
 const REFERENCE_STALE_MS = 5 * 60 * 1000;
 
 const DOCUMENT_NUMBER_LABELS: Record<string, string> = {
@@ -43,11 +57,13 @@ const DOCUMENT_NUMBER_LABELS: Record<string, string> = {
   debit_note: "Debit Note Number",
 };
 
-const getDocumentNumberLabel = (type: string) => DOCUMENT_NUMBER_LABELS[type] ?? "Document Number";
+const getDocumentNumberLabel = (type: string) =>
+  DOCUMENT_NUMBER_LABELS[type] ?? "Document Number";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-const addSortedUnique = (list: string[], value: string) => (list.includes(value) ? list : [...list, value].sort());
+const addSortedUnique = (list: string[], value: string) =>
+  list.includes(value) ? list : [...list, value].sort();
 
 type InvoiceConfigFn = ReturnType<typeof useInvoiceConfig>["cfg"];
 
@@ -57,7 +73,13 @@ interface TotalsCardProps {
   isIGST: boolean;
   isTaxInvoice: boolean;
   cfg: InvoiceConfigFn;
-  totals: { net: number; tax: number; subtotal: number; grand: number; round_off: number };
+  totals: {
+    net: number;
+    tax: number;
+    subtotal: number;
+    grand: number;
+    round_off: number;
+  };
   freight: number;
   packing: number;
   otherCharges: number;
@@ -97,7 +119,12 @@ const TotalsCard = memo(function TotalsCard({
       <CardContent className="space-y-2 text-sm">
         <Row label="Net Value" value={formatINR(totals.net)} />
 
-        <ChargeRow config={cfg("freight_charges")} fallbackLabel="Freight" value={freight} onChange={setFreight} />
+        <ChargeRow
+          config={cfg("freight_charges")}
+          fallbackLabel="Freight"
+          value={freight}
+          onChange={setFreight}
+        />
 
         {isTaxInvoice && (
           <>
@@ -148,7 +175,9 @@ const TotalsCard = memo(function TotalsCard({
           <span className="tabular-nums">{formatINR(totals.grand)}</span>
         </div>
 
-        <p className="pt-1 text-xs italic text-muted-foreground">{amountInWords(totals.grand)}</p>
+        <p className="pt-1 text-xs italic text-muted-foreground">
+          {amountInWords(totals.grand)}
+        </p>
       </CardContent>
     </Card>
   );
@@ -160,7 +189,11 @@ export interface DocumentFormProps {
   documentType?: SalesDocumentKind;
 }
 
-export function DocumentForm({ editId, importMode, documentType = "tax_invoice" }: DocumentFormProps) {
+export function DocumentForm({
+  editId,
+  importMode,
+  documentType = "tax_invoice",
+}: DocumentFormProps) {
   const formConfig = getDocumentFormConfig(documentType);
   const docCfg = salesDocumentConfig(documentType);
   const docTable = docCfg.table as "invoices";
@@ -187,8 +220,11 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
   const [custGst, setCustGst] = useState("");
 
   const [referenceChallanNumber, setReferenceChallanNumber] = useState("");
-  const [referenceChallanDates, setReferenceChallanDates] = useState<string[]>([]);
-  const [referenceChallanDateInput, setReferenceChallanDateInput] = useState("");
+  const [referenceChallanDates, setReferenceChallanDates] = useState<string[]>(
+    [],
+  );
+  const [referenceChallanDateInput, setReferenceChallanDateInput] =
+    useState("");
   const [challanNumber, setChallanNumber] = useState("");
   const [challanDates, setChallanDates] = useState<string[]>([]);
   const [challanDateInput, setChallanDateInput] = useState("");
@@ -224,25 +260,42 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     queryKey: ["customers-list"],
     staleTime: REFERENCE_STALE_MS,
     queryFn: async () => {
-      const { data, error } = await db.from("customers").select(CUSTOMER_COLUMNS);
+      const { data, error } = await supabase
+        .from("customers")
+        .select(CUSTOMER_COLUMNS);
       if (error) throw error;
-      return (data ?? []) as any[];
+      return data ?? [];
     },
   });
   const { data: products = [] } = useQuery({
     queryKey: ["products-list"],
     staleTime: REFERENCE_STALE_MS,
-    queryFn: async () => (await supabase.from("products").select(PRODUCT_COLUMNS)).data ?? [],
+    queryFn: async () =>
+      (await supabase.from("products").select(PRODUCT_COLUMNS)).data ?? [],
   });
   const { data: settings } = useQuery({
     queryKey: ["invoice-settings"],
     staleTime: REFERENCE_STALE_MS,
-    queryFn: async () => (await supabase.from("invoice_settings").select("*").limit(1).maybeSingle()).data,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("invoice_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle()
+      ).data,
   });
   const { data: company } = useQuery({
     queryKey: ["company"],
     staleTime: REFERENCE_STALE_MS,
-    queryFn: async () => (await supabase.from("company_profile").select("state_code").limit(1).maybeSingle()).data,
+    queryFn: async () =>
+      (
+        await supabase
+          .from("company_profile")
+          .select("state_code")
+          .limit(1)
+          .maybeSingle()
+      ).data,
   });
 
   const { data: suggestedDocumentNumber } = useQuery({
@@ -250,7 +303,7 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     enabled: !isEdit && !importMode && !isChallan && Boolean(invoiceDate),
     staleTime: 0,
     queryFn: async () => {
-      const { data: financialYear, error: financialYearError } = await db
+      const { data: financialYear, error: financialYearError } = await supabase
         .from("f_year")
         .select("id")
         .lte("start_date", invoiceDate)
@@ -262,7 +315,7 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
         throw new Error(`No financial year is configured for ${invoiceDate}.`);
       }
 
-      const { data: numbers, error: numbersError } = await db
+      const { data: numbers, error: numbersError } = await supabase
         .from(docTable)
         .select("invoice_number")
         .eq("invoice_type", documentType)
@@ -270,13 +323,17 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
 
       if (numbersError) throw numbersError;
 
-      const highestNumber = (numbers ?? []).reduce((highest: number, row: any) => {
+      const highestNumber = (numbers ?? []).reduce((highest: number, row) => {
         const value = String(row.invoice_number ?? "").trim();
-        return /^\d{3}$/.test(value) ? Math.max(highest, Number(value)) : highest;
+        return /^\d{3}$/.test(value)
+          ? Math.max(highest, Number(value))
+          : highest;
       }, 0);
 
       if (highestNumber >= 999) {
-        throw new Error("The three-digit document number limit (999) has been reached for this financial year.");
+        throw new Error(
+          "The three-digit document number limit (999) has been reached for this financial year.",
+        );
       }
 
       return String(highestNumber + 1).padStart(3, "0");
@@ -285,9 +342,14 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
 
   useEffect(() => {
     if (
-      isEdit || importMode || pdfImported || isChallan ||
-      manuallyEditedDocumentNumberRef.current || !suggestedDocumentNumber
-    ) return;
+      isEdit ||
+      importMode ||
+      pdfImported ||
+      isChallan ||
+      manuallyEditedDocumentNumberRef.current ||
+      !suggestedDocumentNumber
+    )
+      return;
 
     setDocumentNumber(suggestedDocumentNumber);
   }, [suggestedDocumentNumber, isEdit, importMode, pdfImported, isChallan]);
@@ -299,87 +361,79 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     queryFn: async () => {
       const [inv, its] = await Promise.all([
         supabase.from(docTable).select("*").eq("id", editId!).single(),
-        supabase.from(docItemsTable).select("*").eq("invoice_id", editId!).order("sr_no"),
+        supabase
+          .from(docItemsTable)
+          .select("*")
+          .eq("invoice_id", editId!)
+          .order("sr_no"),
       ]);
       if (inv.error) throw inv.error;
       return { invoice: inv.data, items: its.data ?? [] };
     },
   });
 
-  const customerById = useMemo(() => new Map(customers.map((c: any) => [c.id, c])), [customers]);
-  const productById = useMemo(() => new Map(products.map((p: any) => [p.id, p])), [products]);
+  const customerById = useMemo(
+    () => new Map(customers.map((customer) => [customer.id, customer])),
+    [customers],
+  );
 
-  const customer: any = customerById.get(customerId);
-  const isIGST = !!(customer?.state_code && company?.state_code && customer.state_code !== company.state_code);
+  const productById = useMemo(
+    () => new Map(products.map((product) => [product.id, product])),
+    [products],
+  );
+
+  const customer = customerById.get(customerId);
+
+  const isIGST = !!(
+    customer?.state_code &&
+    company?.state_code &&
+    customer.state_code !== company.state_code
+  );
 
   useEffect(() => {
     if (!existing || hydratedRef.current) return;
+
     hydratedRef.current = true;
-    const inv = existing.invoice as Record<string, any>;
 
-    setCustomerId(inv.customer_id ?? "");
-    setCustomerText(inv.customer_name_snapshot ?? "");
-    setInvoiceDate(inv.invoice_date);
-    if (!isChallan) setDocumentNumber(inv.invoice_number ?? "");
+    hydrateDocumentForm({
+      existing,
+      isChallan,
+      isTaxInvoice,
+      showPaymentTerms: formConfig.showPaymentTerms,
 
-    if (isTaxInvoice) {
-      setPoNumber(inv.po_number ?? "");
-      setPoDate(inv.po_date ?? "");
-      setReferenceChallanNumber(inv.reference_challan_number ?? "");
-      setReferenceChallanDates(
-        (inv.reference_challan_dates as string[] | null) ??
-          (inv.reference_challan_date ? [inv.reference_challan_date] : []),
-      );
-    }
-    if (isChallan) {
-      setChallanNumber(inv.challan_number ?? "");
-      setChallanDates((inv.challan_dates as string[] | null) ?? (inv.challan_date ? [inv.challan_date] : []));
-    }
+      setCustomerId,
+      setCustomerText,
+      setInvoiceDate,
+      setDocumentNumber,
 
-    setWorkOrder(inv.work_order_number ?? "");
-    if (formConfig.showPaymentTerms) {
-      setFreight(Number(inv.freight ?? 0));
-      setPacking(Number(inv.packing_charges ?? 0));
-      setOtherCharges(Number(inv.other_charges ?? 0));
-      if (isTaxInvoice) {
-        setTransportCharges(Number(inv.transportation_charges ?? 0));
-        setDeliveryCharges(Number(inv.delivery_charges ?? 0));
-      }
-    }
-    setDeliveryMode(inv.delivery_mode ?? "");
-    setPaymentTerms(inv.payment_terms ?? "");
-    setNotes(inv.notes ?? "");
-    setMovementReason(inv.movement_reason ?? "Delivery / Supply");
-    setTransporterName(inv.transporter_name ?? "");
-    setPlaceOfDispatch(inv.place_of_dispatch ?? "");
-    setPlaceOfDelivery(inv.place_of_delivery ?? "");
+      setPoNumber,
+      setPoDate,
+      setReferenceChallanNumber,
+      setReferenceChallanDates,
 
-    if (existing.items.length) {
-      const nextItems: LineItem[] = [];
-      const nextTexts: string[] = [];
-      existing.items.forEach((it: any, i: number) => {
-        nextItems.push({
-          sr_no: it.sr_no ?? i + 1,
-          product_id: it.product_id,
-          hsn_code: it.hsn_code ?? "",
-          description: it.description ?? "",
-          quantity: Number(it.quantity ?? 1),
-          uom: it.uom ?? "NOS",
-          unit_rate: isChallan ? 0 : Number(it.unit_rate ?? 0),
-          discount_mode: "pct" as const,
-          discount_value: isChallan ? 0 : Number(it.discount_pct ?? 0),
-          tax_pct: isChallan ? 0 : Number(it.tax_pct ?? 18),
-          serial_batch_number: it.serial_batch_number ?? "",
-        });
-        nextTexts.push(it.description ?? "");
-      });
-      setItems(nextItems);
-      setProductTexts(nextTexts);
-    } else {
-      setItems([emptyItem(1)]);
-      setProductTexts([""]);
-    }
-  }, [existing]);
+      setChallanNumber,
+      setChallanDates,
+
+      setWorkOrder,
+
+      setFreight,
+      setPacking,
+      setOtherCharges,
+      setTransportCharges,
+      setDeliveryCharges,
+
+      setDeliveryMode,
+      setPaymentTerms,
+      setNotes,
+      setMovementReason,
+      setTransporterName,
+      setPlaceOfDispatch,
+      setPlaceOfDelivery,
+
+      setItems,
+      setProductTexts,
+    });
+  }, [existing, isChallan, isTaxInvoice, formConfig.showPaymentTerms]);
 
   useEffect(() => {
     if (!customer) return;
@@ -411,7 +465,14 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
     const preRound = subtotal + tax;
     const grand = Math.round(preRound);
     return { net, tax, disc, subtotal, grand, round_off: grand - preRound };
-  }, [items, freight, packing, otherCharges, transportCharges, deliveryCharges]);
+  }, [
+    items,
+    freight,
+    packing,
+    otherCharges,
+    transportCharges,
+    deliveryCharges,
+  ]);
 
   const handleDocumentNumberChange = useCallback((value: string) => {
     manuallyEditedDocumentNumberRef.current = true;
@@ -426,12 +487,16 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
 
   const addReferenceChallanDate = useCallback(() => {
     if (!referenceChallanDateInput) return;
-    setReferenceChallanDates((prev) => addSortedUnique(prev, referenceChallanDateInput));
+    setReferenceChallanDates((prev) =>
+      addSortedUnique(prev, referenceChallanDateInput),
+    );
     setReferenceChallanDateInput("");
   }, [referenceChallanDateInput]);
 
   const setItem = useCallback((idx: number, patch: Partial<LineItem>) => {
-    setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
+    setItems((prev) =>
+      prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)),
+    );
   }, []);
 
   const addItem = useCallback(() => {
@@ -440,13 +505,15 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
   }, []);
 
   const removeItem = useCallback((idx: number) => {
-    setItems((p) => p.filter((_, i) => i !== idx).map((it, i) => ({ ...it, sr_no: i + 1 })));
+    setItems((p) =>
+      p.filter((_, i) => i !== idx).map((it, i) => ({ ...it, sr_no: i + 1 })),
+    );
     setProductTexts((p) => p.filter((_, i) => i !== idx));
   }, []);
 
   const applyProduct = useCallback(
     (idx: number, pid: string) => {
-      const p: any = productById.get(pid);
+      const p = productById.get(pid);
       if (!p) return;
       setItem(idx, {
         product_id: p.id,
@@ -461,26 +528,33 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
   );
 
   const setProductText = useCallback((idx: number, value: string) => {
-    setProductTexts((prev) => prev.map((text, i) => (i === idx ? value : text)));
+    setProductTexts((prev) =>
+      prev.map((text, i) => (i === idx ? value : text)),
+    );
   }, []);
 
   const save = useMutation({
     mutationFn: async (status: "draft" | "sent") => {
       if (!isEdit && !canPerform(documentType, "create")) {
-        throw new Error(`You do not have permission to create ${docCfg.label}.`);
+        throw new Error(
+          `You do not have permission to create ${docCfg.label}.`,
+        );
       }
 
       const nameTyped = customerText.trim();
       if (!custCompany.trim()) throw new Error("Please enter a company name");
-      if (settings?.mandatory_gst_number && !custGst.trim()) throw new Error("Customer GST Number is mandatory");
+      if (settings?.mandatory_gst_number && !custGst.trim())
+        throw new Error("Customer GST Number is mandatory");
       if (isChallan && settings?.mandatory_challan_number && !challanNumber)
         throw new Error("Challan Number is mandatory");
-      if (!isChallan && !documentNumber.trim()) throw new Error(`${docCfg.label} Number is mandatory`);
+      if (!isChallan && !documentNumber.trim())
+        throw new Error(`${docCfg.label} Number is mandatory`);
 
       if (formConfig.showPaymentTerms) {
         const requireCharge = (key: string, val: number) => {
           const c = cfg(key);
-          if (c.visible && c.mandatory && !Number(val)) throw new Error(`${c.label || key} is mandatory`);
+          if (c.visible && c.mandatory && !Number(val))
+            throw new Error(`${c.label || key} is mandatory`);
         };
         requireCharge("freight_charges", freight);
         requireCharge("packing_charges", packing);
@@ -492,7 +566,12 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
       }
       if (items.length === 0) throw new Error("Add at least one item");
 
-      const buildPayload = (resolved: { id: string; name: string; gst: string | null; address: string | null }) =>
+      const buildPayload = (resolved: {
+        id: string;
+        name: string;
+        gst: string | null;
+        address: string | null;
+      }) =>
         buildDocumentPayload({
           isNote,
           invoiceType: documentType,
@@ -535,7 +614,12 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
           supabase,
           documentType,
           editId,
-          payload: buildPayload({ id: "", name: custCompany, gst: custGst || null, address: custAddress || null }),
+          payload: buildPayload({
+            id: "",
+            name: custCompany,
+            gst: custGst || null,
+            address: custAddress || null,
+          }),
           items,
           productTexts,
           customer: {
@@ -586,7 +670,12 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
         isEdit,
         editId,
         docPrefix: docCfg.prefix,
-        customerName: custCompany || cust.company_name || cust.customer_name || customerText || "customer",
+        customerName:
+          custCompany ||
+          cust.company_name ||
+          cust.customer_name ||
+          customerText ||
+          "customer",
         createdBy: user?.id,
         isTaxInvoice,
         importMode,
@@ -607,31 +696,49 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
         await logInvoiceEvent(inv.id, event, message);
       }
 
-      toast.success(`${docCfg.label} ${inv.invoice_number} ${isEdit ? "updated" : importMode ? "imported" : "created"}`);
+      toast.success(
+        `${docCfg.label} ${inv.invoice_number} ${isEdit ? "updated" : importMode ? "imported" : "created"}`,
+      );
 
       if (status === "sent") {
         try {
-          const res: any = await sendEmail({ data: { invoiceId: inv.id, kind: documentType } });
+          const res = await sendEmail({
+            data: { invoiceId: inv.id, kind: documentType },
+          });
           if (res?.sent) {
             toast.success(`Invoice emailed to ${res.email}`);
-            if (isTaxInvoice) await logInvoiceEvent(inv.id, "sent", `Invoice emailed to ${res.email}`);
+            if (isTaxInvoice)
+              await logInvoiceEvent(
+                inv.id,
+                "sent",
+                `Invoice emailed to ${res.email}`,
+              );
           } else if (res?.reason === "no_email") {
-            toast.info("Saved. No customer email on file, so nothing was sent.");
-          } else if (res?.reason === "recipient_suppressed") {
-            toast.warning("Saved. The customer has unsubscribed from emails.");
+            toast.info(
+              "Saved. No customer email on file, so nothing was sent.",
+            );
           }
-        } catch (err: any) {
-          toast.error(`Invoice saved, but the email could not be sent: ${err?.message ?? "unknown error"}`);
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : "unknown error";
+
+          toast.error(
+            `Invoice saved, but the email could not be sent: ${message}`,
+          );
         }
       }
 
-      nav({ to: "/invoices/$id", params: { id: inv.id }, search: { kind: documentType } });
+      nav({
+        to: "/invoices/$id",
+        params: { id: inv.id },
+        search: { kind: documentType },
+      });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (error: Error) => toast.error(error.message),
   });
 
-  const saveDraft = useCallback(() => save.mutate("draft"), [save.mutate]);
-  const saveAndSend = useCallback(() => save.mutate("sent"), [save.mutate]);
+  const mutateSave = save.mutate;
+  const saveDraft = useCallback(() => mutateSave("draft"), [mutateSave]);
+  const saveAndSend = useCallback(() => mutateSave("sent"), [mutateSave]);
   const goBack = useCallback(() => router.history.back(), [router]);
 
   const handlePdf = useCallback(
@@ -697,11 +804,19 @@ export function DocumentForm({ editId, importMode, documentType = "tax_invoice" 
               <Button variant="outline" onClick={goBack}>
                 <ArrowLeft className="mr-1 h-4 w-4" /> Back
               </Button>
-              <Button variant="outline" onClick={saveDraft} disabled={save.isPending}>
+              <Button
+                variant="outline"
+                onClick={saveDraft}
+                disabled={save.isPending}
+              >
                 Save Draft
               </Button>
               <Button onClick={saveAndSend} disabled={save.isPending}>
-                {save.isPending ? "Saving…" : isEdit ? "Save Changes" : "Save & Send"}
+                {save.isPending
+                  ? "Saving…"
+                  : isEdit
+                    ? "Save Changes"
+                    : "Save & Send"}
               </Button>
             </div>
           }

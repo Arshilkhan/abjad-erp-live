@@ -49,10 +49,12 @@ export async function saveDocumentAtomic({
   isChallan,
   imported,
 }: SaveDocumentAtomicArgs): Promise<SavedDocument> {
-  const rows = buildDocumentItemRows(items, "", isChallan).map((row, index) => ({
-    ...row,
-    product_text: (productTexts[index] ?? "").trim(),
-  }));
+  const rows = buildDocumentItemRows(items, "", isChallan).map(
+    (row, index) => ({
+      ...row,
+      product_text: (productTexts[index] ?? "").trim(),
+    }),
+  );
 
   const { data, error } = await (supabase as any).rpc("save_sales_document", {
     p_kind: documentType,

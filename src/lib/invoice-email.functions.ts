@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -18,29 +17,14 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
 
     const { enforceRateLimit } = await import("./rate-limit.server");
 
-    await enforceRateLimit(
-      "invoice-email",
-      context.userId,
-      60,
-      3600,
-    );
+    await enforceRateLimit("invoice-email", context.userId, 60, 3600);
 
-    await enforceRateLimit(
-      "invoice-email-doc",
-      data.invoiceId,
-      5,
-      3600,
-    );
+    await enforceRateLimit("invoice-email-doc", data.invoiceId, 5, 3600);
 
-    const { fetchSalesDocument } = await import(
-      "./sales-document-fetch.server"
-    );
+    const { fetchSalesDocument } =
+      await import("./sales-document-fetch.server");
 
-    const doc = await fetchSalesDocument(
-      supabase,
-      data.invoiceId,
-      data.kind,
-    );
+    const doc = await fetchSalesDocument(supabase, data.invoiceId, data.kind);
 
     if (!doc) {
       return {
@@ -49,12 +33,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
       };
     }
 
-    const {
-      invoice,
-      items,
-      company,
-      customerBankAccount,
-    } = doc;
+    const { invoice, items, company, customerBankAccount } = doc;
 
     let email: string | null = null;
     let companyName: string | null = null;
@@ -70,9 +49,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
 
       email = cust?.email ?? null;
       companyName =
-        cust?.company_name ||
-        invoice.customer_name_snapshot ||
-        null;
+        cust?.company_name || invoice.customer_name_snapshot || null;
     } else {
       companyName = invoice.customer_name_snapshot || null;
     }
@@ -84,9 +61,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
       };
     }
 
-    const { buildInvoicePdf } = await import(
-      "./invoice-pdf-build.server"
-    );
+    const { buildInvoicePdf } = await import("./invoice-pdf-build.server");
 
     const pdfBytes = await buildInvoicePdf(
       invoice,
@@ -104,9 +79,8 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
 
     const pdfBase64 = btoa(binary);
 
-    const { sendResendEmail } = await import(
-      "@/lib/email-templates/send-email-resend"
-    );
+    const { sendResendEmail } =
+      await import("@/lib/email-templates/send-email-resend");
 
     await sendResendEmail("invoice-sent", email, {
       templateData: {
