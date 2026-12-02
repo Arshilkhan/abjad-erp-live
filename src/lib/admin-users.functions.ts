@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PANELS } from "@/lib/panels";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
@@ -8,8 +10,13 @@ type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 type DocumentPermissions = Record<SalesDocumentKind, DocumentAction[]>;
 
 type DocumentPermissionsInput = Partial<DocumentPermissions>;
+type PanelKey = (typeof PANELS)[number]["key"];
+type AdminContext = {
+  supabase: SupabaseClient<Database>;
+  userId: string;
+};
 
-const DOCUMENT_PANEL_MAP: Record<SalesDocumentKind, string> = {
+const DOCUMENT_PANEL_MAP: Record<SalesDocumentKind, PanelKey> = {
   tax_invoice: "invoices",
   proforma: "proforma-form",
   quotation: "quotations",
@@ -27,7 +34,7 @@ const DOCUMENT_ACTIONS: DocumentAction[] = [
   "download_pdf",
 ];
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: AdminContext) {
   const [superAdmin, admin] = await Promise.all([
     context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -48,20 +55,26 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
   }
 }
 
-function validatePanels(panels: string[]): string[] {
+function isPanelKey(panel: string): panel is PanelKey {
+  return PANELS.some((item) => item.key === panel);
+}
+
+function validatePanels(panels: string[]): PanelKey[] {
   if (!Array.isArray(panels)) {
     throw new Error("Invalid panel permissions");
   }
 
-  const allowedPanels = new Set(PANELS.map((panel) => panel.key));
+  const validatedPanels: PanelKey[] = [];
 
   for (const panel of panels) {
-    if (!allowedPanels.has(panel as any)) {
+    if (!isPanelKey(panel)) {
       throw new Error(`Invalid panel: ${panel}`);
     }
+
+    validatedPanels.push(panel);
   }
 
-  return [...new Set(panels)];
+  return [...new Set(validatedPanels)];
 }
 
 function validateDocumentPermissions(
@@ -107,7 +120,7 @@ function validateDocumentPermissions(
 export const listAppUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
 
     const { supabase } = context;
 
@@ -122,8 +135,7 @@ export const listAppUsers = createServerFn({ method: "GET" })
 
         supabase.from("user_panel_permissions").select("user_id, panel"),
 
-        // Temporary any cast until Supabase types are regenerated.
-        (supabase as any)
+        supabase
           .from("user_document_action_permissions")
           .select("user_id, document_kind, action"),
       ]);
@@ -138,7 +150,7 @@ export const listAppUsers = createServerFn({ method: "GET" })
     const panels = panelsResult.data ?? [];
     const actions = actionsResult.data ?? [];
 
-    return profiles.map((profile: any) => {
+    return profiles.map((profile) => {
       const documentPermissions: DocumentPermissions = {
         tax_invoice: [],
         proforma: [],
@@ -149,8 +161,8 @@ export const listAppUsers = createServerFn({ method: "GET" })
       };
 
       actions
-        .filter((permission: any) => permission.user_id === profile.id)
-        .forEach((permission: any) => {
+        .filter((permission) => permission.user_id === profile.id)
+        .forEach((permission) => {
           const kind = permission.document_kind as SalesDocumentKind;
           const action = permission.action as DocumentAction;
 
@@ -166,12 +178,12 @@ export const listAppUsers = createServerFn({ method: "GET" })
         created_at: profile.created_at,
 
         roles: roles
-          .filter((role: any) => role.user_id === profile.id)
-          .map((role: any) => role.role as string),
+          .filter((role) => role.user_id === profile.id)
+          .map((role) => role.role as string),
 
         panels: panels
-          .filter((panel: any) => panel.user_id === profile.id)
-          .map((panel: any) => panel.panel as string),
+          .filter((panel) => panel.user_id === profile.id)
+          .map((panel) => panel.panel as string),
 
         documentPermissions,
       };
@@ -202,7 +214,7 @@ export const createAppUser = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
 
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
@@ -219,7 +231,11 @@ export const createAppUser = createServerFn({ method: "POST" })
 
     if (createError) throw new Error(createError.message);
 
-    const userId = created.user!.id;
+    if (!created.user) {
+      throw new Error("User was created but no user record was returned");
+    }
+
+    const userId = created.user.id;
 
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
@@ -293,15 +309,13 @@ export const setUserPanels = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
 
     const { supabaseAdmin } =
       await import("@/integrations/supabase/client.server");
 
-    const adminDb = supabaseAdmin as any;
-
     // Replace existing panel permissions.
-    const { error: deletePanelsError } = await adminDb
+    const { error: deletePanelsError } = await supabaseAdmin
       .from("user_panel_permissions")
       .delete()
       .eq("user_id", data.userId);
@@ -311,7 +325,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
     }
 
     if (data.panels.length > 0) {
-      const { error: insertPanelsError } = await adminDb
+      const { error: insertPanelsError } = await supabaseAdmin
         .from("user_panel_permissions")
         .insert(
           data.panels.map((panel) => ({
@@ -326,7 +340,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
     }
 
     // Replace action permissions.
-    const { error: deleteActionsError } = await adminDb
+    const { error: deleteActionsError } = await supabaseAdmin
       .from("user_document_action_permissions")
       .delete()
       .eq("user_id", data.userId);
@@ -336,7 +350,7 @@ export const setUserPanels = createServerFn({ method: "POST" })
     }
 
     if (data.documentPermissions.length > 0) {
-      const { error: insertActionsError } = await adminDb
+      const { error: insertActionsError } = await supabaseAdmin
         .from("user_document_action_permissions")
         .insert(
           data.documentPermissions.map((permission) => ({
@@ -364,7 +378,7 @@ export const deleteAppUser = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
 
     if (data.userId === context.userId) {
       throw new Error("You cannot delete your own account");

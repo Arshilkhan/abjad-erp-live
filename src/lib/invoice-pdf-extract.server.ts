@@ -144,15 +144,24 @@ const dates = (v: unknown): string[] => {
   return [...out];
 };
 
-function normalize(raw: any): ExtractedInvoice {
-  const rawItems: any[] = Array.isArray(raw?.items) ? raw.items : [];
-  const customerName = str(raw?.customer_name);
+type JsonRecord = Record<string, unknown>;
+
+const asRecord = (value: unknown): JsonRecord =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
+
+function normalize(value: unknown): ExtractedInvoice {
+  const raw = asRecord(value);
+  const rawItems: unknown[] = Array.isArray(raw.items) ? raw.items : [];
+  const customerName = str(raw.customer_name);
 
   // Single pass: skip rows without a description before doing any other work
   // (previously every row was fully normalised, then filtered).
   const items: ExtractedItem[] = [];
-  for (const it of rawItems) {
-    const description = str(it?.description);
+  for (const value of rawItems) {
+    const it = asRecord(value);
+    const description = str(it.description);
     if (!description) continue;
     items.push({
       hsn_code: str(it?.hsn_code),
@@ -166,31 +175,31 @@ function normalize(raw: any): ExtractedInvoice {
   }
 
   return {
-    reference_challan_number: str(raw?.reference_challan_number),
+    reference_challan_number: str(raw.reference_challan_number),
     reference_challan_dates: dates(
-      raw?.reference_challan_dates ?? raw?.reference_challan_date,
+      raw.reference_challan_dates ?? raw.reference_challan_date,
     ),
     customer_name: customerName,
-    customer_address: str(raw?.customer_address),
-    company_name: customerName || str(raw?.company_name),
-    contact_person: str(raw?.contact_person),
-    email: str(raw?.email),
-    gst_number: str(raw?.gst_number).toUpperCase(),
-    footer_contact_person: str(raw?.footer_contact_person),
-    invoice_number: str(raw?.invoice_number),
-    invoice_date: date(raw?.invoice_date),
-    po_number: str(raw?.po_number),
-    po_date: date(raw?.po_date),
-    challan_number: str(raw?.challan_number),
-    challan_date: date(raw?.challan_date),
-    work_order_number: str(raw?.work_order_number),
-    freight: num(raw?.freight),
-    packing_charges: num(raw?.packing_charges),
-    other_charges: num(raw?.other_charges),
-    discount_amount: num(raw?.discount_amount),
-    delivery_mode: str(raw?.delivery_mode),
-    payment_terms: str(raw?.payment_terms),
-    notes: str(raw?.notes),
+    customer_address: str(raw.customer_address),
+    company_name: customerName || str(raw.company_name),
+    contact_person: str(raw.contact_person),
+    email: str(raw.email),
+    gst_number: str(raw.gst_number).toUpperCase(),
+    footer_contact_person: str(raw.footer_contact_person),
+    invoice_number: str(raw.invoice_number),
+    invoice_date: date(raw.invoice_date),
+    po_number: str(raw.po_number),
+    po_date: date(raw.po_date),
+    challan_number: str(raw.challan_number),
+    challan_date: date(raw.challan_date),
+    work_order_number: str(raw.work_order_number),
+    freight: num(raw.freight),
+    packing_charges: num(raw.packing_charges),
+    other_charges: num(raw.other_charges),
+    discount_amount: num(raw.discount_amount),
+    delivery_mode: str(raw.delivery_mode),
+    payment_terms: str(raw.payment_terms),
+    notes: str(raw.notes),
     items,
   };
 }
@@ -326,7 +335,7 @@ async function extractWordText(
   return text;
 }
 function buildGeminiBody(fileData: string, wordText?: string): string {
-  const parts: any[] = [{ text: PROMPT }];
+  const parts: Array<Record<string, unknown>> = [{ text: PROMPT }];
 
   if (wordText) {
     parts.push({
@@ -368,31 +377,38 @@ async function extractWithGemini(
     throw apiError(res.status, await res.text());
   }
 
-  const json: any = await res.json();
+  const json = asRecord(await res.json());
+  const candidates = Array.isArray(json.candidates) ? json.candidates : [];
+  const firstCandidate = asRecord(candidates[0]);
+  const candidateContent = asRecord(firstCandidate.content);
+  const parts = Array.isArray(candidateContent.parts)
+    ? candidateContent.parts
+    : [];
 
   let content = "";
-  for (const p of json?.candidates?.[0]?.content?.parts ?? []) {
-    if (typeof p?.text === "string") content += p.text;
+  for (const value of parts) {
+    const part = asRecord(value);
+    if (typeof part.text === "string") content += part.text;
   }
 
   return parseContent(content);
 }
 
-function getResponsesOutputText(response: any): string {
-  if (
-    typeof response?.output_text === "string" &&
-    response.output_text.trim()
-  ) {
+function getResponsesOutputText(value: unknown): string {
+  const response = asRecord(value);
+  if (typeof response.output_text === "string" && response.output_text.trim()) {
     return response.output_text;
   }
 
   const chunks: string[] = [];
+  const output = Array.isArray(response.output) ? response.output : [];
+  for (const value of output) {
+    const item = asRecord(value);
+    if (item.type !== "message" || !Array.isArray(item.content)) continue;
 
-  for (const item of response?.output ?? []) {
-    if (item?.type !== "message" || !Array.isArray(item?.content)) continue;
-
-    for (const content of item.content) {
-      if (content?.type === "output_text" && typeof content.text === "string") {
+    for (const contentValue of item.content) {
+      const content = asRecord(contentValue);
+      if (content.type === "output_text" && typeof content.text === "string") {
         chunks.push(content.text);
       }
     }
@@ -433,7 +449,7 @@ async function extractWithGroq(
     throw apiError(response.status, await response.text());
   }
 
-  const json: any = await response.json();
+  const json: unknown = await response.json();
   const output = getResponsesOutputText(json);
 
   if (!output.trim()) {
@@ -499,7 +515,7 @@ async function extractWithOpenRouter(
     throw apiError(response.status, await response.text());
   }
 
-  const json: any = await response.json();
+  const json: unknown = await response.json();
   const output = getResponsesOutputText(json);
 
   if (!output.trim()) {

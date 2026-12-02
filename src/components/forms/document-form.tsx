@@ -43,10 +43,8 @@ import {
 } from "./shared/save-document-atomic";
 import { hydrateDocumentForm } from "./shared/hydrate-document-form";
 
-const CUSTOMER_COLUMNS =
-  "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email";
-const PRODUCT_COLUMNS =
-  "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
+const CUSTOMER_COLUMNS = "*";
+const PRODUCT_COLUMNS = "*";
 const REFERENCE_STALE_MS = 5 * 60 * 1000;
 
 const DOCUMENT_NUMBER_LABELS: Record<string, string> = {
@@ -651,6 +649,10 @@ export function DocumentForm({
         }),
         resolveProducts({ supabase, items, productTexts, products }),
       ]);
+
+      if (!cust) {
+        throw new Error("Customer could not be resolved.");
+      }
 
       const payload = buildPayload({
         id: cust.id,

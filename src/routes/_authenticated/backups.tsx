@@ -87,8 +87,8 @@ function BackupsPage() {
   const [hour, setHour] = useState("20");
   useEffect(() => {
     if (data?.settings) {
-      setFrequency((data.settings as any).frequency ?? "off");
-      setHour(String((data.settings as any).hour_utc ?? 20));
+      setFrequency(data.settings.frequency ?? "off");
+      setHour(String(data.settings.hour_utc ?? 20));
     }
   }, [data]);
 
@@ -103,21 +103,21 @@ function BackupsPage() {
 
   const connect = useMutation({
     mutationFn: async () => await authUrl({ data: undefined as never }),
-    onSuccess: (r: any) => {
+    onSuccess: (r) => {
       window.location.href = r.url;
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const backup = useMutation({
     mutationFn: async () => await runNow({ data: undefined as never }),
-    onSuccess: (r: any) => {
+    onSuccess: (r) => {
       toast.success(
         `Backup uploaded: ${r.fileName} (${r.invoiceCount} invoices)`,
       );
       qc.invalidateQueries({ queryKey: ["backup-status"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const save = useMutation({
@@ -127,7 +127,7 @@ function BackupsPage() {
       toast.success("Backup schedule saved");
       qc.invalidateQueries({ queryKey: ["backup-status"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const unlink = useMutation({
@@ -136,7 +136,7 @@ function BackupsPage() {
       toast.success("Google Drive disconnected");
       qc.invalidateQueries({ queryKey: ["backup-status"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   if (error) {
@@ -147,7 +147,9 @@ function BackupsPage() {
           description="Save your invoices and records to Google Drive."
         />
         <div className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
-          {(error as any).message}
+          {error instanceof Error
+            ? error.message
+            : "Unable to load backup status."}
         </div>
       </>
     );
@@ -256,8 +258,7 @@ function BackupsPage() {
               </div>
             </div>
             <div className="text-xs text-muted-foreground">
-              Last automatic run:{" "}
-              {fmtWhen((data?.settings as any)?.last_run_at)}
+              Last automatic run: {fmtWhen(data?.settings?.last_run_at)}
             </div>
             <div className="flex justify-end">
               <Button onClick={() => save.mutate()} disabled={save.isPending}>
@@ -297,7 +298,7 @@ function BackupsPage() {
                     </td>
                   </tr>
                 )}
-                {(data?.history ?? []).map((h: any) => (
+                {(data?.history ?? []).map((h) => (
                   <tr key={h.id} className="border-t">
                     <td className="p-2">{fmtWhen(h.started_at)}</td>
                     <td className="p-2 capitalize">{h.trigger_source}</td>

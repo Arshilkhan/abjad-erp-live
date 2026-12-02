@@ -17,7 +17,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -26,10 +25,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { formatINR, amountInWords } from "@/lib/format";
 import { logInvoiceEvent } from "@/lib/invoice-history";
 import { toast } from "sonner";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+
+type InvoiceItem = Tables<"invoice_items">;
+type InvoiceRow = Tables<"invoices">;
+type RejectionDraft = {
+  qty: string;
+  reason: string;
+  notes: string;
+  disposition: string;
+};
 
 const REASONS = [
   "Manufacturing Defect",
@@ -46,19 +54,21 @@ export function RejectedItemsPanel({
   disabled,
 }: {
   invoiceId: string;
-  items: any[];
-  invoice: any;
+  items: InvoiceItem[];
+  invoice: InvoiceRow;
   disabled?: boolean;
 }) {
   const qc = useQueryClient();
   const { data: rejections = [] } = useQuery({
     queryKey: ["rejections", invoiceId],
     queryFn: async () => {
-      const { data } = await (supabase.from("invoice_rejections") as any)
+      const { data, error } = await supabase
+        .from("invoice_rejections")
         .select("*")
         .eq("invoice_id", invoiceId)
         .order("created_at", { ascending: false });
-      return (data ?? []) as any[];
+      if (error) throw new Error(error.message);
+      return data ?? [];
     },
   });
 
@@ -77,7 +87,7 @@ export function RejectedItemsPanel({
       { qty: string; reason: string; notes: string; disposition: string }
     >
   >({});
-  const setD = (id: string, patch: any) =>
+  const setD = (id: string, patch: Partial<RejectionDraft>) =>
     setDrafts((s) => {
       const prev = s[id] ?? {
         qty: "",
@@ -98,7 +108,7 @@ export function RejectedItemsPanel({
       return toast.error("Enter a quantity and reason for at least one item.");
     setSaving(true);
 
-    const inserts: any[] = [];
+    const inserts: TablesInsert<"invoice_rejections">[] = [];
     let totalDeduction = 0;
     for (const [itemId, d] of entries) {
       const item = items.find((i) => i.id === itemId);
@@ -134,9 +144,8 @@ export function RejectedItemsPanel({
       });
     }
 
-    const { data: rejData, error } = await (
-      supabase.from("invoice_rejections") as any
-    )
+    const { data: rejData, error } = await supabase
+      .from("invoice_rejections")
       .insert(inserts)
       .select("*");
     if (error) {
@@ -156,7 +165,8 @@ export function RejectedItemsPanel({
       const discountAmount = (gross * Number(item.discount_pct ?? 0)) / 100;
       const net = gross - discountAmount;
       const taxAmount = (net * Number(item.tax_pct ?? 0)) / 100;
-      await (supabase.from("invoice_items") as any)
+      await supabase
+        .from("invoice_items")
         .update({
           rejected_quantity: newRejected,
           accepted_quantity: accepted,
@@ -169,7 +179,7 @@ export function RejectedItemsPanel({
 
     // Create customer credit entry
     if (totalDeduction > 0) {
-      await (supabase.from("customer_credits") as any).insert({
+      await supabase.from("customer_credits").insert({
         customer_id: invoice.customer_id,
         source_invoice_id: invoiceId,
         source_rejection_id: rejData?.[0]?.id ?? null,
@@ -194,9 +204,7 @@ export function RejectedItemsPanel({
         };
       });
     if (inventoryInserts.length)
-      await (supabase.from("rejected_inventory") as any).insert(
-        inventoryInserts,
-      );
+      await supabase.from("rejected_inventory").insert(inventoryInserts);
 
     await logInvoiceEvent(
       invoiceId,
@@ -233,7 +241,8 @@ export function RejectedItemsPanel({
     const newSubtotal = netValue + charges - extraDiscount;
     const preRound = newSubtotal + taxTotal;
     const newGrand = Math.round(preRound);
-    await (supabase.from("invoices") as any)
+    await supabase
+      .from("invoices")
       .update({
         net_value: netValue,
         discount_amount: itemDiscounts + extraDiscount,
@@ -262,7 +271,7 @@ export function RejectedItemsPanel({
 
   const summary = useMemo(() => {
     const totalRejected = rejections.reduce(
-      (s: number, r: any) => s + Number(r.total_deduction),
+      (s, r) => s + Number(r.total_deduction),
       0,
     );
     return { totalRejected, count: rejections.length };
@@ -294,7 +303,7 @@ export function RejectedItemsPanel({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((it: any) => {
+              {items.map((it) => {
                 const already = rejectedByItem[it.id] ?? 0;
                 const remaining = Number(it.quantity) - already;
                 const d = drafts[it.id] ?? {
@@ -414,7 +423,7 @@ export function RejectedItemsPanel({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rejections.map((r: any) => {
+                {rejections.map((r) => {
                   const item = items.find((i) => i.id === r.invoice_item_id);
                   return (
                     <TableRow key={r.id}>

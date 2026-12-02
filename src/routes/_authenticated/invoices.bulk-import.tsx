@@ -22,6 +22,7 @@ import {
   type LineItem,
 } from "@/components/forms/shared/types";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth-context";
 import { amountInWords } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,8 @@ export const Route = createFileRoute("/_authenticated/invoices/bulk-import")({
   }),
   component: BulkInvoiceImportPage,
 });
+
+type CustomerRow = Tables<"customers">;
 
 type ExtractedInvoice = {
   customer_name?: string;
@@ -94,10 +97,8 @@ type ImportFile = {
   saving?: boolean;
 };
 
-const CUSTOMER_COLUMNS =
-  "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email";
-const PRODUCT_COLUMNS =
-  "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
+const CUSTOMER_COLUMNS = "*";
+const PRODUCT_COLUMNS = "*";
 
 const MAX_FILES = 200;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -606,7 +607,9 @@ function BulkInvoiceImportPage() {
   const [processing, setProcessing] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
 
-  const customerResolutionCacheRef = useRef(new Map<string, Promise<any>>());
+  const customerResolutionCacheRef = useRef(
+    new Map<string, Promise<CustomerRow>>(),
+  );
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers-list"],
@@ -675,7 +678,7 @@ function BulkInvoiceImportPage() {
 
   const customerOptions = useMemo(
     () =>
-      customers.map((customer: any) => (
+      customers.map((customer) => (
         <option key={customer.id} value={customer.id}>
           {customer.company_name || customer.customer_name}
           {customer.gst_number ? ` — ${customer.gst_number}` : ""}
@@ -944,7 +947,7 @@ function BulkInvoiceImportPage() {
       const fileName = normalized(file.customerCompany || file.customerName);
 
       const findCustomer = () =>
-        customers.find((customer: any) => {
+        customers.find((customer) => {
           if (fileGst && normalized(customer.gst_number) === fileGst)
             return true;
           return (
@@ -955,7 +958,7 @@ function BulkInvoiceImportPage() {
         });
 
       const matchedCustomer =
-        customers.find((customer: any) => customer.id === file.customerId) ??
+        customers.find((customer) => customer.id === file.customerId) ??
         findCustomer();
       const cache = customerResolutionCacheRef.current;
       const customerKey = file.customerGst
@@ -963,10 +966,15 @@ function BulkInvoiceImportPage() {
         : file.customerCompany
           ? `company:${fileCompany}`
           : "";
-      let customerPromise = customerKey ? cache.get(customerKey) : undefined;
+      let customerPromise: Promise<CustomerRow>;
+      const cachedCustomerPromise = customerKey
+        ? cache.get(customerKey)
+        : undefined;
 
-      if (!customerPromise) {
-        customerPromise = resolveCustomer({
+      if (cachedCustomerPromise) {
+        customerPromise = cachedCustomerPromise;
+      } else {
+        const newCustomerPromise = resolveCustomer({
           supabase,
           customer: matchedCustomer,
           customers,
@@ -978,10 +986,11 @@ function BulkInvoiceImportPage() {
           custGst: file.customerGst,
           createdBy: userId,
         });
-        if (customerKey) cache.set(customerKey, customerPromise);
+        customerPromise = newCustomerPromise;
+        if (customerKey) cache.set(customerKey, newCustomerPromise);
       }
 
-      let customer: any;
+      let customer: CustomerRow;
       try {
         customer = await customerPromise;
       } catch (error) {
@@ -991,18 +1000,21 @@ function BulkInvoiceImportPage() {
       }
       if (customerKey) cache.set(customerKey, Promise.resolve(customer));
 
-      queryClient.setQueryData<any[]>(["customers-list"], (current = []) => {
-        const existing = current.find((entry) => entry.id === customer.id);
-        if (!existing) return [...current, customer];
-        const unchanged = Object.keys(customer).every(
-          (k) => existing[k] === customer[k],
-        );
-        return unchanged
-          ? current
-          : current.map((entry) =>
-              entry.id === customer.id ? { ...entry, ...customer } : entry,
-            );
-      });
+      queryClient.setQueryData<CustomerRow[]>(
+        ["customers-list"],
+        (current = []) => {
+          const existing = current.find((entry) => entry.id === customer.id);
+          if (!existing) return [...current, customer];
+          const unchanged = (
+            Object.keys(customer) as (keyof CustomerRow)[]
+          ).every((key) => existing[key] === customer[key]);
+          return unchanged
+            ? current
+            : current.map((entry) =>
+                entry.id === customer.id ? { ...entry, ...customer } : entry,
+              );
+        },
+      );
 
       setFiles((current) =>
         current.map((entry) => {

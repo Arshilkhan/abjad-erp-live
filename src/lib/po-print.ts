@@ -1,21 +1,25 @@
 import { formatINR, formatDate, amountInWords } from "@/lib/format";
+import type { Tables } from "@/integrations/supabase/types";
 
-type Company = Record<string, any> | null | undefined;
+type Company = Record<string, unknown> | null | undefined;
+type PurchaseOrder = Tables<"purchase_orders">;
+type PurchaseOrderItem = Tables<"purchase_order_items">;
+type Vendor = Tables<"vendors">;
 
-const esc = (v: any) =>
+const esc = (v: unknown) =>
   String(v ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-const nl2br = (v: any) => esc(v).replace(/\n/g, "<br/>");
+const nl2br = (v: unknown) => esc(v).replace(/\n/g, "<br/>");
 
 /** Builds a Tally-style Purchase Order HTML document (A4, print ready). */
 export function buildPOHtml(
-  po: any,
-  items: any[],
+  po: PurchaseOrder,
+  items: PurchaseOrderItem[],
   company: Company,
-  vendor?: Record<string, any> | null,
+  vendor?: Vendor | null,
 ): string {
   const companyBlock = [
     esc(company?.name ?? "Company"),
@@ -46,7 +50,7 @@ export function buildPOHtml(
 
   const rows = items
     .map(
-      (it: any, idx: number) => `
+      (it, idx) => `
       <tr>
         <td class="c">${idx + 1}</td>
         <td><strong>${esc(it.description)}</strong>${it.hsn_code ? `<br/><span class="muted">HSN: ${esc(it.hsn_code)}</span>` : ""}</td>
@@ -156,7 +160,7 @@ export function buildPOHtml(
       Authorised Signatory
     </div>
   </div>
-  <div class="jur">SUBJECT TO ${esc((company?.city ?? "").toUpperCase() || "LOCAL")} JURISDICTION</div>
+  <div class="jur">SUBJECT TO ${esc(String(company?.city ?? "").toUpperCase() || "LOCAL")} JURISDICTION</div>
 </body></html>`;
 }
 
@@ -174,7 +178,7 @@ export function printPOHtml(html: string) {
 
 /** Builds a mailto: link forwarding the PO to the vendor. */
 export function buildPOMailto(
-  po: any,
+  po: PurchaseOrder,
   vendorEmail: string,
   companyName?: string | null,
 ) {

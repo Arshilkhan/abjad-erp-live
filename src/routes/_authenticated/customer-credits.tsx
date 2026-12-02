@@ -26,15 +26,18 @@ function CustomerCreditsPage() {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customer-credits"],
     queryFn: async () => {
-      const { data } = await (supabase.from("customer_credits") as any)
-        .select("*, customers(name), invoices(invoice_number)")
+      const { data, error } = await supabase
+        .from("customer_credits")
+        .select("*, customers(customer_name), invoices(invoice_number)")
         .order("created_at", { ascending: false });
-      return (data ?? []) as any[];
+      if (error) throw error;
+      return data ?? [];
     },
   });
 
   const markRefunded = async (id: string) => {
-    const { error } = await (supabase.from("customer_credits") as any)
+    const { error } = await supabase
+      .from("customer_credits")
       .update({ status: "refunded" })
       .eq("id", id);
     if (error) return toast.error(error.message);
@@ -42,7 +45,8 @@ function CustomerCreditsPage() {
     qc.invalidateQueries({ queryKey: ["customer-credits"] });
   };
   const markApplied = async (id: string) => {
-    const { error } = await (supabase.from("customer_credits") as any)
+    const { error } = await supabase
+      .from("customer_credits")
       .update({ status: "applied" })
       .eq("id", id);
     if (error) return toast.error(error.message);
@@ -50,13 +54,10 @@ function CustomerCreditsPage() {
     qc.invalidateQueries({ queryKey: ["customer-credits"] });
   };
 
-  const total = rows.reduce(
-    (s: number, r: any) => s + Number(r.credit_amount),
-    0,
-  );
+  const total = rows.reduce((s, r) => s + Number(r.credit_amount), 0);
   const open = rows
-    .filter((r: any) => r.status === "open")
-    .reduce((s: number, r: any) => s + Number(r.credit_amount), 0);
+    .filter((r) => r.status === "open")
+    .reduce((s, r) => s + Number(r.credit_amount), 0);
 
   return (
     <>
@@ -104,12 +105,12 @@ function CustomerCreditsPage() {
                   </TableCell>
                 </TableRow>
               )}
-              {rows.map((r: any) => (
+              {rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="text-xs">
                     {formatDate(r.created_at)}
                   </TableCell>
-                  <TableCell>{r.customers?.name ?? "—"}</TableCell>
+                  <TableCell>{r.customers?.customer_name ?? "—"}</TableCell>
                   <TableCell className="font-mono text-xs">
                     {r.source_invoice_id ? (
                       <Link

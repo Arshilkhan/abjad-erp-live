@@ -1,8 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: {
+  supabase: SupabaseClient;
+  userId: string;
+}) {
   const { data, error } = await context.supabase.rpc("is_admin", {
     _user_id: context.userId,
   });
@@ -19,7 +23,7 @@ function originFromRequest() {
 export const getGoogleDriveAuthUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { buildConsentUrl } = await import("./google-drive.server");
     return { url: await buildConsentUrl(originFromRequest(), context.userId) };
   });
@@ -27,7 +31,7 @@ export const getGoogleDriveAuthUrl = createServerFn({ method: "POST" })
 export const getBackupStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { getCredentials } = await import("./google-drive.server");
     const cred = await getCredentials();
 
@@ -64,7 +68,7 @@ export const saveBackupSettings = createServerFn({ method: "POST" })
     return { frequency: input.frequency, hour_utc: hour };
   })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { data: existing } = await context.supabase
       .from("backup_settings")
       .select("id")
@@ -74,7 +78,7 @@ export const saveBackupSettings = createServerFn({ method: "POST" })
       const { error } = await context.supabase
         .from("backup_settings")
         .update(data)
-        .eq("id", (existing as any).id);
+        .eq("id", existing.id);
       if (error) throw new Error(error.message);
     } else {
       const { error } = await context.supabase
@@ -88,7 +92,7 @@ export const saveBackupSettings = createServerFn({ method: "POST" })
 export const disconnectGoogleDrive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { disconnectDrive } = await import("./google-drive.server");
     await disconnectDrive();
     return { ok: true };
@@ -97,7 +101,7 @@ export const disconnectGoogleDrive = createServerFn({ method: "POST" })
 export const runBackupNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { enforceRateLimit } = await import("./rate-limit.server");
     await enforceRateLimit("backup-run", context.userId, 5, 3600);
     const { runBackup } = await import("./backup.server");

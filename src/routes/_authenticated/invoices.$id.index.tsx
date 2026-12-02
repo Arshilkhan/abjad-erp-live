@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { formatDate, amountInWords, billNo } from "@/lib/format";
 import {
@@ -47,6 +48,35 @@ export const Route = createFileRoute("/_authenticated/invoices/$id/")({
   component: InvoiceDetail,
 });
 
+type InvoiceRow = Tables<"invoices"> & {
+  challan_number?: string | null;
+  challan_date?: string | null;
+  challan_dates?: string[] | null;
+  movement_reason?: string | null;
+  transporter_name?: string | null;
+  place_of_dispatch?: string | null;
+  place_of_delivery?: string | null;
+  reference_challan_dates?: string[] | null;
+};
+
+type InvoiceItemRow = Tables<"invoice_items"> & {
+  accepted_quantity?: number | null;
+  rejected_quantity?: number | null;
+};
+
+type CompanyProfileRow = Tables<"company_profile">;
+
+type CustomerBankAccount = {
+  id: string;
+  bank_name: string | null;
+  account_holder_name: string | null;
+  account_number: string | null;
+  ifsc_code: string | null;
+  branch_name: string | null;
+  branch_code: string | null;
+  upi_id: string | null;
+};
+
 const typeLabels: Record<string, string> = {
   tax_invoice: "TAX INVOICE",
   proforma: "PROFORMA INVOICE",
@@ -73,7 +103,7 @@ function InvoiceDetail() {
   const downloadPdf = async () => {
     setDownloading(true);
     try {
-      const res: any = await getPdf({ data: { invoiceId: id, kind } });
+      const res = await getPdf({ data: { invoiceId: id, kind } });
       const bin = atob(res.base64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -85,8 +115,10 @@ function InvoiceDetail() {
       a.download = res.filename;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (e: any) {
-      toast.error(e?.message ?? "Could not generate the invoice PDF");
+    } catch (e: unknown) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not generate the invoice PDF",
+      );
     } finally {
       setDownloading(false);
     }
@@ -109,16 +141,16 @@ function InvoiceDetail() {
       if (items.error) throw items.error;
       if (company.error) throw company.error;
 
-      const rows = (items.data ?? []) as any[];
-      const invoice = inv.data as any;
+      const rows = (items.data ?? []) as InvoiceItemRow[];
+      const invoice = inv.data as InvoiceRow;
 
       // Always resolve the bank account from the customer's current assignment.
       // Invoice-level bank snapshots are intentionally ignored.
-      let customerBankAccount: any = null;
+      let customerBankAccount: CustomerBankAccount | null = null;
 
       // Delivery challans do not display bank information.
       if (kind !== "delivery_challan" && invoice.customer_id) {
-        const { data: customer, error: customerError } = await (supabase as any)
+        const { data: customer, error: customerError } = await supabase
           .from("customers")
           .select("bank_account_id")
           .eq("id", invoice.customer_id)
@@ -127,9 +159,7 @@ function InvoiceDetail() {
         if (customerError) throw customerError;
 
         if (customer?.bank_account_id) {
-          const { data: bankAccount, error: bankError } = await (
-            supabase as any
-          )
+          const { data: bankAccount, error: bankError } = await supabase
             .from("company_bank_accounts")
             .select(
               "id, bank_name, account_holder_name, account_number, ifsc_code, branch_name, branch_code, upi_id",
@@ -140,7 +170,7 @@ function InvoiceDetail() {
 
           if (bankError) throw bankError;
 
-          customerBankAccount = bankAccount;
+          customerBankAccount = bankAccount as CustomerBankAccount | null;
         }
       }
 
@@ -266,7 +296,7 @@ function InvoiceDetail() {
     }
 
     // Preserve the existing duplication flow for other document types.
-    const duplicatePayload: any = {
+    const duplicatePayload: Record<string, unknown> = {
       invoice_number: `${invoice.invoice_number}-COPY-${Date.now().toString().slice(-4)}`,
       invoice_type: invoice.invoice_type,
       invoice_date: new Date().toISOString().slice(0, 10),
@@ -317,7 +347,7 @@ function InvoiceDetail() {
 
     const { data: newInv, error } = await supabase
       .from(docTable)
-      .insert(duplicatePayload)
+      .insert(duplicatePayload as TablesInsert<"invoices">)
       .select("id")
       .single();
 
@@ -328,7 +358,7 @@ function InvoiceDetail() {
 
     if (items.length && newInv) {
       const { error: itemsError } = await supabase.from(itemsTable).insert(
-        items.map((it: any) => {
+        items.map((it) => {
           const base = {
             invoice_id: newInv.id,
             sr_no: it.sr_no,
@@ -572,11 +602,11 @@ function PrintableChallan({
   items,
   company,
 }: {
-  invoice: any;
-  items: any[];
-  company: any;
+  invoice: InvoiceRow;
+  items: InvoiceItemRow[];
+  company: CompanyProfileRow | null;
 }) {
-  const c = company ?? {};
+  const c = company;
   const border = "border border-black";
   const dates =
     Array.isArray(invoice.challan_dates) && invoice.challan_dates.length
@@ -594,14 +624,16 @@ function PrintableChallan({
       >
         <div>
           <h1 className="text-xl font-bold">
-            {c.name ?? "ABJAD ENGINEERING WORKS"}
+            {c?.name ?? "ABJAD ENGINEERING WORKS"}
           </h1>
           <div>
-            {[c.address, c.city, c.state, c.pincode].filter(Boolean).join(", ")}
+            {[c?.address, c?.city, c?.state, c?.pincode]
+              .filter(Boolean)
+              .join(", ")}
           </div>
-          <div>GSTIN: {c.gst_number ?? "—"}</div>
+          <div>GSTIN: {c?.gst_number ?? "—"}</div>
           <div>
-            {[c.mobile, c.alt_mobile, c.email].filter(Boolean).join(" • ")}
+            {[c?.mobile, c?.alt_mobile, c?.email].filter(Boolean).join(" • ")}
           </div>
         </div>
         <img
@@ -700,13 +732,13 @@ function PrintableInvoice({
   customerBankAccount,
   typeLabel,
 }: {
-  invoice: any;
-  items: any[];
-  company: any;
-  customerBankAccount: any;
+  invoice: InvoiceRow;
+  items: InvoiceItemRow[];
+  company: CompanyProfileRow | null;
+  customerBankAccount: CustomerBankAccount | null;
   typeLabel: string;
 }) {
-  const c = company ?? {};
+  const c = company;
   const bank = {
     bankName: customerBankAccount?.bank_name ?? "",
     accountHolder: customerBankAccount?.account_holder_name ?? "",
@@ -769,25 +801,25 @@ function PrintableInvoice({
             className="m-0 font-bold"
             style={{ fontSize: 15, lineHeight: 1.15 }}
           >
-            {c.name ?? "ABJAD ENGINEERING WORKS"}
+            {c?.name ?? "ABJAD ENGINEERING WORKS"}
           </h1>
           <div className="mt-1" style={{ fontSize: 9 }}>
             <span className="underline font-semibold">OFFICE &amp; WORKS:</span>{" "}
-            {[c.address, c.city, c.state ? `(${c.state})` : "", c.pincode]
+            {[c?.address, c?.city, c?.state ? `(${c?.state})` : "", c?.pincode]
               .filter(Boolean)
               .join(", ") ||
               "UNIT NO. 008, G-WING, UDYOG BHAVAN -2, PLOT NO. K-3, MIDC ANAND NAGER AMBERNATH (E) PIN 421 506"}
-            {(c.mobile || c.alt_mobile) && (
+            {(c?.mobile || c?.alt_mobile) && (
               <>
-                , {c.mobile}
-                {c.alt_mobile ? ` / ${c.alt_mobile}` : ""}
+                , {c?.mobile}
+                {c?.alt_mobile ? ` / ${c?.alt_mobile}` : ""}
               </>
             )}
-            {c.email && (
-              <div className="italic text-blue-700">Email: {c.email}</div>
+            {c?.email && (
+              <div className="italic text-blue-700">Email: {c?.email}</div>
             )}
-            {c.website && (
-              <div className="italic text-blue-700">Website: {c.website}</div>
+            {c?.website && (
+              <div className="italic text-blue-700">Website: {c?.website}</div>
             )}
           </div>
         </div>
@@ -924,7 +956,7 @@ function PrintableInvoice({
             </td>
             <td className={`${cellBorder} p-1 ${label} w-[15%]`}>GSTIN NO.</td>
             <td className={`${cellBorder} p-1 ${val} w-[35%]`}>
-              {c.gst_number ?? ""}
+              {c?.gst_number ?? ""}
             </td>
           </tr>
           <tr>
@@ -933,7 +965,9 @@ function PrintableInvoice({
               {invoice.work_order_number ?? ""}
             </td>
             <td className={`${cellBorder} p-1 ${label}`}>PAN NO.</td>
-            <td className={`${cellBorder} p-1 ${val}`}>{c.pan_number ?? ""}</td>
+            <td className={`${cellBorder} p-1 ${val}`}>
+              {c?.pan_number ?? ""}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -1187,7 +1221,7 @@ function PrintableInvoice({
               <div className="font-bold">
                 For{" "}
                 <span className="text-red-600 underline">
-                  {c.name ?? "ABJAD ENGINEERING WORKS"}
+                  {c?.name ?? "ABJAD ENGINEERING WORKS"}
                 </span>
               </div>
               <div className="my-8">&nbsp;</div>
@@ -1203,8 +1237,8 @@ function PrintableInvoice({
           <tr>
             <td className={`${cellBorder} p-1`}>
               <span className="font-bold">Contact Person</span> &nbsp;{" "}
-              {c.contact_person ?? "—"} &nbsp; &nbsp; &nbsp; {c.mobile ?? ""}
-              {c.alt_mobile ? ` / ${c.alt_mobile}` : ""}
+              {c?.mobile ?? ""}
+              {c?.alt_mobile ? ` / ${c?.alt_mobile}` : ""}
             </td>
           </tr>
         </tbody>
@@ -1214,7 +1248,7 @@ function PrintableInvoice({
       <div className="mt-2 text-[10px]">
         <div className="font-bold">DECLARATION.</div>
         <div>
-          {c.declaration ??
+          {c?.declaration ??
             "WE DECLARE THAT THIS INVOICE SHOWS THE ACTUAL PRICE OF THE GOODS DESCRIBED THAT ALL PARTICULARS ARE TRUE AND CORRECT"}
         </div>
       </div>

@@ -2,11 +2,11 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { amountInWords, formatDate, billNo } from "@/lib/format";
 import { AEW_LOGO_BASE64 } from "@/assets/aew-logo-base64";
 
-type Row = Record<string, any>;
+type Row = Record<string, unknown>;
 
-const clean = (v: any) => String(v ?? "").replace(/[^\x20-\x7E]/g, "");
-const num = (v: any) => Number(v ?? 0);
-const money = (n: number) => num(n).toFixed(2);
+const clean = (v: unknown) => String(v ?? "").replace(/[^\x20-\x7E]/g, "");
+const num = (v: unknown) => Number(v ?? 0);
+const money = (n: unknown) => num(n).toFixed(2);
 
 const TYPE_LABELS: Record<string, string> = {
   tax_invoice: "TAX INVOICE",
@@ -51,14 +51,14 @@ export async function buildInvoicePdf(
   let y = 841.89 - M;
 
   const draw = (
-    s: string,
+    s: unknown,
     x: number,
     yy: number,
     size = 9.5,
     o: {
       bold?: boolean;
       italic?: boolean;
-      color?: any;
+      color?: ReturnType<typeof rgb>;
       align?: "left" | "right" | "center";
       width?: number;
       maxWidth?: number;
@@ -103,7 +103,7 @@ export async function buildInvoicePdf(
     });
   };
 
-  const wrap = (s: string, maxW: number, size = 9.5, f = font) => {
+  const wrap = (s: unknown, maxW: number, size = 9.5, f = font) => {
     const out: string[] = [];
     let cur = "";
     for (const word of clean(s).split(/\s+/)) {
@@ -136,13 +136,13 @@ export async function buildInvoicePdf(
     yTop: number,
     w: number,
     h: number,
-    txt: string,
+    txt: unknown,
     o: {
       bold?: boolean;
       align?: "left" | "right" | "center";
-      fill?: any;
+      fill?: ReturnType<typeof rgb>;
       size?: number;
-      color?: any;
+      color?: ReturnType<typeof rgb>;
     } = {},
   ) => {
     page.drawRectangle({
@@ -259,11 +259,24 @@ export async function buildInvoicePdf(
   cell(cx[0]!, y, cw[0]!, rowH, "CUSTOMER NAME", { bold: true });
   cell(cx[1]!, y, cw[1]!, rowH, invoice["customer_name_snapshot"] ?? "-");
   cell(cx[2]!, y, cw[2]!, rowH, "Bill No.", { bold: true });
-  cell(cx[3]!, y, cw[3]!, rowH, billNo(invoice["invoice_number"]));
+  cell(
+    cx[3]!,
+    y,
+    cw[3]!,
+    rowH,
+    billNo(String(invoice["invoice_number"] ?? "")),
+  );
   cell(cx[4]!, y, cw[4]!, rowH, "Date", { bold: true });
-  cell(cx[5]!, y, cw[5]!, rowH, formatDate(invoice["invoice_date"]), {
-    size: 8.5,
-  });
+  cell(
+    cx[5]!,
+    y,
+    cw[5]!,
+    rowH,
+    formatDate(String(invoice["invoice_date"] ?? "")),
+    {
+      size: 8.5,
+    },
+  );
   y -= rowH;
 
   const isTaxInvoice = String(invoice["invoice_type"]) === "tax_invoice";
@@ -291,13 +304,16 @@ export async function buildInvoicePdf(
     const metaLabelW = rightW * 0.32;
 
     const metadataRows: Array<[string, string]> = [
-      ["PO No.", invoice["po_number"] ?? ""],
-      ["PO DATE", invoice["po_date"] ? formatDate(invoice["po_date"]) : ""],
-      ["Challan No.", invoice["reference_challan_number"] ?? ""],
+      ["PO No.", String(invoice["po_number"] ?? "")],
+      [
+        "PO DATE",
+        invoice["po_date"] ? formatDate(String(invoice["po_date"] ?? "")) : "",
+      ],
+      ["Challan No.", String(invoice["reference_challan_number"] ?? "")],
       [
         "Challan Date",
         invoice["reference_challan_date"]
-          ? formatDate(invoice["reference_challan_date"])
+          ? formatDate(String(invoice["reference_challan_date"] ?? ""))
           : "",
       ],
     ];
@@ -464,16 +480,17 @@ export async function buildInvoicePdf(
     borderColor: black,
     borderWidth: 0.6,
   });
-  const bank: Array<[string, any]> = [
+  const bankEntries: Array<[string, unknown]> = [
     ["BANK NAME", customerBankAccount?.bank_name],
     ["A/C NO.", customerBankAccount?.account_number],
     ["IFSC CODE", customerBankAccount?.ifsc_code],
     ["BRANCH NAME", customerBankAccount?.branch_name],
     ["BRANCH CODE", customerBankAccount?.branch_code],
     ["UPI ID", customerBankAccount?.upi_id],
-  ].filter(
+  ];
+  const bank = bankEntries.filter(
     ([, value]) => value != null && String(value).trim() !== "",
-  ) as Array<[string, any]>;
+  );
   bank.forEach(([k, v], i) => {
     draw(k, L + 5, bankTop - 15 - i * 14, 9.5, { bold: true, maxWidth: 80 });
     draw(String(v ?? ""), L + 90, bankTop - 15 - i * 14, 9.5, {

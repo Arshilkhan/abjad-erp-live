@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,9 +52,7 @@ export const Route = createFileRoute("/_authenticated/customers")({
   component: CustomersPage,
 });
 
-type CustomerRow = Tables<"customers"> & {
-  bank_account_id: string | null;
-};
+type CustomerRow = Tables<"customers">;
 
 type BankAccount = {
   id: string;
@@ -95,19 +93,19 @@ const INPUT_FIELDS: ReadonlyArray<{
   label: string;
   type?: string;
 }> = [
-    { key: "customer_name", label: "Customer Name *" },
-    { key: "company_name", label: "Company Name" },
-    { key: "contact_person", label: "Contact Person" },
-    { key: "mobile", label: "Mobile" },
-    { key: "email", label: "Email" },
-    { key: "gst_number", label: "GST Number" },
-    { key: "pan_number", label: "PAN Number" },
-    { key: "state", label: "State" },
-    { key: "state_code", label: "State Code" },
-    { key: "place_of_supply", label: "Place of Supply" },
-    { key: "credit_limit", label: "Credit Limit (₹)", type: "number" },
-    { key: "payment_terms", label: "Payment Terms" },
-  ];
+  { key: "customer_name", label: "Customer Name *" },
+  { key: "company_name", label: "Company Name" },
+  { key: "contact_person", label: "Contact Person" },
+  { key: "mobile", label: "Mobile" },
+  { key: "email", label: "Email" },
+  { key: "gst_number", label: "GST Number" },
+  { key: "pan_number", label: "PAN Number" },
+  { key: "state", label: "State" },
+  { key: "state_code", label: "State Code" },
+  { key: "place_of_supply", label: "Place of Supply" },
+  { key: "credit_limit", label: "Credit Limit (₹)", type: "number" },
+  { key: "payment_terms", label: "Payment Terms" },
+];
 
 const TEXTAREA_FIELDS: ReadonlyArray<{ key: FormKey; label: string }> = [
   { key: "billing_address", label: "Billing Address" },
@@ -291,7 +289,7 @@ function CustomersPage() {
   } = useQuery<BankAccount[]>({
     queryKey: ["company-bank-accounts"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("company_bank_accounts")
         .select(
           `
@@ -312,7 +310,7 @@ function CustomersPage() {
 
       if (error) throw error;
 
-      return (data ?? []) as BankAccount[];
+      return data ?? [];
     },
   });
   const selectedBankAccount = bankAccounts.find(
@@ -331,17 +329,17 @@ function CustomersPage() {
     [financialYears, openingBalanceYearId],
   );
 
-  const { data: rows = [], isLoading } = useQuery<CustomerRow[]>({
+  const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customers"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("customers")
         .select("*")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      return (data ?? []) as CustomerRow[];
+      return data ?? [];
     },
   });
 
@@ -373,11 +371,7 @@ function CustomersPage() {
     setOpeningBalanceInput(
       String(existingOpeningBalance?.opening_balance ?? "0"),
     );
-  }, [
-    editingId,
-    selectedOpeningBalanceYear,
-    existingOpeningBalance,
-  ]);
+  }, [editingId, selectedOpeningBalanceYear, existingOpeningBalance]);
 
   const resetForm = useCallback(() => {
     setEditingId(null);
@@ -386,23 +380,19 @@ function CustomersPage() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload: any = {
+      const payload = {
         ...form,
         credit_limit: Number(form.credit_limit) || 0,
         bank_account_id: form.bank_account_id || null,
-      };
-
-      const customersTable = (supabase as any).from("customers");
-
+      } satisfies TablesInsert<"customers">;
       if (editingId) {
-        const { error } = await customersTable
+        const { error } = await supabase
+          .from("customers")
           .update(payload)
           .eq("id", editingId);
-
         if (error) throw error;
       } else {
-        const { error } = await customersTable.insert(payload);
-
+        const { error } = await supabase.from("customers").insert(payload);
         if (error) throw error;
       }
     },
@@ -492,9 +482,12 @@ function CustomersPage() {
     return rows.filter((_, i) => searchIndex[i].includes(term));
   }, [rows, searchIndex, deferredSearch]);
 
-  const setField = useCallback((key: FormKey, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }, []);
+  const setField = useCallback(
+    <K extends FormKey>(key: K, value: CustomerForm[K]) => {
+      setForm((prev) => ({ ...prev, [key]: value }));
+    },
+    [],
+  );
 
   const openEdit = useCallback(
     (row: CustomerRow) => {
@@ -523,10 +516,7 @@ function CustomersPage() {
     [resetForm],
   );
 
-  const handleDelete = useCallback(
-    (id: string) => remove.mutate(id),
-    [remove],
-  );
+  const handleDelete = useCallback((id: string) => remove.mutate(id), [remove]);
   const saveOpeningBalanceNow = useCallback(
     () => saveOpeningBalance.mutate(),
     [saveOpeningBalance],
@@ -555,7 +545,7 @@ function CustomersPage() {
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
                 {/* Customer Details */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {(
+                  {
                     [
                       ["customer_name", "Customer Name *"],
                       ["company_name", "Company Name"],
@@ -570,16 +560,21 @@ function CustomersPage() {
                       ["credit_limit", "Credit Limit (₹)", "number"],
                       ["payment_terms", "Payment Terms"],
                     ] as const
-                  ).map(([k, label, type]) => (
-                    <div key={k} className="min-w-0 space-y-1.5">
+                  }
+                  {INPUT_FIELDS.map(({ key, label, type }) => (
+                    <div key={key} className="min-w-0 space-y-1.5">
                       <Label className="text-xs">{label}</Label>
                       <Input
                         type={type ?? "text"}
                         className="w-full"
-                        value={(form as any)[k] ?? ""}
-                        onChange={(e) =>
-                          setForm({ ...form, [k]: e.target.value })
-                        }
+                        value={form[key] ?? ""}
+                        onChange={(e) => {
+                          if (key === "credit_limit") {
+                            setField(key, Number(e.target.value));
+                          } else {
+                            setField(key, e.target.value);
+                          }
+                        }}
                       />
                     </div>
                   ))}

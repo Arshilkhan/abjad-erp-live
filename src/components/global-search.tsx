@@ -11,6 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Search, FileText, User, Package, Folder } from "lucide-react";
 import { folderSlug } from "@/lib/invoice-folders";
 
+type InvoiceSearchRow = {
+  id: string;
+  invoice_number: string;
+  customer_name_snapshot: string | null;
+  invoice_type: string | null;
+  challan_number?: string | null;
+};
+
 type Hit =
   | {
       kind: "invoice";
@@ -30,22 +38,51 @@ export function GlobalSearch() {
   const [highlight, setHighlight] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const { data: invoices = [] } = useQuery({
+  const { data: invoices = [] } = useQuery<InvoiceSearchRow[]>({
     queryKey: ["gs-invoices"],
     queryFn: async () => {
-      const res = await Promise.all(
-        (["invoices", "performa", "quotation", "challan"] as const).map((t) =>
-          (supabase.from(t as "invoices") as any)
+      const [invoiceResult, performaResult, quotationResult, challanResult] =
+        await Promise.all([
+          supabase
+            .from("invoices")
+            .select("id, invoice_number, customer_name_snapshot, invoice_type")
+            .order("created_at", { ascending: false })
+            .limit(100),
+          supabase
+            .from("performa")
+            .select("id, invoice_number, customer_name_snapshot, invoice_type")
+            .order("created_at", { ascending: false })
+            .limit(100),
+          supabase
+            .from("quotation")
+            .select("id, invoice_number, customer_name_snapshot, invoice_type")
+            .order("created_at", { ascending: false })
+            .limit(100),
+          supabase
+            .from("challan")
             .select(
-              t === "challan"
-                ? "id, invoice_number, customer_name_snapshot, invoice_type, challan_number, status"
-                : "id, invoice_number, customer_name_snapshot, invoice_type, status",
+              "id, invoice_number, customer_name_snapshot, invoice_type, challan_number",
             )
             .order("created_at", { ascending: false })
             .limit(100),
-        ),
-      );
-      return res.flatMap((r: any) => r.data ?? []);
+        ]);
+
+      const results = [
+        invoiceResult,
+        performaResult,
+        quotationResult,
+        challanResult,
+      ];
+      for (const result of results) {
+        if (result.error) throw new Error(result.error.message);
+      }
+
+      return [
+        ...(invoiceResult.data ?? []),
+        ...(performaResult.data ?? []),
+        ...(quotationResult.data ?? []),
+        ...(challanResult.data ?? []),
+      ];
     },
   });
   const { data: customers = [] } = useQuery({
@@ -73,7 +110,7 @@ export function GlobalSearch() {
     const s = q.trim().toLowerCase();
     if (!s) return [];
     const inv: Hit[] = invoices
-      .filter((r: any) =>
+      .filter((r) =>
         [
           r.invoice_number,
           r.customer_name_snapshot,
@@ -81,30 +118,34 @@ export function GlobalSearch() {
           r.invoice_type,
         ]
           .filter(Boolean)
-          .some((v: string) => String(v).toLowerCase().includes(s)),
+          .some((v) => String(v).toLowerCase().includes(s)),
       )
       .slice(0, 6)
-      .map((r: any) => ({
-        kind: "invoice",
-        id: r.id,
-        doc: isSalesDocumentKind(String(r.invoice_type))
-          ? r.invoice_type
-          : "tax_invoice",
-        primary: billNo(r.invoice_number),
-        secondary: [
-          r.customer_name_snapshot,
-          String(r.invoice_type ?? "").replace(/_/g, " "),
-        ]
-          .filter(Boolean)
-          .join(" • "),
-      }));
+      .map((r) => {
+        const invoiceType = r.invoice_type;
+        return {
+          kind: "invoice",
+          id: r.id,
+          doc:
+            invoiceType && isSalesDocumentKind(invoiceType)
+              ? invoiceType
+              : "tax_invoice",
+          primary: billNo(r.invoice_number),
+          secondary: [
+            r.customer_name_snapshot,
+            String(r.invoice_type ?? "").replace(/_/g, " "),
+          ]
+            .filter(Boolean)
+            .join(" • "),
+        };
+      });
 
     const folderNames = new Map<string, string>();
-    for (const r of invoices as any[]) {
+    for (const r of invoices) {
       const name = (r.customer_name_snapshot ?? "").trim();
       if (name) folderNames.set(folderSlug(name), name);
     }
-    for (const c of customers as any[]) {
+    for (const c of customers) {
       const name = (c.company_name || c.customer_name || "").trim();
       if (name) folderNames.set(folderSlug(name), name);
     }
@@ -120,13 +161,13 @@ export function GlobalSearch() {
 
     const cus: Hit[] = customers
       .filter(
-        (r: any) =>
+        (r) =>
           (r.company_name ?? "").toLowerCase().includes(s) ||
           (r.customer_name ?? "").toLowerCase().includes(s) ||
           (r.gst_number ?? "").toLowerCase().includes(s),
       )
       .slice(0, 6)
-      .map((r: any) => ({
+      .map((r) => ({
         kind: "customer",
         id: r.id,
         primary: r.company_name || r.customer_name,
@@ -134,13 +175,13 @@ export function GlobalSearch() {
       }));
     const prd: Hit[] = products
       .filter(
-        (r: any) =>
+        (r) =>
           (r.product_name ?? "").toLowerCase().includes(s) ||
           (r.product_code ?? "").toLowerCase().includes(s) ||
           (r.hsn_code ?? "").toLowerCase().includes(s),
       )
       .slice(0, 6)
-      .map((r: any) => ({
+      .map((r) => ({
         kind: "product",
         id: r.id,
         primary: r.product_name,

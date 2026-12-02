@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-
+import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,7 +31,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatINR, formatDate } from "@/lib/format";
 import {
@@ -49,6 +48,13 @@ export const Route = createFileRoute("/_authenticated/purchases/")({
   head: () => ({ meta: [{ title: "Purchases — ABJAD ERP" }] }),
   component: PurchasesPage,
 });
+
+type VendorRow = Tables<"vendors">;
+type PurchaseOrderRow = Tables<"purchase_orders">;
+
+type VendorForm = Partial<VendorRow> & {
+  __key?: string;
+};
 
 function PurchasesPage() {
   return (
@@ -81,7 +87,7 @@ function PurchasesPage() {
 function VendorsTab() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any>(null);
+  const [editing, setEditing] = useState<VendorRow | null>(null);
 
   const { data: vendors = [] } = useQuery({
     queryKey: ["vendors"],
@@ -130,7 +136,7 @@ function VendorsTab() {
               </TableRow>
             )}
 
-            {vendors.map((v: any) => (
+            {vendors.map((v) => (
               <TableRow
                 key={v.id}
                 className="cursor-pointer"
@@ -191,23 +197,23 @@ function VendorDialog({
 }: {
   open: boolean;
   onClose: () => void;
-  vendor: any;
+  vendor: VendorRow | null;
   onSaved: () => void;
 }) {
   const isEdit = !!vendor;
-  const [form, setForm] = useState<any>(vendor ?? {});
+  const [form, setForm] = useState<VendorForm>(vendor ?? {});
 
   const key = vendor?.id ?? "new";
 
-  if ((form as any).__key !== key) {
+  if (form.__key !== key) {
     setForm({
       ...(vendor ?? {}),
       __key: key,
     });
   }
 
-  const set = (k: string, v: any) =>
-    setForm((f: any) => ({
+  const set = <K extends keyof VendorRow>(k: K, v: VendorRow[K]) =>
+    setForm((f) => ({
       ...f,
       [k]: v,
     }));
@@ -217,9 +223,25 @@ function VendorDialog({
       return toast.error("Vendor name is required");
     }
 
-    const { __key, id, created_at, updated_at, created_by, ...payload } = form;
+    const payload = {
+      vendor_name: form.vendor_name.trim(),
+      company_name: form.company_name ?? null,
+      contact_person: form.contact_person ?? null,
+      mobile: form.mobile ?? null,
+      email: form.email ?? null,
+      gst_number: form.gst_number ?? null,
+      pan_number: form.pan_number ?? null,
+      state: form.state ?? null,
+      state_code: form.state_code ?? null,
+      city: form.city ?? null,
+      address: form.address ?? null,
+      bank_name: form.bank_name ?? null,
+      bank_account: form.bank_account ?? null,
+      bank_ifsc: form.bank_ifsc ?? null,
+      payment_terms: form.payment_terms ?? null,
+    };
 
-    if (isEdit) {
+    if (vendor) {
       const { error } = await supabase
         .from("vendors")
         .update(payload)
@@ -242,7 +264,7 @@ function VendorDialog({
   };
 
   const del = async () => {
-    if (!confirm("Delete this vendor?")) return;
+    if (!vendor || !confirm("Delete this vendor?")) return;
 
     const { error } = await supabase
       .from("vendors")
@@ -414,7 +436,7 @@ function VendorDialog({
 
 function PurchaseOrdersTab() {
   const qc = useQueryClient();
-  const [viewing, setViewing] = useState<any>(null);
+  const [viewing, setViewing] = useState<PurchaseOrderRow | null>(null);
 
   const { data: pos = [] } = useQuery({
     queryKey: ["purchase_orders"],
@@ -491,7 +513,7 @@ export function NewPODialog({
         .data ?? [],
   });
 
-  const productOptions: TypeaheadOption[] = products.map((p: any) => ({
+  const productOptions: TypeaheadOption[] = products.map((p) => ({
     id: p.id,
     label: p.product_name ?? "",
     sublabel: p.hsn_code ?? undefined,
@@ -501,9 +523,9 @@ export function NewPODialog({
   const [poDate, setPoDate] = useState(new Date().toISOString().slice(0, 10));
   const [expected, setExpected] = useState("");
   const [vendorId, setVendorId] = useState<string>("");
-  const [vendor, setVendor] = useState<any>({});
-  const setV = (k: string, v: any) =>
-    setVendor((f: any) => ({
+  const [vendor, setVendor] = useState<VendorForm>({});
+  const setV = <K extends keyof VendorRow>(k: K, v: VendorRow[K]) =>
+    setVendor((f) => ({
       ...f,
       [k]: v,
     }));
@@ -518,7 +540,7 @@ export function NewPODialog({
   const isNewVendor = !vendorId && !!(vendor.vendor_name ?? "").trim();
 
   const pickVendor = (id: string) => {
-    const v = vendors.find((x: any) => x.id === id);
+    const v = vendors.find((x) => x.id === id);
 
     if (!v) return;
 
@@ -531,7 +553,7 @@ export function NewPODialog({
   const rmLine = (i: number) =>
     setLines((l) => l.filter((_, idx) => idx !== i));
 
-  const setLine = (i: number, k: keyof POLine, v: any) =>
+  const setLine = <K extends keyof POLine>(i: number, k: K, v: POLine[K]) =>
     setLines((l) => l.map((r, idx) => (idx === i ? { ...r, [k]: v } : r)));
 
   const netValue = lines.reduce(
@@ -576,8 +598,7 @@ export function NewPODialog({
 
       if (!vId) {
         const existing = vendors.find(
-          (v: any) =>
-            (v.vendor_name ?? "").toLowerCase() === name.toLowerCase(),
+          (v) => (v.vendor_name ?? "").toLowerCase() === name.toLowerCase(),
         );
 
         if (existing) {
@@ -687,7 +708,7 @@ export function NewPODialog({
 
         if (vendor.email) {
           try {
-            const res: any = await emailPo({
+            const res = await emailPo({
               data: { poId: po.id },
             });
 
@@ -698,9 +719,9 @@ export function NewPODialog({
                 `PO saved, but the email was not sent (${res?.reason ?? "unknown"})`,
               );
             }
-          } catch (e: any) {
+          } catch (e: unknown) {
             toast.error(
-              `PO saved, but the email could not be sent: ${e?.message ?? "unknown error"}`,
+              `PO saved, but the email could not be sent: ${e instanceof Error ? e.message : "unknown error"}`,
             );
           }
         } else {
@@ -720,10 +741,12 @@ export function NewPODialog({
 
       onSaved();
       onClose();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("PO save failed", e);
 
-      toast.error(e?.message ?? "Something went wrong while saving");
+      toast.error(
+        e instanceof Error ? e.message : "Something went wrong while saving",
+      );
     } finally {
       setSaving(false);
     }
@@ -793,7 +816,7 @@ export function NewPODialog({
                 setV("vendor_name", v);
               }}
               onSelect={(o: TypeaheadOption) => pickVendor(o.id)}
-              options={vendors.map((v: any) => ({
+              options={vendors.map((v) => ({
                 id: v.id,
                 label: v.vendor_name,
                 sublabel: v.company_name ?? v.gst_number ?? undefined,
@@ -944,9 +967,7 @@ export function NewPODialog({
                           )
                         }
                         onSelect={(opt) => {
-                          const p: any = products.find(
-                            (x: any) => x.id === opt.id,
-                          );
+                          const p = products.find((x) => x.id === opt.id);
 
                           setLines((ls) =>
                             ls.map((r, idx) =>
@@ -1113,21 +1134,25 @@ function ViewPODialog({
   onClose,
   onSent,
 }: {
-  po: any;
+  po: PurchaseOrderRow | null;
   onClose: () => void;
   onSent?: () => void;
 }) {
   const { data: items = [], isLoading } = useQuery({
     queryKey: ["purchase_order_items", po?.id],
     enabled: !!po?.id,
-    queryFn: async () =>
-      (
-        await supabase
-          .from("purchase_order_items")
-          .select("*")
-          .eq("purchase_order_id", po.id)
-          .order("sr_no")
-      ).data ?? [],
+    queryFn: async () => {
+      if (!po) return [];
+      return (
+        (
+          await supabase
+            .from("purchase_order_items")
+            .select("*")
+            .eq("purchase_order_id", po.id)
+            .order("sr_no")
+        ).data ?? []
+      );
+    },
   });
 
   const { data: company } = useQuery({
@@ -1145,17 +1170,20 @@ function ViewPODialog({
   const { data: vendor } = useQuery({
     queryKey: ["vendor", po?.vendor_id],
     enabled: !!po?.vendor_id,
-    queryFn: async () =>
-      (
+    queryFn: async () => {
+      if (!po?.vendor_id) return null;
+      return (
         await supabase
           .from("vendors")
           .select("*")
           .eq("id", po.vendor_id)
           .maybeSingle()
-      ).data,
+      ).data;
+    },
   });
 
   const download = () => {
+    if (!po) return;
     if (!printPOHtml(buildPOHtml(po, items, company, vendor))) {
       toast.error("Allow pop-ups to download the purchase order");
     }
@@ -1166,6 +1194,7 @@ function ViewPODialog({
   const [sending, setSending] = useState(false);
 
   const sendToVendor = async () => {
+    if (!po) return;
     const email = vendor?.email;
 
     if (!email) {
@@ -1175,7 +1204,7 @@ function ViewPODialog({
     setSending(true);
 
     try {
-      const res: any = await emailPo({
+      const res = await emailPo({
         data: {
           poId: po.id,
         },
@@ -1190,8 +1219,10 @@ function ViewPODialog({
           `Could not send the purchase order (${res?.reason ?? "unknown"})`,
         );
       }
-    } catch (e: any) {
-      toast.error(e?.message ?? "Could not send the purchase order");
+    } catch (e: unknown) {
+      toast.error(
+        e instanceof Error ? e.message : "Could not send the purchase order",
+      );
     } finally {
       setSending(false);
     }
@@ -1271,7 +1302,7 @@ function ViewPODialog({
                     </TableRow>
                   )}
 
-                  {items.map((it: any) => (
+                  {items.map((it) => (
                     <TableRow key={it.id}>
                       <TableCell>{it.sr_no}</TableCell>
 
