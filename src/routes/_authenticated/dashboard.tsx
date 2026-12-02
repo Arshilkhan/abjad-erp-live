@@ -44,8 +44,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
-// Indian financial year: April 1 – March 31.
-// fyStart is the calendar year that April belongs to.
 function currentFyStart() {
   const d = new Date();
   return d.getMonth() >= 3
@@ -53,8 +51,6 @@ function currentFyStart() {
     : d.getFullYear() - 1;
 }
 
-// Returns a local calendar date in YYYY-MM-DD format.
-// Avoids UTC conversion shifting the date.
 function getLocalDateString(date: Date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");

@@ -107,6 +107,8 @@ const EMPTY_PERMISSIONS: DocumentPermissions = {
   proforma: [],
   quotation: [],
   delivery_challan: [],
+  credit_note: [],
+  debit_note: [],
 };
 
 function UsersPanel() {
