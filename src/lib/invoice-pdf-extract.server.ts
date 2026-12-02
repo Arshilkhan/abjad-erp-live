@@ -201,7 +201,9 @@ function parseContent(content: string): ExtractedInvoice {
     if (direct && typeof direct === "object" && !Array.isArray(direct)) {
       return normalize(direct);
     }
-  } catch {}
+  } catch {
+    // Ignore invalid direct JSON and attempt to extract a JSON object below.
+  }
 
   const match = content.match(JSON_OBJECT);
   if (!match) {

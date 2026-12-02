@@ -281,7 +281,7 @@ function PaymentsPage() {
   });
 
   const customers = customersQuery.data ?? [];
-  const allInvoices = invoicesQuery.data ?? [];
+  const allInvoices = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
   const payments = paymentsQuery.data ?? [];
   const allocations = allocationsQuery.data ?? [];
 
@@ -669,7 +669,7 @@ function PaymentsPage() {
                           {paymentAllocations.length === 0 ? (
                             <span className="text-xs text-muted-foreground">
                               {getUnallocatedAmount(payment, allocations) >
-                              0.009
+                                0.009
                                 ? "Unallocated balance"
                                 : "No allocations in this financial year"}
                             </span>
@@ -734,14 +734,14 @@ function PaymentsPage() {
                             <div className="flex justify-end gap-1">
                               {getUnallocatedAmount(payment, allocations) >
                                 0.009 && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => setAllocationPayment(payment)}
-                                >
-                                  Allocate
-                                </Button>
-                              )}
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => setAllocationPayment(payment)}
+                                  >
+                                    Allocate
+                                  </Button>
+                                )}
                               <Button
                                 size="icon"
                                 variant="ghost"
@@ -1434,9 +1434,8 @@ function Stat({
   return (
     <Card className="relative overflow-hidden">
       <div
-        className={`absolute inset-y-0 left-0 w-1 ${
-          accent === "warning" ? "bg-warning" : "bg-primary"
-        }`}
+        className={`absolute inset-y-0 left-0 w-1 ${accent === "warning" ? "bg-warning" : "bg-primary"
+          }`}
       />
       <CardContent className="p-5">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

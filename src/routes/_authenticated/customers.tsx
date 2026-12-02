@@ -95,19 +95,19 @@ const INPUT_FIELDS: ReadonlyArray<{
   label: string;
   type?: string;
 }> = [
-  { key: "customer_name", label: "Customer Name *" },
-  { key: "company_name", label: "Company Name" },
-  { key: "contact_person", label: "Contact Person" },
-  { key: "mobile", label: "Mobile" },
-  { key: "email", label: "Email" },
-  { key: "gst_number", label: "GST Number" },
-  { key: "pan_number", label: "PAN Number" },
-  { key: "state", label: "State" },
-  { key: "state_code", label: "State Code" },
-  { key: "place_of_supply", label: "Place of Supply" },
-  { key: "credit_limit", label: "Credit Limit (₹)", type: "number" },
-  { key: "payment_terms", label: "Payment Terms" },
-];
+    { key: "customer_name", label: "Customer Name *" },
+    { key: "company_name", label: "Company Name" },
+    { key: "contact_person", label: "Contact Person" },
+    { key: "mobile", label: "Mobile" },
+    { key: "email", label: "Email" },
+    { key: "gst_number", label: "GST Number" },
+    { key: "pan_number", label: "PAN Number" },
+    { key: "state", label: "State" },
+    { key: "state_code", label: "State Code" },
+    { key: "place_of_supply", label: "Place of Supply" },
+    { key: "credit_limit", label: "Credit Limit (₹)", type: "number" },
+    { key: "payment_terms", label: "Payment Terms" },
+  ];
 
 const TEXTAREA_FIELDS: ReadonlyArray<{ key: FormKey; label: string }> = [
   { key: "billing_address", label: "Billing Address" },
@@ -350,7 +350,7 @@ function CustomersPage() {
       queryKey: [
         "customer-opening-balance",
         editingId,
-        selectedOpeningBalanceYear?.year_label,
+        selectedOpeningBalanceYear,
       ],
       enabled: Boolean(editingId && selectedOpeningBalanceYear),
       queryFn: async () => {
@@ -375,7 +375,7 @@ function CustomersPage() {
     );
   }, [
     editingId,
-    selectedOpeningBalanceYear?.year_label,
+    selectedOpeningBalanceYear,
     existingOpeningBalance,
   ]);
 
@@ -525,11 +525,11 @@ function CustomersPage() {
 
   const handleDelete = useCallback(
     (id: string) => remove.mutate(id),
-    [remove.mutate],
+    [remove],
   );
   const saveOpeningBalanceNow = useCallback(
     () => saveOpeningBalance.mutate(),
-    [saveOpeningBalance.mutate],
+    [saveOpeningBalance],
   );
 
   return (
