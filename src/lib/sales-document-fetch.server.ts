@@ -1,4 +1,3 @@
-
 import {
   salesDocumentConfig,
   isSalesDocumentKind,
@@ -35,11 +34,7 @@ export async function fetchSalesDocument(
       .eq("invoice_id", id)
       .order("sr_no", { ascending: true }),
 
-    supabase
-      .from("company_profile")
-      .select("*")
-      .limit(1)
-      .maybeSingle(),
+    supabase.from("company_profile").select("*").limit(1).maybeSingle(),
   ]);
 
   if (itemsError) throw itemsError;

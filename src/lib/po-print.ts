@@ -1,21 +1,33 @@
 import { formatINR, formatDate, amountInWords } from "@/lib/format";
+import type { Tables } from "@/integrations/supabase/types";
 
-type Company = Record<string, any> | null | undefined;
+type Company = Record<string, unknown> | null | undefined;
+type PurchaseOrder = Tables<"purchase_orders">;
+type PurchaseOrderItem = Tables<"purchase_order_items">;
+type Vendor = Tables<"vendors">;
 
-const esc = (v: any) =>
+const esc = (v: unknown) =>
   String(v ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-const nl2br = (v: any) => esc(v).replace(/\n/g, "<br/>");
+const nl2br = (v: unknown) => esc(v).replace(/\n/g, "<br/>");
 
 /** Builds a Tally-style Purchase Order HTML document (A4, print ready). */
-export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Record<string, any> | null): string {
+export function buildPOHtml(
+  po: PurchaseOrder,
+  items: PurchaseOrderItem[],
+  company: Company,
+  vendor?: Vendor | null,
+): string {
   const companyBlock = [
     esc(company?.name ?? "Company"),
     nl2br(company?.address),
-    [company?.city, company?.state, company?.pincode].filter(Boolean).map(esc).join(", "),
+    [company?.city, company?.state, company?.pincode]
+      .filter(Boolean)
+      .map(esc)
+      .join(", "),
     company?.email ? `E-Mail : ${esc(company.email)}` : "",
   ]
     .filter(Boolean)
@@ -30,12 +42,15 @@ export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Re
     .filter(Boolean)
     .join("<br/>");
 
-  const taxTotal = Number(po.igst_amount ?? 0) + Number(po.cgst_amount ?? 0) + Number(po.sgst_amount ?? 0);
+  const taxTotal =
+    Number(po.igst_amount ?? 0) +
+    Number(po.cgst_amount ?? 0) +
+    Number(po.sgst_amount ?? 0);
   const qtyTotal = items.reduce((a, i) => a + Number(i.quantity ?? 0), 0);
 
   const rows = items
     .map(
-      (it: any, idx: number) => `
+      (it, idx) => `
       <tr>
         <td class="c">${idx + 1}</td>
         <td><strong>${esc(it.description)}</strong>${it.hsn_code ? `<br/><span class="muted">HSN: ${esc(it.hsn_code)}</span>` : ""}</td>
@@ -145,7 +160,7 @@ export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Re
       Authorised Signatory
     </div>
   </div>
-  <div class="jur">SUBJECT TO ${esc((company?.city ?? "").toUpperCase() || "LOCAL")} JURISDICTION</div>
+  <div class="jur">SUBJECT TO ${esc(String(company?.city ?? "").toUpperCase() || "LOCAL")} JURISDICTION</div>
 </body></html>`;
 }
 
@@ -162,14 +177,21 @@ export function printPOHtml(html: string) {
 }
 
 /** Builds a mailto: link forwarding the PO to the vendor. */
-export function buildPOMailto(po: any, vendorEmail: string, companyName?: string | null) {
-  const subject = `Purchase Order ${po.po_number} — ${companyName ?? ""}`.trim();
+export function buildPOMailto(
+  po: PurchaseOrder,
+  vendorEmail: string,
+  companyName?: string | null,
+) {
+  const subject =
+    `Purchase Order ${po.po_number} — ${companyName ?? ""}`.trim();
   const body = [
     `Dear ${po.vendor_name_snapshot ?? "Supplier"},`,
     "",
     `Please find our Purchase Order ${po.po_number} dated ${formatDate(po.po_date)}.`,
     `Order value: ${formatINR(po.grand_total)}`,
-    po.expected_date ? `Expected delivery: ${formatDate(po.expected_date)}` : "",
+    po.expected_date
+      ? `Expected delivery: ${formatDate(po.expected_date)}`
+      : "",
     "",
     "The purchase order PDF is attached.",
     "",

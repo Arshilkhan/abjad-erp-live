@@ -5,9 +5,15 @@ export const Route = createFileRoute("/_authenticated/quotations/")({
   head: () => ({
     meta: [
       { title: "Quotations — ABJAD ERP" },
-      { name: "description", content: "All customer quotations and proforma documents in one place." },
+      {
+        name: "description",
+        content: "All customer quotations and proforma documents in one place.",
+      },
       { property: "og:title", content: "Quotations — ABJAD ERP" },
-      { property: "og:description", content: "All customer quotations and proforma documents in one place." },
+      {
+        property: "og:description",
+        content: "All customer quotations and proforma documents in one place.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

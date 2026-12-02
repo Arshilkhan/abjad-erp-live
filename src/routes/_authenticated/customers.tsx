@@ -1,16 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useFinancialYears, type FinancialYear } from "@/components/reports/shared/useFinancialYears";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  useFinancialYears,
+  type FinancialYear,
+} from "@/components/reports/shared/useFinancialYears";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +35,14 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { toast } from "sonner";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
 import { formatINR } from "@/lib/format";
@@ -29,9 +52,7 @@ export const Route = createFileRoute("/_authenticated/customers")({
   component: CustomersPage,
 });
 
-type CustomerRow = Tables<"customers"> & {
-  bank_account_id: string | null;
-};
+type CustomerRow = Tables<"customers">;
 
 type BankAccount = {
   id: string;
@@ -67,7 +88,11 @@ const EMPTY_FORM = {
 type CustomerForm = typeof EMPTY_FORM;
 type FormKey = keyof CustomerForm;
 
-const INPUT_FIELDS: ReadonlyArray<{ key: FormKey; label: string; type?: string }> = [
+const INPUT_FIELDS: ReadonlyArray<{
+  key: FormKey;
+  label: string;
+  type?: string;
+}> = [
   { key: "customer_name", label: "Customer Name *" },
   { key: "company_name", label: "Company Name" },
   { key: "contact_person", label: "Contact Person" },
@@ -91,9 +116,11 @@ const TEXTAREA_FIELDS: ReadonlyArray<{ key: FormKey; label: string }> = [
 const OPENING_BALANCE_PATTERN = /^-?\d{1,12}(\.\d{1,2})?$/;
 const OPENING_BALANCE_TYPING = /^-?\d*\.?\d{0,2}$/;
 
-const isValidOpeningBalance = (value: string) => OPENING_BALANCE_PATTERN.test(value.trim());
+const isValidOpeningBalance = (value: string) =>
+  OPENING_BALANCE_PATTERN.test(value.trim());
 
-const pickDefaultYear = (years: FinancialYear[]) => years.find((year) => year.is_active) ?? years[0];
+const pickDefaultYear = (years: FinancialYear[]) =>
+  years.find((year) => year.is_active) ?? years[0];
 
 interface OpeningBalanceSectionProps {
   financialYears: FinancialYear[];
@@ -125,8 +152,8 @@ const OpeningBalanceSection = memo(function OpeningBalanceSection({
       <div>
         <h3 className="text-sm font-semibold">Customer Opening Balance</h3>
         <p className="text-xs text-muted-foreground">
-          Set the opening balance separately for each financial year. Positive means the customer owes us; negative
-          means an advance or credit.
+          Set the opening balance separately for each financial year. Positive
+          means the customer owes us; negative means an advance or credit.
         </p>
       </div>
 
@@ -139,7 +166,13 @@ const OpeningBalanceSection = memo(function OpeningBalanceSection({
             disabled={financialYearsLoading || !financialYears.length}
           >
             <SelectTrigger>
-              <SelectValue placeholder={financialYearsLoading ? "Loading financial years…" : "Select financial year"} />
+              <SelectValue
+                placeholder={
+                  financialYearsLoading
+                    ? "Loading financial years…"
+                    : "Select financial year"
+                }
+              />
             </SelectTrigger>
             <SelectContent>
               {financialYears.map((year) => (
@@ -173,7 +206,12 @@ const OpeningBalanceSection = memo(function OpeningBalanceSection({
           type="button"
           size="sm"
           onClick={onSave}
-          disabled={saving || balanceLoading || !hasSelectedYear || !isValidOpeningBalance(input)}
+          disabled={
+            saving ||
+            balanceLoading ||
+            !hasSelectedYear ||
+            !isValidOpeningBalance(input)
+          }
         >
           {saving ? "Saving…" : "Save Opening Balance"}
         </Button>
@@ -202,12 +240,18 @@ const CustomerTableRow = memo(function CustomerTableRow({
           {row.mobile} {row.email && `• ${row.email}`}
         </div>
       </TableCell>
-      <TableCell className="font-mono text-xs">{row.gst_number ?? "—"}</TableCell>
+      <TableCell className="font-mono text-xs">
+        {row.gst_number ?? "—"}
+      </TableCell>
       <TableCell>
         <span className="text-sm">{row.state}</span>{" "}
-        <span className="text-xs text-muted-foreground">({row.state_code})</span>
+        <span className="text-xs text-muted-foreground">
+          ({row.state_code})
+        </span>
       </TableCell>
-      <TableCell className="text-right tabular-nums">{formatINR(row.credit_limit)}</TableCell>
+      <TableCell className="text-right tabular-nums">
+        {formatINR(row.credit_limit)}
+      </TableCell>
       <TableCell>
         <div className="flex justify-end gap-1">
           <Button size="icon" variant="ghost" onClick={() => onEdit(row)}>
@@ -236,7 +280,8 @@ function CustomersPage() {
   // Keeps typing responsive: the table filters one render behind the input.
   const deferredSearch = useDeferredValue(search);
 
-  const { financialYears, isLoading: financialYearsLoading } = useFinancialYears();
+  const { financialYears, isLoading: financialYearsLoading } =
+    useFinancialYears();
   const {
     data: bankAccounts = [],
     isLoading: bankAccountsLoading,
@@ -244,9 +289,10 @@ function CustomersPage() {
   } = useQuery<BankAccount[]>({
     queryKey: ["company-bank-accounts"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("company_bank_accounts")
-        .select(`
+        .select(
+          `
         id,
         bank_name,
         account_holder_name,
@@ -256,14 +302,15 @@ function CustomersPage() {
         is_active,
         is_default,
         display_order
-      `)
+      `,
+        )
         .eq("is_active", true)
         .order("display_order", { ascending: true })
         .order("bank_name", { ascending: true });
 
       if (error) throw error;
 
-      return (data ?? []) as BankAccount[];
+      return data ?? [];
     },
   });
   const selectedBankAccount = bankAccounts.find(
@@ -282,42 +329,49 @@ function CustomersPage() {
     [financialYears, openingBalanceYearId],
   );
 
-  const { data: rows = [], isLoading } = useQuery<CustomerRow[]>({
+  const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customers"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("customers")
         .select("*")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      return (data ?? []) as CustomerRow[];
+      return data ?? [];
     },
   });
 
-  const { data: existingOpeningBalance, isLoading: openingBalanceLoading } = useQuery({
-    queryKey: ["customer-opening-balance", editingId, selectedOpeningBalanceYear?.year_label],
-    enabled: Boolean(editingId && selectedOpeningBalanceYear),
-    queryFn: async () => {
-      if (!editingId || !selectedOpeningBalanceYear) return null;
+  const { data: existingOpeningBalance, isLoading: openingBalanceLoading } =
+    useQuery({
+      queryKey: [
+        "customer-opening-balance",
+        editingId,
+        selectedOpeningBalanceYear,
+      ],
+      enabled: Boolean(editingId && selectedOpeningBalanceYear),
+      queryFn: async () => {
+        if (!editingId || !selectedOpeningBalanceYear) return null;
 
-      const { data, error } = await supabase
-        .from("customer_opening_balances")
-        .select("opening_balance")
-        .eq("customer_id", editingId)
-        .eq("financial_year", selectedOpeningBalanceYear.year_label)
-        .maybeSingle();
+        const { data, error } = await supabase
+          .from("customer_opening_balances")
+          .select("opening_balance")
+          .eq("customer_id", editingId)
+          .eq("financial_year", selectedOpeningBalanceYear.year_label)
+          .maybeSingle();
 
-      if (error) throw error;
-      return data;
-    },
-  });
+        if (error) throw error;
+        return data;
+      },
+    });
 
   useEffect(() => {
     if (!editingId || !selectedOpeningBalanceYear) return;
-    setOpeningBalanceInput(String(existingOpeningBalance?.opening_balance ?? "0"));
-  }, [editingId, selectedOpeningBalanceYear?.year_label, existingOpeningBalance]);
+    setOpeningBalanceInput(
+      String(existingOpeningBalance?.opening_balance ?? "0"),
+    );
+  }, [editingId, selectedOpeningBalanceYear, existingOpeningBalance]);
 
   const resetForm = useCallback(() => {
     setEditingId(null);
@@ -326,23 +380,19 @@ function CustomersPage() {
 
   const save = useMutation({
     mutationFn: async () => {
-      const payload: any = {
+      const payload = {
         ...form,
         credit_limit: Number(form.credit_limit) || 0,
         bank_account_id: form.bank_account_id || null,
-      };
-
-      const customersTable = (supabase as any).from("customers");
-
+      } satisfies TablesInsert<"customers">;
       if (editingId) {
-        const { error } = await customersTable
+        const { error } = await supabase
+          .from("customers")
           .update(payload)
           .eq("id", editingId);
-
         if (error) throw error;
       } else {
-        const { error } = await customersTable.insert(payload);
-
+        const { error } = await supabase.from("customers").insert(payload);
         if (error) throw error;
       }
     },
@@ -361,14 +411,19 @@ function CustomersPage() {
         throw new Error("Save the customer before adding an opening balance.");
       }
 
-      if (!selectedOpeningBalanceYear || !financialYears.some((year) => year.id === openingBalanceYearId)) {
+      if (
+        !selectedOpeningBalanceYear ||
+        !financialYears.some((year) => year.id === openingBalanceYearId)
+      ) {
         throw new Error("Please select a valid financial year.");
       }
 
       const value = openingBalanceInput.trim();
 
       if (!OPENING_BALANCE_PATTERN.test(value)) {
-        throw new Error("Enter a valid amount with up to 12 digits and 2 decimal places.");
+        throw new Error(
+          "Enter a valid amount with up to 12 digits and 2 decimal places.",
+        );
       }
 
       const amount = Number(value);
@@ -390,7 +445,9 @@ function CustomersPage() {
     },
     onSuccess: () => {
       toast.success("Opening balance saved");
-      qc.invalidateQueries({ queryKey: ["customer-opening-balance", editingId] });
+      qc.invalidateQueries({
+        queryKey: ["customer-opening-balance", editingId],
+      });
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to save opening balance");
@@ -411,7 +468,10 @@ function CustomersPage() {
   const searchIndex = useMemo(
     () =>
       rows.map((r) =>
-        [r.customer_name, r.company_name, r.gst_number, r.mobile, r.email].filter(Boolean).join("\n").toLowerCase(),
+        [r.customer_name, r.company_name, r.gst_number, r.mobile, r.email]
+          .filter(Boolean)
+          .join("\n")
+          .toLowerCase(),
       ),
     [rows],
   );
@@ -422,14 +482,21 @@ function CustomersPage() {
     return rows.filter((_, i) => searchIndex[i].includes(term));
   }, [rows, searchIndex, deferredSearch]);
 
-  const setField = useCallback((key: FormKey, value: string) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }, []);
+  const setField = useCallback(
+    <K extends FormKey>(key: K, value: CustomerForm[K]) => {
+      setForm((prev) => ({ ...prev, [key]: value }));
+    },
+    [],
+  );
 
   const openEdit = useCallback(
     (row: CustomerRow) => {
       setEditingId(row.id);
-      setForm({ ...EMPTY_FORM, ...row, credit_limit: row.credit_limit ?? 0 } as CustomerForm);
+      setForm({
+        ...EMPTY_FORM,
+        ...row,
+        credit_limit: row.credit_limit ?? 0,
+      } as CustomerForm);
       setOpeningBalanceYearId(pickDefaultYear(financialYears)?.id ?? "");
       setOpeningBalanceInput("0");
       setOpen(true);
@@ -449,8 +516,11 @@ function CustomersPage() {
     [resetForm],
   );
 
-  const handleDelete = useCallback((id: string) => remove.mutate(id), [remove.mutate]);
-  const saveOpeningBalanceNow = useCallback(() => saveOpeningBalance.mutate(), [saveOpeningBalance.mutate]);
+  const handleDelete = useCallback((id: string) => remove.mutate(id), [remove]);
+  const saveOpeningBalanceNow = useCallback(
+    () => saveOpeningBalance.mutate(),
+    [saveOpeningBalance],
+  );
 
   return (
     <>
@@ -475,29 +545,36 @@ function CustomersPage() {
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
                 {/* Customer Details */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {([
-                    ["customer_name", "Customer Name *"],
-                    ["company_name", "Company Name"],
-                    ["contact_person", "Contact Person"],
-                    ["mobile", "Mobile"],
-                    ["email", "Email"],
-                    ["gst_number", "GST Number"],
-                    ["pan_number", "PAN Number"],
-                    ["state", "State"],
-                    ["state_code", "State Code"],
-                    ["place_of_supply", "Place of Supply"],
-                    ["credit_limit", "Credit Limit (₹)", "number"],
-                    ["payment_terms", "Payment Terms"],
-                  ] as const).map(([k, label, type]) => (
-                    <div key={k} className="min-w-0 space-y-1.5">
+                  {
+                    [
+                      ["customer_name", "Customer Name *"],
+                      ["company_name", "Company Name"],
+                      ["contact_person", "Contact Person"],
+                      ["mobile", "Mobile"],
+                      ["email", "Email"],
+                      ["gst_number", "GST Number"],
+                      ["pan_number", "PAN Number"],
+                      ["state", "State"],
+                      ["state_code", "State Code"],
+                      ["place_of_supply", "Place of Supply"],
+                      ["credit_limit", "Credit Limit (₹)", "number"],
+                      ["payment_terms", "Payment Terms"],
+                    ] as const
+                  }
+                  {INPUT_FIELDS.map(({ key, label, type }) => (
+                    <div key={key} className="min-w-0 space-y-1.5">
                       <Label className="text-xs">{label}</Label>
                       <Input
                         type={type ?? "text"}
                         className="w-full"
-                        value={(form as any)[k] ?? ""}
-                        onChange={(e) =>
-                          setForm({ ...form, [k]: e.target.value })
-                        }
+                        value={form[key] ?? ""}
+                        onChange={(e) => {
+                          if (key === "credit_limit") {
+                            setField(key, Number(e.target.value));
+                          } else {
+                            setField(key, e.target.value);
+                          }
+                        }}
                       />
                     </div>
                   ))}
@@ -556,7 +633,8 @@ function CustomersPage() {
 
                     {bankAccountsError && (
                       <p className="text-xs text-destructive">
-                        Failed to load bank accounts: {(bankAccountsError as Error).message}
+                        Failed to load bank accounts:{" "}
+                        {(bankAccountsError as Error).message}
                       </p>
                     )}
 
@@ -564,7 +642,8 @@ function CustomersPage() {
                       !bankAccountsError &&
                       bankAccounts.length === 0 && (
                         <p className="text-xs text-muted-foreground">
-                          No active bank accounts found. Add one in Company Profile settings.
+                          No active bank accounts found. Add one in Company
+                          Profile settings.
                         </p>
                       )}
                   </div>
@@ -615,9 +694,9 @@ function CustomersPage() {
                       </h3>
 
                       <p className="text-xs leading-relaxed text-muted-foreground">
-                        Set the opening balance separately for each financial year.
-                        A positive balance means the customer owes us; a negative
-                        balance represents an advance or credit.
+                        Set the opening balance separately for each financial
+                        year. A positive balance means the customer owes us; a
+                        negative balance represents an advance or credit.
                       </p>
                     </div>
 
@@ -693,7 +772,7 @@ function CustomersPage() {
                           openingBalanceLoading ||
                           !selectedOpeningBalanceYear ||
                           !/^-?\d{1,12}(\.\d{1,2})?$/.test(
-                            openingBalanceInput.trim()
+                            openingBalanceInput.trim(),
                           )
                         }
                       >
@@ -757,20 +836,31 @@ function CustomersPage() {
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="py-8 text-center text-muted-foreground"
+                  >
                     Loading…
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="py-8 text-center text-muted-foreground"
+                  >
                     No customers found.
                   </TableCell>
                 </TableRow>
               )}
               {filtered.map((r) => (
-                <CustomerTableRow key={r.id} row={r} onEdit={openEdit} onDelete={handleDelete} />
+                <CustomerTableRow
+                  key={r.id}
+                  row={r}
+                  onEdit={openEdit}
+                  onDelete={handleDelete}
+                />
               ))}
             </TableBody>
           </Table>

@@ -1,19 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { memo, useCallback, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { extractInvoicePdfBulk } from "@/lib/invoice-pdf.functions";
 import { saveBulkImportedInvoice } from "@/lib/bulk-invoice-import";
-import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
-import { emptyItem, computeItem, type LineItem } from "@/components/forms/shared/types";
+import {
+  resolveCustomer,
+  resolveProducts,
+} from "@/components/forms/shared/resolve-document-data";
+import {
+  emptyItem,
+  computeItem,
+  type LineItem,
+} from "@/components/forms/shared/types";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/lib/auth-context";
 import { amountInWords } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, FileText, Loader2, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
+import {
+  CheckCircle2,
+  FileText,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/invoices/bulk-import")({
@@ -22,6 +46,8 @@ export const Route = createFileRoute("/_authenticated/invoices/bulk-import")({
   }),
   component: BulkInvoiceImportPage,
 });
+
+type CustomerRow = Tables<"customers">;
 
 type ExtractedInvoice = {
   customer_name?: string;
@@ -71,9 +97,8 @@ type ImportFile = {
   saving?: boolean;
 };
 
-const CUSTOMER_COLUMNS =
-  "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email";
-const PRODUCT_COLUMNS = "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
+const CUSTOMER_COLUMNS = "*";
+const PRODUCT_COLUMNS = "*";
 
 const MAX_FILES = 200;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -94,7 +119,9 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>
-      typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read document."));
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("Could not read document."));
     reader.onerror = () => reject(new Error("Failed to read document."));
     reader.readAsDataURL(file);
   });
@@ -116,7 +143,12 @@ function getFinancialYear(date?: string | null) {
   const year = Number(yearPart);
   const month = Number(monthPart);
 
-  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    month < 1 ||
+    month > 12
+  ) {
     return "";
   }
 
@@ -124,14 +156,21 @@ function getFinancialYear(date?: string | null) {
   return `${startYear}-${startYear + 1}`;
 }
 
-function invoiceDuplicateKey(invoiceNumber?: string | null, invoiceDate?: string | null) {
+function invoiceDuplicateKey(
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null,
+) {
   const normalizedNumber = normalized(invoiceNumber);
   const financialYear = getFinancialYear(invoiceDate);
   if (!normalizedNumber || !financialYear) return "";
   return `${normalizedNumber}|${financialYear}`;
 }
 
-async function runPool<T>(queue: T[], worker: (entry: T) => Promise<void>, concurrency = CONCURRENCY) {
+async function runPool<T>(
+  queue: T[],
+  worker: (entry: T) => Promise<void>,
+  concurrency = CONCURRENCY,
+) {
   let cursor = 0;
   const run = async () => {
     while (cursor < queue.length) {
@@ -139,7 +178,9 @@ async function runPool<T>(queue: T[], worker: (entry: T) => Promise<void>, concu
       if (entry) await worker(entry);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, run));
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, queue.length) }, run),
+  );
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -151,7 +192,13 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const Stat = memo(function Stat({ label, value }: { label: string; value: number }) {
+const Stat = memo(function Stat({
+  label,
+  value,
+}: {
+  label: string;
+  value: number;
+}) {
   return (
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
@@ -166,8 +213,17 @@ interface ImportFileCardProps {
   processing: boolean;
   bulkSaving: boolean;
   onUpdate: (id: string, patch: Partial<ImportFile>) => void;
-  onExtractedField: (id: string, field: keyof ExtractedInvoice, value: unknown) => void;
-  onItemField: (fileId: string, itemIndex: number, field: keyof LineItem, value: string | number) => void;
+  onExtractedField: (
+    id: string,
+    field: keyof ExtractedInvoice,
+    value: unknown,
+  ) => void;
+  onItemField: (
+    fileId: string,
+    itemIndex: number,
+    field: keyof LineItem,
+    value: string | number,
+  ) => void;
   onAddItem: (fileId: string) => void;
   onRemoveItem: (fileId: string, itemIndex: number) => void;
   onRemoveFile: (id: string) => void;
@@ -193,8 +249,12 @@ const ImportFileCard = memo(function ImportFileCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="min-w-0">
-          <CardTitle className="break-all text-base">{file.file.name}</CardTitle>
-          <p className="text-xs text-muted-foreground">{(file.file.size / 1024).toFixed(0)} KB</p>
+          <CardTitle className="break-all text-base">
+            {file.file.name}
+          </CardTitle>
+          <p className="text-xs text-muted-foreground">
+            {(file.file.size / 1024).toFixed(0)} KB
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -203,9 +263,16 @@ const ImportFileCard = memo(function ImportFileCard({
               <CheckCircle2 className="inline h-4 w-4" /> Imported
             </span>
           )}
-          {file.status === "processing" && <Loader2 className="h-4 w-4 animate-spin" />}
+          {file.status === "processing" && (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          )}
           {file.status === "error" && (
-            <Button size="icon" variant="ghost" onClick={() => onExtract(file)} disabled={processing}>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => onExtract(file)}
+              disabled={processing}
+            >
               <RefreshCw className="h-4 w-4" />
             </Button>
           )}
@@ -235,7 +302,9 @@ const ImportFileCard = memo(function ImportFileCard({
               <Field label="Invoice Number">
                 <Input
                   value={file.data.invoice_number ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "invoice_number", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(file.id, "invoice_number", e.target.value)
+                  }
                 />
               </Field>
 
@@ -243,42 +312,54 @@ const ImportFileCard = memo(function ImportFileCard({
                 <Input
                   type="date"
                   value={file.data.invoice_date ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "invoice_date", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(file.id, "invoice_date", e.target.value)
+                  }
                 />
               </Field>
 
               <Field label="GST Number">
                 <Input
                   value={file.customerGst}
-                  onChange={(e) => onUpdate(file.id, { customerGst: e.target.value })}
+                  onChange={(e) =>
+                    onUpdate(file.id, { customerGst: e.target.value })
+                  }
                 />
               </Field>
 
               <Field label="Customer / Contact Name">
                 <Input
                   value={file.customerName}
-                  onChange={(e) => onUpdate(file.id, { customerName: e.target.value })}
+                  onChange={(e) =>
+                    onUpdate(file.id, { customerName: e.target.value })
+                  }
                 />
               </Field>
 
               <Field label="Company Name">
                 <Input
                   value={file.customerCompany}
-                  onChange={(e) => onUpdate(file.id, { customerCompany: e.target.value })}
+                  onChange={(e) =>
+                    onUpdate(file.id, { customerCompany: e.target.value })
+                  }
                 />
               </Field>
 
               <Field label="Customer Address">
                 <Input
                   value={file.customerAddress}
-                  onChange={(e) => onUpdate(file.id, { customerAddress: e.target.value })}
+                  onChange={(e) =>
+                    onUpdate(file.id, { customerAddress: e.target.value })
+                  }
                 />
               </Field>
 
               <Field label="PO Number">
                 <Input
                   value={file.data.po_number ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "po_number", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(file.id, "po_number", e.target.value)
+                  }
                 />
               </Field>
 
@@ -286,14 +367,22 @@ const ImportFileCard = memo(function ImportFileCard({
                 <Input
                   type="date"
                   value={file.data.po_date ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "po_date", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(file.id, "po_date", e.target.value)
+                  }
                 />
               </Field>
 
               <Field label="Challan Number(s)">
                 <Input
                   value={file.data.reference_challan_number ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "reference_challan_number", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(
+                      file.id,
+                      "reference_challan_number",
+                      e.target.value,
+                    )
+                  }
                 />
               </Field>
 
@@ -317,7 +406,13 @@ const ImportFileCard = memo(function ImportFileCard({
               <Field label="Work Order">
                 <Input
                   value={file.data.work_order_number ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "work_order_number", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(
+                      file.id,
+                      "work_order_number",
+                      e.target.value,
+                    )
+                  }
                 />
               </Field>
             </div>
@@ -327,15 +422,17 @@ const ImportFileCard = memo(function ImportFileCard({
               <select
                 className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                 value={file.customerId}
-                onChange={(e) => onUpdate(file.id, { customerId: e.target.value })}
+                onChange={(e) =>
+                  onUpdate(file.id, { customerId: e.target.value })
+                }
               >
                 <option value="">Auto-match by GST / name or create new</option>
                 {/* Built once per customers change and shared by every card. */}
                 {customerOptions}
               </select>
               <p className="mt-1 text-xs text-muted-foreground">
-                If no customer is selected, the importer matches by GST/name and creates one if no match is
-                found.
+                If no customer is selected, the importer matches by GST/name and
+                creates one if no match is found.
               </p>
             </div>
 
@@ -345,7 +442,9 @@ const ImportFileCard = memo(function ImportFileCard({
                   <Input
                     type="number"
                     value={toNumber(file.data?.[key])}
-                    onChange={(e) => onExtractedField(file.id, key, toNumber(e.target.value))}
+                    onChange={(e) =>
+                      onExtractedField(file.id, key, toNumber(e.target.value))
+                    }
                   />
                 </Field>
               ))}
@@ -354,26 +453,42 @@ const ImportFileCard = memo(function ImportFileCard({
             <Field label="Notes">
               <Textarea
                 value={file.data.notes ?? ""}
-                onChange={(e) => onExtractedField(file.id, "notes", e.target.value)}
+                onChange={(e) =>
+                  onExtractedField(file.id, "notes", e.target.value)
+                }
               />
             </Field>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold">Invoice Items</h3>
-                <Button size="sm" variant="outline" onClick={() => onAddItem(file.id)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onAddItem(file.id)}
+                >
                   <Plus className="mr-2 h-4 w-4" />
                   Add Item
                 </Button>
               </div>
 
               {file.items.map((item, index) => (
-                <div key={index} className="grid gap-2 rounded-lg border p-3 md:grid-cols-7">
+                <div
+                  key={index}
+                  className="grid gap-2 rounded-lg border p-3 md:grid-cols-7"
+                >
                   <div className="md:col-span-2">
                     <Field label="Description">
                       <Input
                         value={item.description}
-                        onChange={(e) => onItemField(file.id, index, "description", e.target.value)}
+                        onChange={(e) =>
+                          onItemField(
+                            file.id,
+                            index,
+                            "description",
+                            e.target.value,
+                          )
+                        }
                       />
                     </Field>
                   </div>
@@ -381,7 +496,9 @@ const ImportFileCard = memo(function ImportFileCard({
                   <Field label="HSN">
                     <Input
                       value={item.hsn_code}
-                      onChange={(e) => onItemField(file.id, index, "hsn_code", e.target.value)}
+                      onChange={(e) =>
+                        onItemField(file.id, index, "hsn_code", e.target.value)
+                      }
                     />
                   </Field>
 
@@ -389,19 +506,38 @@ const ImportFileCard = memo(function ImportFileCard({
                     <Input
                       type="number"
                       value={item.quantity}
-                      onChange={(e) => onItemField(file.id, index, "quantity", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(
+                          file.id,
+                          index,
+                          "quantity",
+                          toNumber(e.target.value),
+                        )
+                      }
                     />
                   </Field>
 
                   <Field label="Unit">
-                    <Input value={item.uom} onChange={(e) => onItemField(file.id, index, "uom", e.target.value)} />
+                    <Input
+                      value={item.uom}
+                      onChange={(e) =>
+                        onItemField(file.id, index, "uom", e.target.value)
+                      }
+                    />
                   </Field>
 
                   <Field label="Rate">
                     <Input
                       type="number"
                       value={item.unit_rate}
-                      onChange={(e) => onItemField(file.id, index, "unit_rate", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(
+                          file.id,
+                          index,
+                          "unit_rate",
+                          toNumber(e.target.value),
+                        )
+                      }
                     />
                   </Field>
 
@@ -409,7 +545,14 @@ const ImportFileCard = memo(function ImportFileCard({
                     <Input
                       type="number"
                       value={item.tax_pct}
-                      onChange={(e) => onItemField(file.id, index, "tax_pct", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(
+                          file.id,
+                          index,
+                          "tax_pct",
+                          toNumber(e.target.value),
+                        )
+                      }
                     />
                   </Field>
 
@@ -417,7 +560,11 @@ const ImportFileCard = memo(function ImportFileCard({
                     <span className="text-xs text-muted-foreground">
                       Line total: {computeItem(item).total_amount.toFixed(2)}
                     </span>
-                    <Button size="icon" variant="ghost" onClick={() => onRemoveItem(file.id, index)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => onRemoveItem(file.id, index)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -428,7 +575,12 @@ const ImportFileCard = memo(function ImportFileCard({
             <div className="flex justify-end">
               <Button
                 onClick={() => onApprove(file)}
-                disabled={file.status !== "success" || file.duplicate || file.saving || bulkSaving}
+                disabled={
+                  file.status !== "success" ||
+                  file.duplicate ||
+                  file.saving ||
+                  bulkSaving
+                }
               >
                 {file.saving ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -455,13 +607,17 @@ function BulkInvoiceImportPage() {
   const [processing, setProcessing] = useState(false);
   const [bulkSaving, setBulkSaving] = useState(false);
 
-  const customerResolutionCacheRef = useRef(new Map<string, Promise<any>>());
+  const customerResolutionCacheRef = useRef(
+    new Map<string, Promise<CustomerRow>>(),
+  );
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers-list"],
     staleTime: REFERENCE_STALE_MS,
     queryFn: async () => {
-      const { data, error } = await supabase.from("customers").select(CUSTOMER_COLUMNS);
+      const { data, error } = await supabase
+        .from("customers")
+        .select(CUSTOMER_COLUMNS);
       if (error) throw error;
       return data ?? [];
     },
@@ -471,7 +627,9 @@ function BulkInvoiceImportPage() {
     queryKey: ["products-list"],
     staleTime: REFERENCE_STALE_MS,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select(PRODUCT_COLUMNS);
+      const { data, error } = await supabase
+        .from("products")
+        .select(PRODUCT_COLUMNS);
       if (error) throw error;
       return data ?? [];
     },
@@ -491,21 +649,36 @@ function BulkInvoiceImportPage() {
   const existingKeys = useMemo(() => {
     const keys = new Set<string>();
     for (const invoice of existingInvoices) {
-      const key = invoiceDuplicateKey(invoice.invoice_number, invoice.invoice_date);
+      const key = invoiceDuplicateKey(
+        invoice.invoice_number,
+        invoice.invoice_date,
+      );
       if (key) keys.add(key);
     }
     return keys;
   }, [existingInvoices]);
 
-  const latest = useRef({ customers, products, userId: user?.id, existingKeys, runExtract });
-  latest.current = { customers, products, userId: user?.id, existingKeys, runExtract };
+  const latest = useRef({
+    customers,
+    products,
+    userId: user?.id,
+    existingKeys,
+    runExtract,
+  });
+  latest.current = {
+    customers,
+    products,
+    userId: user?.id,
+    existingKeys,
+    runExtract,
+  };
 
   const filesRef = useRef(files);
   filesRef.current = files;
 
   const customerOptions = useMemo(
     () =>
-      customers.map((customer: any) => (
+      customers.map((customer) => (
         <option key={customer.id} value={customer.id}>
           {customer.company_name || customer.customer_name}
           {customer.gst_number ? ` — ${customer.gst_number}` : ""}
@@ -515,7 +688,9 @@ function BulkInvoiceImportPage() {
   );
 
   const updateFile = useCallback((id: string, patch: Partial<ImportFile>) => {
-    setFiles((current) => current.map((file) => (file.id === id ? { ...file, ...patch } : file)));
+    setFiles((current) =>
+      current.map((file) => (file.id === id ? { ...file, ...patch } : file)),
+    );
   }, []);
 
   const checkDuplicates = useCallback((list: ImportFile[]) => {
@@ -523,7 +698,10 @@ function BulkInvoiceImportPage() {
     const seen = new Set<string>();
 
     return list.map((file) => {
-      const key = invoiceDuplicateKey(file.data?.invoice_number, file.data?.invoice_date);
+      const key = invoiceDuplicateKey(
+        file.data?.invoice_number,
+        file.data?.invoice_date,
+      );
       const duplicate = !!key && (existing.has(key) || seen.has(key));
       if (key) seen.add(key);
       return { ...file, duplicate };
@@ -532,11 +710,14 @@ function BulkInvoiceImportPage() {
 
   const updateExtractedField = useCallback(
     (id: string, field: keyof ExtractedInvoice, value: unknown) => {
-      const affectsDuplicates = field === "invoice_number" || field === "invoice_date";
+      const affectsDuplicates =
+        field === "invoice_number" || field === "invoice_date";
 
       setFiles((current) => {
         const next = current.map((file) =>
-          file.id === id ? { ...file, data: { ...file.data, [field]: value } } : file,
+          file.id === id
+            ? { ...file, data: { ...file.data, [field]: value } }
+            : file,
         );
         return affectsDuplicates ? checkDuplicates(next) : next;
       });
@@ -545,14 +726,21 @@ function BulkInvoiceImportPage() {
   );
 
   const updateItem = useCallback(
-    (fileId: string, itemIndex: number, field: keyof LineItem, value: string | number) => {
+    (
+      fileId: string,
+      itemIndex: number,
+      field: keyof LineItem,
+      value: string | number,
+    ) => {
       setFiles((current) =>
         current.map((file) =>
           file.id === fileId
             ? {
-              ...file,
-              items: file.items.map((item, index) => (index === itemIndex ? { ...item, [field]: value } : item)),
-            }
+                ...file,
+                items: file.items.map((item, index) =>
+                  index === itemIndex ? { ...item, [field]: value } : item,
+                ),
+              }
             : file,
         ),
       );
@@ -563,7 +751,12 @@ function BulkInvoiceImportPage() {
   const addItem = useCallback((fileId: string) => {
     setFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, items: [...file.items, emptyItem(file.items.length + 1)] } : file,
+        file.id === fileId
+          ? {
+              ...file,
+              items: [...file.items, emptyItem(file.items.length + 1)],
+            }
+          : file,
       ),
     );
   }, []);
@@ -571,7 +764,9 @@ function BulkInvoiceImportPage() {
   const removeItem = useCallback((fileId: string, itemIndex: number) => {
     setFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, items: file.items.filter((_, i) => i !== itemIndex) } : file,
+        file.id === fileId
+          ? { ...file, items: file.items.filter((_, i) => i !== itemIndex) }
+          : file,
       ),
     );
   }, []);
@@ -608,15 +803,15 @@ function BulkInvoiceImportPage() {
             current.map((file) =>
               file.id === entry.id
                 ? {
-                  ...file,
-                  status: "success" as const,
-                  data: result,
-                  items,
-                  customerName: result.customer_name ?? "",
-                  customerCompany: result.company_name ?? "",
-                  customerAddress: result.customer_address ?? "",
-                  customerGst: result.gst_number ?? "",
-                }
+                    ...file,
+                    status: "success" as const,
+                    data: result,
+                    items,
+                    customerName: result.customer_name ?? "",
+                    customerCompany: result.company_name ?? "",
+                    customerAddress: result.customer_address ?? "",
+                    customerGst: result.gst_number ?? "",
+                  }
                 : file,
             ),
           ),
@@ -631,35 +826,43 @@ function BulkInvoiceImportPage() {
     [updateFile, checkDuplicates],
   );
 
-  const handleFilesSelected = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(event.target.files ?? []);
-    const remaining = MAX_FILES - filesRef.current.length;
+  const handleFilesSelected = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const selected = Array.from(event.target.files ?? []);
+      const remaining = MAX_FILES - filesRef.current.length;
 
-    const additions: ImportFile[] = selected
-      .slice(0, remaining)
-      .filter((file) => {
-        const extension = file.name.split(".").pop()?.toLowerCase();
-        return ALLOWED_EXTENSIONS.has(extension ?? "") && file.size <= MAX_FILE_SIZE;
-      })
-      .map((file) => ({
-        id: crypto.randomUUID(),
-        file,
-        status: "pending" as const,
-        items: [],
-        customerId: "",
-        customerName: "",
-        customerCompany: "",
-        customerAddress: "",
-        customerGst: "",
-      }));
+      const additions: ImportFile[] = selected
+        .slice(0, remaining)
+        .filter((file) => {
+          const extension = file.name.split(".").pop()?.toLowerCase();
+          return (
+            ALLOWED_EXTENSIONS.has(extension ?? "") &&
+            file.size <= MAX_FILE_SIZE
+          );
+        })
+        .map((file) => ({
+          id: crypto.randomUUID(),
+          file,
+          status: "pending" as const,
+          items: [],
+          customerId: "",
+          customerName: "",
+          customerCompany: "",
+          customerAddress: "",
+          customerGst: "",
+        }));
 
-    if (additions.length !== selected.length) {
-      toast.warning("Some files were skipped. Check the supported formats and 15 MB limit.");
-    }
+      if (additions.length !== selected.length) {
+        toast.warning(
+          "Some files were skipped. Check the supported formats and 15 MB limit.",
+        );
+      }
 
-    setFiles((current) => [...current, ...additions]);
-    event.target.value = "";
-  }, []);
+      setFiles((current) => [...current, ...additions]);
+      event.target.value = "";
+    },
+    [],
+  );
 
   const startExtraction = useCallback(async () => {
     const queue = files.filter((file) => file.status === "pending");
@@ -674,7 +877,9 @@ function BulkInvoiceImportPage() {
   }, [files, processing, extractFile]);
 
   const refreshAll = useCallback(async () => {
-    const queue = files.filter((file) => file.status === "error" && !file.saving);
+    const queue = files.filter(
+      (file) => file.status === "error" && !file.saving,
+    );
 
     if (!queue.length || processing || bulkSaving) {
       if (!queue.length && files.length > 0) {
@@ -694,7 +899,9 @@ function BulkInvoiceImportPage() {
     setProcessing(true);
     try {
       await runPool(queue, extractFile);
-      toast.success(`Retried extraction for ${queue.length} failed document(s).`);
+      toast.success(
+        `Retried extraction for ${queue.length} failed document(s).`,
+      );
     } finally {
       setProcessing(false);
     }
@@ -703,7 +910,9 @@ function BulkInvoiceImportPage() {
   const discardAll = useCallback(() => {
     if (!files.length || processing || bulkSaving) return;
 
-    const importedCount = files.filter((file) => file.status === "saved").length;
+    const importedCount = files.filter(
+      (file) => file.status === "saved",
+    ).length;
     const message =
       importedCount > 0
         ? `Discard all ${files.length} document(s) from this page? The ${importedCount} already imported invoice(s) will remain saved in the ERP.`
@@ -719,12 +928,16 @@ function BulkInvoiceImportPage() {
   const approveInvoice = useCallback(
     async (file: ImportFile) => {
       if (!file.data) throw new Error("Invoice extraction is missing.");
-      if (!file.data.invoice_number?.trim()) throw new Error("Invoice number is required.");
+      if (!file.data.invoice_number?.trim())
+        throw new Error("Invoice number is required.");
       if (!file.data.invoice_date) throw new Error("Invoice date is required.");
       if (!getFinancialYear(file.data.invoice_date)) {
-        throw new Error("Enter a valid invoice date to determine its financial year.");
+        throw new Error(
+          "Enter a valid invoice date to determine its financial year.",
+        );
       }
-      if (!file.customerCompany.trim()) throw new Error("Customer company name is required.");
+      if (!file.customerCompany.trim())
+        throw new Error("Customer company name is required.");
       if (!file.items.length) throw new Error("Add at least one invoice item.");
 
       const { customers, products, userId } = latest.current;
@@ -734,25 +947,34 @@ function BulkInvoiceImportPage() {
       const fileName = normalized(file.customerCompany || file.customerName);
 
       const findCustomer = () =>
-        customers.find((customer: any) => {
-          if (fileGst && normalized(customer.gst_number) === fileGst) return true;
+        customers.find((customer) => {
+          if (fileGst && normalized(customer.gst_number) === fileGst)
+            return true;
           return (
             !!fileName &&
-            (normalized(customer.company_name) === fileName || normalized(customer.customer_name) === fileName)
+            (normalized(customer.company_name) === fileName ||
+              normalized(customer.customer_name) === fileName)
           );
         });
 
-      const matchedCustomer = customers.find((customer: any) => customer.id === file.customerId) ?? findCustomer();
+      const matchedCustomer =
+        customers.find((customer) => customer.id === file.customerId) ??
+        findCustomer();
       const cache = customerResolutionCacheRef.current;
       const customerKey = file.customerGst
         ? `gst:${fileGst}`
         : file.customerCompany
           ? `company:${fileCompany}`
           : "";
-      let customerPromise = customerKey ? cache.get(customerKey) : undefined;
+      let customerPromise: Promise<CustomerRow>;
+      const cachedCustomerPromise = customerKey
+        ? cache.get(customerKey)
+        : undefined;
 
-      if (!customerPromise) {
-        customerPromise = resolveCustomer({
+      if (cachedCustomerPromise) {
+        customerPromise = cachedCustomerPromise;
+      } else {
+        const newCustomerPromise = resolveCustomer({
           supabase,
           customer: matchedCustomer,
           customers,
@@ -764,26 +986,35 @@ function BulkInvoiceImportPage() {
           custGst: file.customerGst,
           createdBy: userId,
         });
-        if (customerKey) cache.set(customerKey, customerPromise);
+        customerPromise = newCustomerPromise;
+        if (customerKey) cache.set(customerKey, newCustomerPromise);
       }
 
-      let customer: any;
+      let customer: CustomerRow;
       try {
         customer = await customerPromise;
       } catch (error) {
-        if (customerKey && cache.get(customerKey) === customerPromise) cache.delete(customerKey);
+        if (customerKey && cache.get(customerKey) === customerPromise)
+          cache.delete(customerKey);
         throw error;
       }
       if (customerKey) cache.set(customerKey, Promise.resolve(customer));
 
-      queryClient.setQueryData<any[]>(["customers-list"], (current = []) => {
-        const existing = current.find((entry) => entry.id === customer.id);
-        if (!existing) return [...current, customer];
-        const unchanged = Object.keys(customer).every((k) => existing[k] === customer[k]);
-        return unchanged
-          ? current
-          : current.map((entry) => (entry.id === customer.id ? { ...entry, ...customer } : entry));
-      });
+      queryClient.setQueryData<CustomerRow[]>(
+        ["customers-list"],
+        (current = []) => {
+          const existing = current.find((entry) => entry.id === customer.id);
+          if (!existing) return [...current, customer];
+          const unchanged = (
+            Object.keys(customer) as (keyof CustomerRow)[]
+          ).every((key) => existing[key] === customer[key]);
+          return unchanged
+            ? current
+            : current.map((entry) =>
+                entry.id === customer.id ? { ...entry, ...customer } : entry,
+              );
+        },
+      );
 
       setFiles((current) =>
         current.map((entry) => {
@@ -791,9 +1022,12 @@ function BulkInvoiceImportPage() {
           const sameCustomer =
             fileGst && entryGst
               ? fileGst === entryGst
-              : !!fileCompany && normalized(entry.customerCompany) === fileCompany;
+              : !!fileCompany &&
+                normalized(entry.customerCompany) === fileCompany;
 
-          return sameCustomer && entry.customerId !== customer.id ? { ...entry, customerId: customer.id } : entry;
+          return sameCustomer && entry.customerId !== customer.id
+            ? { ...entry, customerId: customer.id }
+            : entry;
         }),
       );
 
@@ -829,14 +1063,22 @@ function BulkInvoiceImportPage() {
         queryKey: ["company-state-code"],
         staleTime: REFERENCE_STALE_MS,
         queryFn: async () => {
-          const result = await supabase.from("company_profile").select("state_code").limit(1).maybeSingle();
+          const result = await supabase
+            .from("company_profile")
+            .select("state_code")
+            .limit(1)
+            .maybeSingle();
           if (result.error) throw result.error;
           return result.data?.state_code ?? null;
         },
       });
 
       const customerState = customer.state_code;
-      const isIGST = !!(customerState && companyState && customerState !== companyState);
+      const isIGST = !!(
+        customerState &&
+        companyState &&
+        customerState !== companyState
+      );
 
       const invoice = {
         invoice_number: file.data.invoice_number.trim(),
@@ -844,7 +1086,8 @@ function BulkInvoiceImportPage() {
         customer_id: customer.id,
         customer_name_snapshot: customer.company_name || customer.customer_name,
         customer_gst_snapshot: customer.gst_number || null,
-        customer_address_snapshot: file.customerAddress || customer.billing_address || null,
+        customer_address_snapshot:
+          file.customerAddress || customer.billing_address || null,
         po_number: file.data.po_number || null,
         po_date: file.data.po_date || null,
         work_order_number: file.data.work_order_number || null,
@@ -868,7 +1111,8 @@ function BulkInvoiceImportPage() {
         notes: file.data.notes || null,
         transportation_charges: transport,
         delivery_charges: delivery,
-        reference_challan_number: file.data.reference_challan_number?.trim() || null,
+        reference_challan_number:
+          file.data.reference_challan_number?.trim() || null,
         reference_challan_date: file.data.reference_challan_dates?.[0] || null,
         reference_challan_dates: file.data.reference_challan_dates ?? [],
       };
@@ -881,7 +1125,9 @@ function BulkInvoiceImportPage() {
   const refreshInvoiceQueries = useCallback(
     () =>
       Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["bulk-import-existing-invoice-numbers"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["bulk-import-existing-invoice-numbers"],
+        }),
         queryClient.invalidateQueries({ queryKey: ["invoices"] }),
       ]),
     [queryClient],
@@ -889,7 +1135,8 @@ function BulkInvoiceImportPage() {
 
   const importOne = useCallback(
     async (file: ImportFile): Promise<boolean> => {
-      if (file.status !== "success" || file.duplicate || file.saving) return false;
+      if (file.status !== "success" || file.duplicate || file.saving)
+        return false;
 
       updateFile(file.id, { saving: true, error: undefined });
 
@@ -917,7 +1164,9 @@ function BulkInvoiceImportPage() {
   );
 
   const approveAll = async () => {
-    const eligible = files.filter((file) => file.status === "success" && !file.duplicate && !file.saving);
+    const eligible = files.filter(
+      (file) => file.status === "success" && !file.duplicate && !file.saving,
+    );
 
     if (!eligible.length || bulkSaving) return;
 
@@ -935,7 +1184,15 @@ function BulkInvoiceImportPage() {
   };
 
   const stats = useMemo(() => {
-    const s = { total: files.length, extracted: 0, failed: 0, saved: 0, duplicates: 0, pending: 0, retryable: 0 };
+    const s = {
+      total: files.length,
+      extracted: 0,
+      failed: 0,
+      saved: 0,
+      duplicates: 0,
+      pending: 0,
+      retryable: 0,
+    };
     for (const file of files) {
       if (file.status === "success") s.extracted++;
       else if (file.status === "error") {
@@ -954,12 +1211,18 @@ function BulkInvoiceImportPage() {
         <div>
           <h1 className="text-2xl font-semibold">Bulk Invoice Import</h1>
           <p className="text-sm text-muted-foreground">
-            Review extracted invoices, correct fields, match records and import approved invoices.
+            Review extracted invoices, correct fields, match records and import
+            approved invoices.
           </p>
         </div>
 
-        <Button onClick={approveAll} disabled={bulkSaving || stats.extracted === 0}>
-          {bulkSaving ? "Importing..." : `Approve & Import All (${stats.extracted - stats.duplicates})`}
+        <Button
+          onClick={approveAll}
+          disabled={bulkSaving || stats.extracted === 0}
+        >
+          {bulkSaving
+            ? "Importing..."
+            : `Approve & Import All (${stats.extracted - stats.duplicates})`}
         </Button>
       </div>
 
@@ -986,7 +1249,10 @@ function BulkInvoiceImportPage() {
             Choose Documents
           </Button>
 
-          <Button onClick={startExtraction} disabled={processing || stats.pending === 0}>
+          <Button
+            onClick={startExtraction}
+            disabled={processing || stats.pending === 0}
+          >
             {processing ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (

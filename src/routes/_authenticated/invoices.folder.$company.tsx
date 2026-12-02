@@ -10,13 +10,17 @@ import { formatINR } from "@/lib/format";
 import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
 import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
 
-export const Route = createFileRoute("/_authenticated/invoices/folder/$company")({
+export const Route = createFileRoute(
+  "/_authenticated/invoices/folder/$company",
+)({
   head: () => ({ meta: [{ title: "Company Folder — ABJAD ERP" }] }),
   component: FolderPage,
 });
 
 function FolderPage() {
-  const { company } = useParams({ from: "/_authenticated/invoices/folder/$company" });
+  const { company } = useParams({
+    from: "/_authenticated/invoices/folder/$company",
+  });
   const {
     financialYears,
     selectedFinancialYear,
@@ -35,10 +39,18 @@ function FolderPage() {
   const [q, setQ] = useState("");
   const folder = folders.find((f) => f.slug === company);
 
-  const rows = (folder?.rows ?? []).filter((r: any) =>
-    !q || [r.invoice_number, r.customer_name_snapshot, r.po_number, r.challan_number, r.invoice_type]
-      .filter(Boolean)
-      .some((v: string) => String(v).toLowerCase().includes(q.toLowerCase())),
+  const rows = (folder?.rows ?? []).filter(
+    (r: any) =>
+      !q ||
+      [
+        r.invoice_number,
+        r.customer_name_snapshot,
+        r.po_number,
+        r.challan_number,
+        r.invoice_type,
+      ]
+        .filter(Boolean)
+        .some((v: string) => String(v).toLowerCase().includes(q.toLowerCase())),
   );
 
   return (
@@ -51,12 +63,14 @@ function FolderPage() {
             : "Folder"
         }
       />
-      <Link to="/invoices" className="mb-3 inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/invoices"
+        className="mb-3 inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+      >
         <ChevronLeft className="mr-1 h-4 w-4" /> All folders
       </Link>
       <Card>
         <CardContent className="p-0">
-
           <div className="mx-3 flex flex-col gap-2 border-b px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

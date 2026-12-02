@@ -55,8 +55,6 @@ export function salesDocumentConfig(kind: SalesDocumentKind) {
   return SALES_DOCUMENTS[kind];
 }
 
-export function isSalesDocumentKind(
-  value: string,
-): value is SalesDocumentKind {
+export function isSalesDocumentKind(value: string): value is SalesDocumentKind {
   return Object.prototype.hasOwnProperty.call(SALES_DOCUMENTS, value);
 }

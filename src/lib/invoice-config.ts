@@ -20,13 +20,20 @@ export type FieldConfig = {
   label: string;
 };
 
-const FALLBACK: FieldConfig = { visible: true, mandatory: false, readOnly: false, label: "" };
+const FALLBACK: FieldConfig = {
+  visible: true,
+  mandatory: false,
+  readOnly: false,
+  label: "",
+};
 
 export function useInvoiceConfig() {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["invoice-config"],
     queryFn: async () => {
-      const { data, error } = await (supabase.from("invoice_configuration") as any)
+      const { data, error } = await (
+        supabase.from("invoice_configuration") as any
+      )
         .select("*")
         .order("sort_order", { ascending: true });
       if (error) throw error;

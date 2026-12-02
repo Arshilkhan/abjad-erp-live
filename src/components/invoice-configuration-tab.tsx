@@ -1,6 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
@@ -33,7 +39,9 @@ export function InvoiceConfigurationTab() {
   const { data: allRows = [], isLoading } = useQuery({
     queryKey: ["invoice-config"],
     queryFn: async () => {
-      const { data, error } = await (supabase.from("invoice_configuration") as any)
+      const { data, error } = await (
+        supabase.from("invoice_configuration") as any
+      )
         .select("*")
         .order("sort_order", { ascending: true });
       if (error) throw error;
@@ -62,9 +70,12 @@ export function InvoiceConfigurationTab() {
       <CardHeader>
         <CardTitle className="text-base">Invoice Configuration</CardTitle>
         <CardDescription>
-          Enable or disable features, and control the permission level applied on invoice forms.
+          Enable or disable features, and control the permission level applied
+          on invoice forms.
           <span className="mt-1 block text-xs text-muted-foreground">
-            <b>Mandatory</b> = required to save. <b>Visible</b> = shown on the form. <b>Editable</b> = user can modify. <b>Read Only</b> = shown but locked.
+            <b>Mandatory</b> = required to save. <b>Visible</b> = shown on the
+            form. <b>Editable</b> = user can modify. <b>Read Only</b> = shown
+            but locked.
           </span>
         </CardDescription>
       </CardHeader>
@@ -74,18 +85,31 @@ export function InvoiceConfigurationTab() {
             <thead className="border-b bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-[30%] p-3 text-left align-middle">Feature</th>
-                <th className="w-[14%] p-3 text-center align-middle">Enabled</th>
-                <th className="w-[14%] p-3 text-center align-middle">Mandatory</th>
-                <th className="w-[14%] p-3 text-center align-middle">Visible</th>
-                <th className="w-[14%] p-3 text-center align-middle">Editable</th>
-                <th className="w-[14%] p-3 text-center align-middle">Read Only</th>
+                <th className="w-[14%] p-3 text-center align-middle">
+                  Enabled
+                </th>
+                <th className="w-[14%] p-3 text-center align-middle">
+                  Mandatory
+                </th>
+                <th className="w-[14%] p-3 text-center align-middle">
+                  Visible
+                </th>
+                <th className="w-[14%] p-3 text-center align-middle">
+                  Editable
+                </th>
+                <th className="w-[14%] p-3 text-center align-middle">
+                  Read Only
+                </th>
               </tr>
             </thead>
 
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                  <td
+                    colSpan={6}
+                    className="p-6 text-center text-muted-foreground"
+                  >
                     Loading...
                   </td>
                 </tr>
@@ -131,14 +155,12 @@ export function InvoiceConfigurationTab() {
                 </tr>
               ))}
             </tbody>
-
           </table>
         </div>
       </CardContent>
     </Card>
   );
 }
-
 
 function Cell({
   checked,

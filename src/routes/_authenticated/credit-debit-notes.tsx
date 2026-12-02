@@ -1,4 +1,3 @@
-
 import {
   createFileRoute,
   Outlet,
@@ -24,9 +23,7 @@ import {
   getFinancialYearEndDate,
 } from "@/components/reports/shared/financial-year-utils";
 
-export const Route = createFileRoute(
-  "/_authenticated/credit-debit-notes",
-)({
+export const Route = createFileRoute("/_authenticated/credit-debit-notes")({
   head: () => ({
     meta: [{ title: "Credit / Debit Notes — ABJAD ERP" }],
   }),
@@ -138,9 +135,7 @@ function CreditDebitNotesIndex() {
         note.status,
       ]
         .filter(Boolean)
-        .some((value) =>
-          String(value).toLowerCase().includes(search),
-        ),
+        .some((value) => String(value).toLowerCase().includes(search)),
     );
   }, [notes, q]);
 
@@ -169,8 +164,7 @@ function CreditDebitNotesIndex() {
     });
   };
 
-  const isLoading =
-    isFinancialYearsLoading || isDocumentsLoading;
+  const isLoading = isFinancialYearsLoading || isDocumentsLoading;
 
   if (error) {
     return (

@@ -1,11 +1,14 @@
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LineItem } from "./types";
+import type { Tables } from "@/integrations/supabase/types";
+
+type CustomerRow = Tables<"customers">;
+type ProductRow = Tables<"products">;
 
 interface ResolveCustomerArgs {
   supabase: SupabaseClient;
-  customer: any;
-  customers: any[];
+  customer?: CustomerRow | null;
+  customers: CustomerRow[];
   customerText: string;
   custCompany: string;
   custAddress: string;
@@ -26,19 +29,20 @@ export async function resolveCustomer({
   custEmail,
   custGst,
   createdBy,
-}: ResolveCustomerArgs) {
+}: ResolveCustomerArgs): Promise<CustomerRow> {
   const nameTyped = customerText.trim();
 
-  let cust: any =
+  let cust: CustomerRow | null =
     customer ??
     customers.find(
-      (c: any) =>
+      (c) =>
         (c.customer_name ?? "").toLowerCase() === nameTyped.toLowerCase() ||
         (c.company_name ?? "").toLowerCase() === nameTyped.toLowerCase(),
-    );
+    ) ??
+    null;
 
   if (cust) {
-    const patch: Record<string, any> = {};
+    const patch: Partial<CustomerRow> = {};
 
     if (custCompany.trim() && custCompany !== (cust.company_name ?? "")) {
       patch.company_name = custCompany.trim();
@@ -108,6 +112,10 @@ export async function resolveCustomer({
     };
   }
 
+  if (!cust) {
+    throw new Error("Unable to resolve customer.");
+  }
+
   return cust;
 }
 
@@ -115,7 +123,7 @@ interface ResolveProductsArgs {
   supabase: SupabaseClient;
   items: LineItem[];
   productTexts: string[];
-  products: any[];
+  products: ProductRow[];
 }
 
 export async function resolveProducts({
@@ -139,8 +147,7 @@ export async function resolveProducts({
     }
 
     const match = products.find(
-      (p: any) =>
-        (p.product_name ?? "").toLowerCase() === typed.toLowerCase(),
+      (p) => (p.product_name ?? "").toLowerCase() === typed.toLowerCase(),
     );
 
     if (match) {

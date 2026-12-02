@@ -1,11 +1,6 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  formatINR,
-  formatDate,
-  billNo,
-} from "@/lib/format";
+import { formatINR, formatDate, billNo } from "@/lib/format";
 import {
   Table,
   TableBody,
@@ -24,9 +19,11 @@ export function CustomerCreditsReport() {
   const { data: rows = [] } = useQuery({
     queryKey: ["rep-credits"],
     queryFn: async () =>
-      (await (supabase.from("customer_credits") as any)
-        .select("*, customers(name), invoices(invoice_number)")
-        .order("created_at", { ascending: false })).data ?? [],
+      (
+        await (supabase.from("customer_credits") as any)
+          .select("*, customers(name), invoices(invoice_number)")
+          .order("created_at", { ascending: false })
+      ).data ?? [],
   });
 
   const flat = (rows as any[]).map((row: any) => ({
@@ -39,8 +36,7 @@ export function CustomerCreditsReport() {
   }));
 
   const total = flat.reduce(
-    (sum: number, row: any) =>
-      sum + Number(row.credit_amount),
+    (sum: number, row: any) => sum + Number(row.credit_amount),
     0,
   );
 
@@ -85,9 +81,7 @@ export function CustomerCreditsReport() {
 
             {flat.map((row: any, index: number) => (
               <TableRow key={index}>
-                <TableCell className="text-xs">
-                  {row.date}
-                </TableCell>
+                <TableCell className="text-xs">{row.date}</TableCell>
                 <TableCell>{row.customer}</TableCell>
                 <TableCell className="font-mono text-xs">
                   {row.invoice}

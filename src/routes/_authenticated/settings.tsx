@@ -3,7 +3,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,14 +26,21 @@ export const Route = createFileRoute("/_authenticated/settings")({
 function SettingsPage() {
   return (
     <>
-      <PageHeader title="Settings" description="Configure invoice fields, company profile, and financial year." />
+      <PageHeader
+        title="Settings"
+        description="Configure invoice fields, company profile, and financial year."
+      />
       <Tabs defaultValue="config">
         <TabsList>
           <TabsTrigger value="config">Invoice Configuration</TabsTrigger>
           <TabsTrigger value="company">Company Profile</TabsTrigger>
         </TabsList>
-        <TabsContent value="config"><InvoiceConfigurationTab /></TabsContent>
-        <TabsContent value="company"><CompanyProfile /></TabsContent>
+        <TabsContent value="config">
+          <InvoiceConfigurationTab />
+        </TabsContent>
+        <TabsContent value="company">
+          <CompanyProfile />
+        </TabsContent>
       </Tabs>
     </>
   );
@@ -65,7 +78,6 @@ const EMPTY_BANK_FORM = {
 };
 
 type BankForm = typeof EMPTY_BANK_FORM;
-
 
 function CompanyProfile() {
   const qc = useQueryClient();
@@ -137,9 +149,7 @@ function CompanyProfile() {
 
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("company_profile")
-          .insert(rest);
+        const { error } = await supabase.from("company_profile").insert(rest);
 
         if (error) throw error;
       }
@@ -156,7 +166,9 @@ function CompanyProfile() {
   const saveBankAccount = useMutation({
     mutationFn: async () => {
       if (!data?.id) {
-        throw new Error("Save the company profile before adding bank accounts.");
+        throw new Error(
+          "Save the company profile before adding bank accounts.",
+        );
       }
 
       if (!bankForm.bank_name.trim()) {
@@ -297,11 +309,7 @@ function CompanyProfile() {
     </div>
   );
 
-  const bankField = (
-    key: keyof BankForm,
-    label: string,
-    placeholder = "",
-  ) => (
+  const bankField = (key: keyof BankForm, label: string, placeholder = "") => (
     <div className="space-y-1.5">
       <Label className="text-xs">{label}</Label>
       <Input
@@ -318,7 +326,11 @@ function CompanyProfile() {
   );
 
   if (companyLoading) {
-    return <div className="text-sm text-muted-foreground">Loading company profile…</div>;
+    return (
+      <div className="text-sm text-muted-foreground">
+        Loading company profile…
+      </div>
+    );
   }
 
   return (
@@ -328,7 +340,8 @@ function CompanyProfile() {
         <CardHeader>
           <CardTitle className="text-base">Company Profile</CardTitle>
           <CardDescription>
-            Company details displayed on invoices, quotations and other documents.
+            Company details displayed on invoices, quotations and other
+            documents.
           </CardDescription>
         </CardHeader>
 
@@ -366,10 +379,7 @@ function CompanyProfile() {
           </div>
 
           <div className="sm:col-span-2 flex justify-end">
-            <Button
-              onClick={() => save.mutate()}
-              disabled={save.isPending}
-            >
+            <Button onClick={() => save.mutate()} disabled={save.isPending}>
               {save.isPending ? "Saving…" : "Save Company Profile"}
             </Button>
           </div>
@@ -382,8 +392,8 @@ function CompanyProfile() {
           <div>
             <CardTitle className="text-base">Company Bank Accounts</CardTitle>
             <CardDescription>
-              Manage the bank accounts used on customer invoices. Assign an account
-              to each customer from the Customers section.
+              Manage the bank accounts used on customer invoices. Assign an
+              account to each customer from the Customers section.
             </CardDescription>
           </div>
 
@@ -418,14 +428,17 @@ function CompanyProfile() {
             </p>
           )}
 
-          {!banksLoading && !banksError && bankAccounts.length === 0 && data?.id && (
-            <div className="rounded-lg border border-dashed p-6 text-center">
-              <p className="font-medium">No bank accounts added</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Add your company bank account details to use them on invoices.
-              </p>
-            </div>
-          )}
+          {!banksLoading &&
+            !banksError &&
+            bankAccounts.length === 0 &&
+            data?.id && (
+              <div className="rounded-lg border border-dashed p-6 text-center">
+                <p className="font-medium">No bank accounts added</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Add your company bank account details to use them on invoices.
+                </p>
+              </div>
+            )}
 
           {bankAccounts.map((account) => (
             <div
@@ -452,7 +465,8 @@ function CompanyProfile() {
                 </div>
 
                 <p className="text-sm text-muted-foreground">
-                  {account.account_holder_name || "Account holder not specified"}
+                  {account.account_holder_name ||
+                    "Account holder not specified"}
                 </p>
 
                 <div className="grid gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
