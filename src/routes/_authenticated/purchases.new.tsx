@@ -26,11 +26,5 @@ function NewPurchaseOrderPage() {
     await returnToPurchases();
   };
 
-  return (
-    <NewPODialog
-      open
-      onClose={returnToPurchases}
-      onSaved={handleSaved}
-    />
-  );
+  return <NewPODialog open onClose={returnToPurchases} onSaved={handleSaved} />;
 }

@@ -40,13 +40,12 @@ function ProformaFolderPage() {
   const [q, setQ] = useState("");
   const folder = folders.find((f) => f.slug === company);
 
-  const rows = (folder?.rows ?? []).filter((r: any) =>
-    !q ||
-    [r.invoice_number, r.customer_name_snapshot]
-      .filter(Boolean)
-      .some((v: string) =>
-        String(v).toLowerCase().includes(q.toLowerCase()),
-      ),
+  const rows = (folder?.rows ?? []).filter(
+    (r: any) =>
+      !q ||
+      [r.invoice_number, r.customer_name_snapshot]
+        .filter(Boolean)
+        .some((v: string) => String(v).toLowerCase().includes(q.toLowerCase())),
   );
 
   return (

@@ -1,11 +1,35 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, FileText, FileSpreadsheet, ReceiptText, Users, Package, Warehouse, ShoppingCart, Wallet, BarChart3, Settings, Factory, Ban, PackageX,
-  CreditCard, UserCog, Truck, CloudUpload,
+  LayoutDashboard,
+  FileText,
+  FileSpreadsheet,
+  ReceiptText,
+  Users,
+  Package,
+  Warehouse,
+  ShoppingCart,
+  Wallet,
+  BarChart3,
+  Settings,
+  Factory,
+  Ban,
+  PackageX,
+  CreditCard,
+  UserCog,
+  Truck,
+  CloudUpload,
 } from "lucide-react";
 import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, SidebarFooter,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth-context";
@@ -14,17 +38,32 @@ import { Button } from "@/components/ui/button";
 const main = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, panel: "dashboard" },
   { title: "Invoices", url: "/invoices", icon: ReceiptText, panel: "invoices" },
-  { title: "Credit / Debit Notes", url: "/credit-debit-notes", icon: FileText, panel: "credit-debit-notes" },
+  {
+    title: "Credit / Debit Notes",
+    url: "/credit-debit-notes",
+    icon: FileText,
+    panel: "credit-debit-notes",
+  },
   { title: "Proforma Invoices", url: "/proformas", icon: FileText, panel: "invoices" },
   { title: "Quotations", url: "/quotations", icon: FileSpreadsheet, panel: "quotations" },
   { title: "Challans", url: "/challans", icon: Truck, panel: "challans" },
   { title: "Purchases", url: "/purchases", icon: ShoppingCart, panel: "purchases" },
-  { title: "Cancelled Invoices", url: "/cancelled-invoices", icon: Ban, panel: "cancelled-invoices" },
+  {
+    title: "Cancelled Invoices",
+    url: "/cancelled-invoices",
+    icon: Ban,
+    panel: "cancelled-invoices",
+  },
   { title: "Rejected Items", url: "/rejected-items", icon: PackageX, panel: "rejected-items" },
   { title: "Customers", url: "/customers", icon: Users, panel: "customers" },
   { title: "Products", url: "/products", icon: Package, panel: "products" },
   { title: "Inventory", url: "/inventory", icon: Warehouse, panel: "inventory" },
-  { title: "Customer Credits", url: "/customer-credits", icon: CreditCard, panel: "customer-credits" },
+  {
+    title: "Customer Credits",
+    url: "/customer-credits",
+    icon: CreditCard,
+    panel: "customer-credits",
+  },
   { title: "Payments", url: "/payments", icon: Wallet, panel: "payments" },
   { title: "Reports", url: "/reports", icon: BarChart3, panel: "reports" },
 ];
@@ -38,8 +77,7 @@ export function AppSidebar() {
   const { user, signOut, isAdmin, canAccess } = useAuth();
   const visible = main.filter((i) => canAccess(i.panel));
 
-  const documentKind =
-    (search as { kind?: string }).kind ?? "tax_invoice";
+  const documentKind = (search as { kind?: string }).kind ?? "tax_invoice";
 
   const isActive = (u: string) => {
     if (path.startsWith("/invoices/")) {
@@ -61,8 +99,12 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight text-sidebar-foreground">ABJAD</span>
-              <span className="text-[10px] uppercase tracking-widest text-sidebar-foreground/60">Engineering Works</span>
+              <span className="text-sm font-semibold tracking-tight text-sidebar-foreground">
+                ABJAD
+              </span>
+              <span className="text-[10px] uppercase tracking-widest text-sidebar-foreground/60">
+                Engineering Works
+              </span>
             </div>
           )}
         </div>

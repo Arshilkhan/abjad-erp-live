@@ -2,11 +2,24 @@ import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { formatINR, amountInWords } from "@/lib/format";
 import { logInvoiceEvent } from "@/lib/invoice-history";
@@ -36,7 +49,9 @@ export function RejectedItemsPanel({
     queryKey: ["rejections", invoiceId],
     queryFn: async () => {
       const { data } = await (supabase.from("invoice_rejections") as any)
-        .select("*").eq("invoice_id", invoiceId).order("created_at", { ascending: false });
+        .select("*")
+        .eq("invoice_id", invoiceId)
+        .order("created_at", { ascending: false });
       return (data ?? []) as any[];
     },
   });
@@ -44,21 +59,26 @@ export function RejectedItemsPanel({
   // Per-item rejected totals so far
   const rejectedByItem = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const r of rejections) m[r.invoice_item_id] = (m[r.invoice_item_id] ?? 0) + Number(r.rejected_quantity);
+    for (const r of rejections)
+      m[r.invoice_item_id] = (m[r.invoice_item_id] ?? 0) + Number(r.rejected_quantity);
     return m;
   }, [rejections]);
 
-  const [drafts, setDrafts] = useState<Record<string, { qty: string; reason: string; notes: string; disposition: string }>>({});
-  const setD = (id: string, patch: any) => setDrafts((s) => {
-    const prev = s[id] ?? { qty: "", reason: "", notes: "", disposition: "restock" };
-    return { ...s, [id]: { ...prev, ...patch } };
-  });
+  const [drafts, setDrafts] = useState<
+    Record<string, { qty: string; reason: string; notes: string; disposition: string }>
+  >({});
+  const setD = (id: string, patch: any) =>
+    setDrafts((s) => {
+      const prev = s[id] ?? { qty: "", reason: "", notes: "", disposition: "restock" };
+      return { ...s, [id]: { ...prev, ...patch } };
+    });
 
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     const entries = Object.entries(drafts).filter(([, d]) => Number(d.qty) > 0 && d.reason);
-    if (entries.length === 0) return toast.error("Enter a quantity and reason for at least one item.");
+    if (entries.length === 0)
+      return toast.error("Enter a quantity and reason for at least one item.");
     setSaving(true);
 
     const inserts: any[] = [];
@@ -95,7 +115,9 @@ export function RejectedItemsPanel({
       });
     }
 
-    const { data: rejData, error } = await (supabase.from("invoice_rejections") as any).insert(inserts).select("*");
+    const { data: rejData, error } = await (supabase.from("invoice_rejections") as any)
+      .insert(inserts)
+      .select("*");
     if (error) {
       setSaving(false);
       return toast.error(error.message);
@@ -112,13 +134,15 @@ export function RejectedItemsPanel({
       const discountAmount = (gross * Number(item.discount_pct ?? 0)) / 100;
       const net = gross - discountAmount;
       const taxAmount = (net * Number(item.tax_pct ?? 0)) / 100;
-      await (supabase.from("invoice_items") as any).update({
-        rejected_quantity: newRejected,
-        accepted_quantity: accepted,
-        discount_amount: discountAmount,
-        tax_amount: taxAmount,
-        total_amount: net + taxAmount,
-      }).eq("id", item.id);
+      await (supabase.from("invoice_items") as any)
+        .update({
+          rejected_quantity: newRejected,
+          accepted_quantity: accepted,
+          discount_amount: discountAmount,
+          tax_amount: taxAmount,
+          total_amount: net + taxAmount,
+        })
+        .eq("id", item.id);
     }
 
     // Create customer credit entry
@@ -147,17 +171,23 @@ export function RejectedItemsPanel({
           disposition: "hold",
         };
       });
-    if (inventoryInserts.length) await (supabase.from("rejected_inventory") as any).insert(inventoryInserts);
+    if (inventoryInserts.length)
+      await (supabase.from("rejected_inventory") as any).insert(inventoryInserts);
 
-    await logInvoiceEvent(invoiceId, "rejected_items",
+    await logInvoiceEvent(
+      invoiceId,
+      "rejected_items",
       `${entries.length} item(s) rejected, deduction ${formatINR(totalDeduction)}`,
-      { deduction: totalDeduction, count: entries.length });
+      { deduction: totalDeduction, count: entries.length },
+    );
 
     // Recompute the whole invoice from accepted quantities so line items,
     // net value, sub total and taxes stay consistent with the grand total.
     const originalItemDiscounts = items.reduce((s, i) => s + Number(i.discount_amount ?? 0), 0);
     const extraDiscount = Number(invoice.discount_amount ?? 0) - originalItemDiscounts;
-    let netValue = 0, taxTotal = 0, itemDiscounts = 0;
+    let netValue = 0,
+      taxTotal = 0,
+      itemDiscounts = 0;
     for (const item of items) {
       const accepted = Number(item.quantity) - (newRejectedByItem[item.id] ?? 0);
       const gross = accepted * Number(item.unit_rate);
@@ -167,22 +197,32 @@ export function RejectedItemsPanel({
       netValue += net;
       taxTotal += (net * Number(item.tax_pct ?? 0)) / 100;
     }
-    const charges = Number(invoice.freight ?? 0) + Number(invoice.packing_charges ?? 0) + Number(invoice.other_charges ?? 0);
+    const charges =
+      Number(invoice.freight ?? 0) +
+      Number(invoice.packing_charges ?? 0) +
+      Number(invoice.other_charges ?? 0);
     const newSubtotal = netValue + charges - extraDiscount;
     const preRound = newSubtotal + taxTotal;
     const newGrand = Math.round(preRound);
-    await (supabase.from("invoices") as any).update({
-      net_value: netValue,
-      discount_amount: itemDiscounts + extraDiscount,
-      subtotal: newSubtotal,
-      sgst_amount: invoice.is_igst ? 0 : taxTotal / 2,
-      cgst_amount: invoice.is_igst ? 0 : taxTotal / 2,
-      igst_amount: invoice.is_igst ? taxTotal : 0,
-      round_off: newGrand - preRound,
-      grand_total: newGrand,
-      amount_in_words: amountInWords(newGrand),
-    }).eq("id", invoiceId);
-    await logInvoiceEvent(invoiceId, "adjustment", `Invoice recalculated after rejection, reduced by ${formatINR(totalDeduction)}`, { newGrand });
+    await (supabase.from("invoices") as any)
+      .update({
+        net_value: netValue,
+        discount_amount: itemDiscounts + extraDiscount,
+        subtotal: newSubtotal,
+        sgst_amount: invoice.is_igst ? 0 : taxTotal / 2,
+        cgst_amount: invoice.is_igst ? 0 : taxTotal / 2,
+        igst_amount: invoice.is_igst ? taxTotal : 0,
+        round_off: newGrand - preRound,
+        grand_total: newGrand,
+        amount_in_words: amountInWords(newGrand),
+      })
+      .eq("id", invoiceId);
+    await logInvoiceEvent(
+      invoiceId,
+      "adjustment",
+      `Invoice recalculated after rejection, reduced by ${formatINR(totalDeduction)}`,
+      { newGrand },
+    );
 
     setSaving(false);
     setDrafts({});
@@ -192,7 +232,10 @@ export function RejectedItemsPanel({
   };
 
   const summary = useMemo(() => {
-    const totalRejected = rejections.reduce((s: number, r: any) => s + Number(r.total_deduction), 0);
+    const totalRejected = rejections.reduce(
+      (s: number, r: any) => s + Number(r.total_deduction),
+      0,
+    );
     return { totalRejected, count: rejections.length };
   }, [rejections]);
 
@@ -202,7 +245,8 @@ export function RejectedItemsPanel({
         <CardHeader>
           <CardTitle className="text-base">Manage Returned / Rejected Items</CardTitle>
           <CardDescription>
-            Enter rejected quantity and reason. System automatically calculates deduction, creates customer credit, and updates inventory.
+            Enter rejected quantity and reason. System automatically calculates deduction, creates
+            customer credit, and updates inventory.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -222,15 +266,25 @@ export function RejectedItemsPanel({
               {items.map((it: any) => {
                 const already = rejectedByItem[it.id] ?? 0;
                 const remaining = Number(it.quantity) - already;
-                const d = drafts[it.id] ?? { qty: "", reason: "", notes: "", disposition: "restock" };
+                const d = drafts[it.id] ?? {
+                  qty: "",
+                  reason: "",
+                  notes: "",
+                  disposition: "restock",
+                };
                 return (
                   <TableRow key={it.id}>
                     <TableCell className="max-w-[250px] truncate">{it.description}</TableCell>
                     <TableCell className="text-right tabular-nums">{Number(it.quantity)}</TableCell>
-                    <TableCell className="text-right tabular-nums text-muted-foreground">{already}</TableCell>
+                    <TableCell className="text-right tabular-nums text-muted-foreground">
+                      {already}
+                    </TableCell>
                     <TableCell>
                       <Input
-                        type="number" min={0} max={remaining} step="0.01"
+                        type="number"
+                        min={0}
+                        max={remaining}
+                        step="0.01"
                         value={d.qty}
                         onChange={(e) => setD(it.id, { qty: e.target.value })}
                         disabled={disabled || remaining <= 0}
@@ -239,16 +293,32 @@ export function RejectedItemsPanel({
                       />
                     </TableCell>
                     <TableCell>
-                      <Select value={d.reason} onValueChange={(v) => setD(it.id, { reason: v })} disabled={disabled}>
-                        <SelectTrigger className="h-8 w-40"><SelectValue placeholder="Select…" /></SelectTrigger>
+                      <Select
+                        value={d.reason}
+                        onValueChange={(v) => setD(it.id, { reason: v })}
+                        disabled={disabled}
+                      >
+                        <SelectTrigger className="h-8 w-40">
+                          <SelectValue placeholder="Select…" />
+                        </SelectTrigger>
                         <SelectContent>
-                          {REASONS.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                          {REASONS.map((r) => (
+                            <SelectItem key={r} value={r}>
+                              {r}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </TableCell>
                     <TableCell>
-                      <Select value={d.disposition} onValueChange={(v) => setD(it.id, { disposition: v })} disabled={disabled}>
-                        <SelectTrigger className="h-8 w-40"><SelectValue /></SelectTrigger>
+                      <Select
+                        value={d.disposition}
+                        onValueChange={(v) => setD(it.id, { disposition: v })}
+                        disabled={disabled}
+                      >
+                        <SelectTrigger className="h-8 w-40">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="restock">Back to Stock</SelectItem>
                           <SelectItem value="rejected_inventory">Rejected Inventory</SelectItem>
@@ -257,7 +327,12 @@ export function RejectedItemsPanel({
                       </Select>
                     </TableCell>
                     <TableCell>
-                      <Input value={d.notes} onChange={(e) => setD(it.id, { notes: e.target.value })} disabled={disabled} className="h-8" />
+                      <Input
+                        value={d.notes}
+                        onChange={(e) => setD(it.id, { notes: e.target.value })}
+                        disabled={disabled}
+                        className="h-8"
+                      />
                     </TableCell>
                   </TableRow>
                 );
@@ -265,7 +340,9 @@ export function RejectedItemsPanel({
             </TableBody>
           </Table>
           <div className="mt-4 flex justify-end">
-            <Button onClick={save} disabled={saving || disabled}>{saving ? "Saving…" : "Save Rejection & Adjust Invoice"}</Button>
+            <Button onClick={save} disabled={saving || disabled}>
+              {saving ? "Saving…" : "Save Rejection & Adjust Invoice"}
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -274,12 +351,15 @@ export function RejectedItemsPanel({
         <CardHeader>
           <CardTitle className="text-base">Rejection History</CardTitle>
           <CardDescription>
-            {summary.count} rejection{summary.count === 1 ? "" : "s"} • Total deduction: <span className="font-semibold">{formatINR(summary.totalRejected)}</span>
+            {summary.count} rejection{summary.count === 1 ? "" : "s"} • Total deduction:{" "}
+            <span className="font-semibold">{formatINR(summary.totalRejected)}</span>
           </CardDescription>
         </CardHeader>
         <CardContent>
           {rejections.length === 0 ? (
-            <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">No rejections recorded.</div>
+            <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+              No rejections recorded.
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -298,13 +378,25 @@ export function RejectedItemsPanel({
                   const item = items.find((i) => i.id === r.invoice_item_id);
                   return (
                     <TableRow key={r.id}>
-                      <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString("en-IN")}</TableCell>
-                      <TableCell className="max-w-[220px] truncate">{item?.description ?? "—"}</TableCell>
-                      <TableCell className="text-right tabular-nums">{Number(r.rejected_quantity)}</TableCell>
+                      <TableCell className="text-xs">
+                        {new Date(r.created_at).toLocaleDateString("en-IN")}
+                      </TableCell>
+                      <TableCell className="max-w-[220px] truncate">
+                        {item?.description ?? "—"}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {Number(r.rejected_quantity)}
+                      </TableCell>
                       <TableCell>{r.rejection_reason}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatINR(r.rejected_value)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatINR(r.gst_deduction)}</TableCell>
-                      <TableCell className="text-right tabular-nums font-semibold">{formatINR(r.total_deduction)}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatINR(r.rejected_value)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatINR(r.gst_deduction)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums font-semibold">
+                        {formatINR(r.total_deduction)}
+                      </TableCell>
                     </TableRow>
                   );
                 })}

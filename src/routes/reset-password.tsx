@@ -65,8 +65,24 @@ function ResetPasswordPage() {
             <div className="space-y-1.5">
               <Label htmlFor="np">New password</Label>
               <div className="relative">
-                <Input id="np" type={showPassword ? "text" : "password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="pr-11" />
-                <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"}>
+                <Input
+                  id="np"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-11"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
@@ -74,13 +90,33 @@ function ResetPasswordPage() {
             <div className="space-y-1.5">
               <Label htmlFor="cp">Confirm password</Label>
               <div className="relative">
-                <Input id="cp" type={showConfirm ? "text" : "password"} required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} className="pr-11" />
-                <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowConfirm((visible) => !visible)} aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"} title={showConfirm ? "Hide confirmation password" : "Show confirmation password"}>
+                <Input
+                  id="cp"
+                  type={showConfirm ? "text" : "password"}
+                  required
+                  minLength={8}
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className="pr-11"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  onClick={() => setShowConfirm((visible) => !visible)}
+                  aria-label={
+                    showConfirm ? "Hide confirmation password" : "Show confirmation password"
+                  }
+                  title={showConfirm ? "Hide confirmation password" : "Show confirmation password"}
+                >
                   {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
               </div>
             </div>
-            <Button className="w-full" disabled={busy || !ready}>{busy ? "Updating…" : "Update password"}</Button>
+            <Button className="w-full" disabled={busy || !ready}>
+              {busy ? "Updating…" : "Update password"}
+            </Button>
           </form>
         </CardContent>
       </Card>

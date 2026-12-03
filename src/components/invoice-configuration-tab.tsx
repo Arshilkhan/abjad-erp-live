@@ -64,7 +64,8 @@ export function InvoiceConfigurationTab() {
         <CardDescription>
           Enable or disable features, and control the permission level applied on invoice forms.
           <span className="mt-1 block text-xs text-muted-foreground">
-            <b>Mandatory</b> = required to save. <b>Visible</b> = shown on the form. <b>Editable</b> = user can modify. <b>Read Only</b> = shown but locked.
+            <b>Mandatory</b> = required to save. <b>Visible</b> = shown on the form. <b>Editable</b>{" "}
+            = user can modify. <b>Read Only</b> = shown but locked.
           </span>
         </CardDescription>
       </CardHeader>
@@ -92,18 +93,12 @@ export function InvoiceConfigurationTab() {
               )}
 
               {rows.map((r) => (
-                <tr
-                  key={r.id}
-                  className="h-11 border-b last:border-b-0 hover:bg-muted/20"
-                >
+                <tr key={r.id} className="h-11 border-b last:border-b-0 hover:bg-muted/20">
                   <td className="w-[30%] px-3 py-2 text-left align-middle font-medium">
                     {r.label}
                   </td>
 
-                  <Cell
-                    checked={r.enabled}
-                    onChange={(v) => toggle(r, { enabled: v })}
-                  />
+                  <Cell checked={r.enabled} onChange={(v) => toggle(r, { enabled: v })} />
 
                   <Cell
                     checked={r.is_mandatory}
@@ -131,14 +126,12 @@ export function InvoiceConfigurationTab() {
                 </tr>
               ))}
             </tbody>
-
           </table>
         </div>
       </CardContent>
     </Card>
   );
 }
-
 
 function Cell({
   checked,

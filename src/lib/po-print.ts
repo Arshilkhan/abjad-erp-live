@@ -11,7 +11,12 @@ const esc = (v: any) =>
 const nl2br = (v: any) => esc(v).replace(/\n/g, "<br/>");
 
 /** Builds a Tally-style Purchase Order HTML document (A4, print ready). */
-export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Record<string, any> | null): string {
+export function buildPOHtml(
+  po: any,
+  items: any[],
+  company: Company,
+  vendor?: Record<string, any> | null,
+): string {
   const companyBlock = [
     esc(company?.name ?? "Company"),
     nl2br(company?.address),
@@ -30,7 +35,8 @@ export function buildPOHtml(po: any, items: any[], company: Company, vendor?: Re
     .filter(Boolean)
     .join("<br/>");
 
-  const taxTotal = Number(po.igst_amount ?? 0) + Number(po.cgst_amount ?? 0) + Number(po.sgst_amount ?? 0);
+  const taxTotal =
+    Number(po.igst_amount ?? 0) + Number(po.cgst_amount ?? 0) + Number(po.sgst_amount ?? 0);
   const qtyTotal = items.reduce((a, i) => a + Number(i.quantity ?? 0), 0);
 
   const rows = items

@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { Pencil, Ban, Plus, ArrowUpDown } from "lucide-react";
 
@@ -54,9 +53,7 @@ export function CreditDebitNoteTable({
   onCancel,
 }: CreditDebitNoteTableProps) {
   const [sortField, setSortField] = useState<SortField | null>(() => {
-    const saved = localStorage.getItem(
-      "abjad-erp-credit-debit-note-sort-field",
-    );
+    const saved = localStorage.getItem("abjad-erp-credit-debit-note-sort-field");
 
     return saved === "number" ||
       saved === "type" ||
@@ -67,40 +64,26 @@ export function CreditDebitNoteTable({
       : null;
   });
 
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">(
-    () => {
-      const saved = localStorage.getItem(
-        "abjad-erp-credit-debit-note-sort-direction",
-      );
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">(() => {
+    const saved = localStorage.getItem("abjad-erp-credit-debit-note-sort-direction");
 
-      return saved === "desc" ? "desc" : "asc";
-    },
-  );
+    return saved === "desc" ? "desc" : "asc";
+  });
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      const nextDirection =
-        sortDirection === "asc" ? "desc" : "asc";
+      const nextDirection = sortDirection === "asc" ? "desc" : "asc";
 
       setSortDirection(nextDirection);
 
-      localStorage.setItem(
-        "abjad-erp-credit-debit-note-sort-direction",
-        nextDirection,
-      );
+      localStorage.setItem("abjad-erp-credit-debit-note-sort-direction", nextDirection);
     } else {
       setSortField(field);
       setSortDirection("asc");
 
-      localStorage.setItem(
-        "abjad-erp-credit-debit-note-sort-field",
-        field,
-      );
+      localStorage.setItem("abjad-erp-credit-debit-note-sort-field", field);
 
-      localStorage.setItem(
-        "abjad-erp-credit-debit-note-sort-direction",
-        "asc",
-      );
+      localStorage.setItem("abjad-erp-credit-debit-note-sort-direction", "asc");
     }
   };
 
@@ -120,15 +103,11 @@ export function CreditDebitNoteTable({
           break;
 
         case "type":
-          comparison = String(a.type ?? "").localeCompare(
-            String(b.type ?? ""),
-          );
+          comparison = String(a.type ?? "").localeCompare(String(b.type ?? ""));
           break;
 
         case "customer":
-          comparison = String(
-            a.customer_name_snapshot ?? "",
-          ).localeCompare(
+          comparison = String(a.customer_name_snapshot ?? "").localeCompare(
             String(b.customer_name_snapshot ?? ""),
             undefined,
             { sensitivity: "base" },
@@ -136,15 +115,11 @@ export function CreditDebitNoteTable({
           break;
 
         case "date":
-          comparison =
-            new Date(a.note_date).getTime() -
-            new Date(b.note_date).getTime();
+          comparison = new Date(a.note_date).getTime() - new Date(b.note_date).getTime();
           break;
 
         case "total":
-          comparison =
-            Number(a.grand_total ?? 0) -
-            Number(b.grand_total ?? 0);
+          comparison = Number(a.grand_total ?? 0) - Number(b.grand_total ?? 0);
           break;
       }
 
@@ -191,19 +166,14 @@ export function CreditDebitNoteTable({
 
             <TableHead>Status</TableHead>
 
-            <TableHead className="w-24 text-right">
-              Actions
-            </TableHead>
+            <TableHead className="w-24 text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {isLoading && (
             <TableRow>
-              <TableCell
-                colSpan={7}
-                className="py-8 text-center text-muted-foreground"
-              >
+              <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
                 Loading…
               </TableCell>
             </TableRow>
@@ -211,10 +181,7 @@ export function CreditDebitNoteTable({
 
           {!isLoading && rows.length === 0 && (
             <TableRow>
-              <TableCell
-                colSpan={7}
-                className="py-10 text-center text-muted-foreground"
-              >
+              <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                 No credit or debit notes here yet.
                 {canCreate && onCreate && (
                   <>
@@ -225,7 +192,8 @@ export function CreditDebitNoteTable({
                       className="text-primary hover:underline"
                     >
                       Create one
-                    </button>.
+                    </button>
+                    .
                   </>
                 )}
               </TableCell>
@@ -238,9 +206,7 @@ export function CreditDebitNoteTable({
             return (
               <TableRow
                 key={row.id}
-                className={`hover:bg-muted/40 ${
-                  row.status === "cancelled" ? "opacity-60" : ""
-                }`}
+                className={`hover:bg-muted/40 ${row.status === "cancelled" ? "opacity-60" : ""}`}
               >
                 <TableCell className="font-mono text-sm font-medium">
                   <button
@@ -265,9 +231,7 @@ export function CreditDebitNoteTable({
                   </Badge>
                 </TableCell>
 
-                <TableCell>
-                  {row.customer_name_snapshot ?? "—"}
-                </TableCell>
+                <TableCell>{row.customer_name_snapshot ?? "—"}</TableCell>
 
                 <TableCell>{formatDate(row.note_date)}</TableCell>
 
@@ -318,7 +282,6 @@ export function CreditDebitNoteTable({
           })}
         </TableBody>
       </Table>
-
     </div>
   );
 }

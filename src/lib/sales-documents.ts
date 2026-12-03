@@ -1,10 +1,5 @@
 export type SalesDocumentKind =
-  | "tax_invoice"
-  | "proforma"
-  | "quotation"
-  | "delivery_challan"
-  | "credit_note"
-  | "debit_note";
+  "tax_invoice" | "proforma" | "quotation" | "delivery_challan" | "credit_note" | "debit_note";
 
 export const SALES_DOCUMENTS = {
   tax_invoice: {
@@ -55,8 +50,6 @@ export function salesDocumentConfig(kind: SalesDocumentKind) {
   return SALES_DOCUMENTS[kind];
 }
 
-export function isSalesDocumentKind(
-  value: string,
-): value is SalesDocumentKind {
+export function isSalesDocumentKind(value: string): value is SalesDocumentKind {
   return Object.prototype.hasOwnProperty.call(SALES_DOCUMENTS, value);
 }

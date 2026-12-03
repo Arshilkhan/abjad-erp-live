@@ -1,7 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { memo, useCallback, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { extractInvoicePdfBulk } from "@/lib/invoice-pdf.functions";
 import { saveBulkImportedInvoice } from "@/lib/bulk-invoice-import";
 import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
@@ -73,7 +81,8 @@ type ImportFile = {
 
 const CUSTOMER_COLUMNS =
   "id, customer_name, company_name, gst_number, billing_address, state, state_code, contact_person, mobile, email";
-const PRODUCT_COLUMNS = "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
+const PRODUCT_COLUMNS =
+  "id, product_name, product_code, hsn_code, unit, gst_percentage, selling_price";
 
 const MAX_FILES = 200;
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -94,7 +103,9 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>
-      typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read document."));
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("Could not read document."));
     reader.onerror = () => reject(new Error("Failed to read document."));
     reader.readAsDataURL(file);
   });
@@ -131,7 +142,11 @@ function invoiceDuplicateKey(invoiceNumber?: string | null, invoiceDate?: string
   return `${normalizedNumber}|${financialYear}`;
 }
 
-async function runPool<T>(queue: T[], worker: (entry: T) => Promise<void>, concurrency = CONCURRENCY) {
+async function runPool<T>(
+  queue: T[],
+  worker: (entry: T) => Promise<void>,
+  concurrency = CONCURRENCY,
+) {
   let cursor = 0;
   const run = async () => {
     while (cursor < queue.length) {
@@ -167,7 +182,12 @@ interface ImportFileCardProps {
   bulkSaving: boolean;
   onUpdate: (id: string, patch: Partial<ImportFile>) => void;
   onExtractedField: (id: string, field: keyof ExtractedInvoice, value: unknown) => void;
-  onItemField: (fileId: string, itemIndex: number, field: keyof LineItem, value: string | number) => void;
+  onItemField: (
+    fileId: string,
+    itemIndex: number,
+    field: keyof LineItem,
+    value: string | number,
+  ) => void;
   onAddItem: (fileId: string) => void;
   onRemoveItem: (fileId: string, itemIndex: number) => void;
   onRemoveFile: (id: string) => void;
@@ -205,7 +225,12 @@ const ImportFileCard = memo(function ImportFileCard({
           )}
           {file.status === "processing" && <Loader2 className="h-4 w-4 animate-spin" />}
           {file.status === "error" && (
-            <Button size="icon" variant="ghost" onClick={() => onExtract(file)} disabled={processing}>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => onExtract(file)}
+              disabled={processing}
+            >
               <RefreshCw className="h-4 w-4" />
             </Button>
           )}
@@ -293,7 +318,9 @@ const ImportFileCard = memo(function ImportFileCard({
               <Field label="Challan Number(s)">
                 <Input
                   value={file.data.reference_challan_number ?? ""}
-                  onChange={(e) => onExtractedField(file.id, "reference_challan_number", e.target.value)}
+                  onChange={(e) =>
+                    onExtractedField(file.id, "reference_challan_number", e.target.value)
+                  }
                 />
               </Field>
 
@@ -334,8 +361,8 @@ const ImportFileCard = memo(function ImportFileCard({
                 {customerOptions}
               </select>
               <p className="mt-1 text-xs text-muted-foreground">
-                If no customer is selected, the importer matches by GST/name and creates one if no match is
-                found.
+                If no customer is selected, the importer matches by GST/name and creates one if no
+                match is found.
               </p>
             </div>
 
@@ -389,19 +416,26 @@ const ImportFileCard = memo(function ImportFileCard({
                     <Input
                       type="number"
                       value={item.quantity}
-                      onChange={(e) => onItemField(file.id, index, "quantity", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(file.id, index, "quantity", toNumber(e.target.value))
+                      }
                     />
                   </Field>
 
                   <Field label="Unit">
-                    <Input value={item.uom} onChange={(e) => onItemField(file.id, index, "uom", e.target.value)} />
+                    <Input
+                      value={item.uom}
+                      onChange={(e) => onItemField(file.id, index, "uom", e.target.value)}
+                    />
                   </Field>
 
                   <Field label="Rate">
                     <Input
                       type="number"
                       value={item.unit_rate}
-                      onChange={(e) => onItemField(file.id, index, "unit_rate", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(file.id, index, "unit_rate", toNumber(e.target.value))
+                      }
                     />
                   </Field>
 
@@ -409,7 +443,9 @@ const ImportFileCard = memo(function ImportFileCard({
                     <Input
                       type="number"
                       value={item.tax_pct}
-                      onChange={(e) => onItemField(file.id, index, "tax_pct", toNumber(e.target.value))}
+                      onChange={(e) =>
+                        onItemField(file.id, index, "tax_pct", toNumber(e.target.value))
+                      }
                     />
                   </Field>
 
@@ -417,7 +453,11 @@ const ImportFileCard = memo(function ImportFileCard({
                     <span className="text-xs text-muted-foreground">
                       Line total: {computeItem(item).total_amount.toFixed(2)}
                     </span>
-                    <Button size="icon" variant="ghost" onClick={() => onRemoveItem(file.id, index)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => onRemoveItem(file.id, index)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -550,9 +590,11 @@ function BulkInvoiceImportPage() {
         current.map((file) =>
           file.id === fileId
             ? {
-              ...file,
-              items: file.items.map((item, index) => (index === itemIndex ? { ...item, [field]: value } : item)),
-            }
+                ...file,
+                items: file.items.map((item, index) =>
+                  index === itemIndex ? { ...item, [field]: value } : item,
+                ),
+              }
             : file,
         ),
       );
@@ -563,7 +605,9 @@ function BulkInvoiceImportPage() {
   const addItem = useCallback((fileId: string) => {
     setFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, items: [...file.items, emptyItem(file.items.length + 1)] } : file,
+        file.id === fileId
+          ? { ...file, items: [...file.items, emptyItem(file.items.length + 1)] }
+          : file,
       ),
     );
   }, []);
@@ -571,7 +615,9 @@ function BulkInvoiceImportPage() {
   const removeItem = useCallback((fileId: string, itemIndex: number) => {
     setFiles((current) =>
       current.map((file) =>
-        file.id === fileId ? { ...file, items: file.items.filter((_, i) => i !== itemIndex) } : file,
+        file.id === fileId
+          ? { ...file, items: file.items.filter((_, i) => i !== itemIndex) }
+          : file,
       ),
     );
   }, []);
@@ -608,15 +654,15 @@ function BulkInvoiceImportPage() {
             current.map((file) =>
               file.id === entry.id
                 ? {
-                  ...file,
-                  status: "success" as const,
-                  data: result,
-                  items,
-                  customerName: result.customer_name ?? "",
-                  customerCompany: result.company_name ?? "",
-                  customerAddress: result.customer_address ?? "",
-                  customerGst: result.gst_number ?? "",
-                }
+                    ...file,
+                    status: "success" as const,
+                    data: result,
+                    items,
+                    customerName: result.customer_name ?? "",
+                    customerCompany: result.company_name ?? "",
+                    customerAddress: result.customer_address ?? "",
+                    customerGst: result.gst_number ?? "",
+                  }
                 : file,
             ),
           ),
@@ -738,11 +784,13 @@ function BulkInvoiceImportPage() {
           if (fileGst && normalized(customer.gst_number) === fileGst) return true;
           return (
             !!fileName &&
-            (normalized(customer.company_name) === fileName || normalized(customer.customer_name) === fileName)
+            (normalized(customer.company_name) === fileName ||
+              normalized(customer.customer_name) === fileName)
           );
         });
 
-      const matchedCustomer = customers.find((customer: any) => customer.id === file.customerId) ?? findCustomer();
+      const matchedCustomer =
+        customers.find((customer: any) => customer.id === file.customerId) ?? findCustomer();
       const cache = customerResolutionCacheRef.current;
       const customerKey = file.customerGst
         ? `gst:${fileGst}`
@@ -793,7 +841,9 @@ function BulkInvoiceImportPage() {
               ? fileGst === entryGst
               : !!fileCompany && normalized(entry.customerCompany) === fileCompany;
 
-          return sameCustomer && entry.customerId !== customer.id ? { ...entry, customerId: customer.id } : entry;
+          return sameCustomer && entry.customerId !== customer.id
+            ? { ...entry, customerId: customer.id }
+            : entry;
         }),
       );
 
@@ -829,7 +879,11 @@ function BulkInvoiceImportPage() {
         queryKey: ["company-state-code"],
         staleTime: REFERENCE_STALE_MS,
         queryFn: async () => {
-          const result = await supabase.from("company_profile").select("state_code").limit(1).maybeSingle();
+          const result = await supabase
+            .from("company_profile")
+            .select("state_code")
+            .limit(1)
+            .maybeSingle();
           if (result.error) throw result.error;
           return result.data?.state_code ?? null;
         },
@@ -917,7 +971,9 @@ function BulkInvoiceImportPage() {
   );
 
   const approveAll = async () => {
-    const eligible = files.filter((file) => file.status === "success" && !file.duplicate && !file.saving);
+    const eligible = files.filter(
+      (file) => file.status === "success" && !file.duplicate && !file.saving,
+    );
 
     if (!eligible.length || bulkSaving) return;
 
@@ -935,7 +991,15 @@ function BulkInvoiceImportPage() {
   };
 
   const stats = useMemo(() => {
-    const s = { total: files.length, extracted: 0, failed: 0, saved: 0, duplicates: 0, pending: 0, retryable: 0 };
+    const s = {
+      total: files.length,
+      extracted: 0,
+      failed: 0,
+      saved: 0,
+      duplicates: 0,
+      pending: 0,
+      retryable: 0,
+    };
     for (const file of files) {
       if (file.status === "success") s.extracted++;
       else if (file.status === "error") {
@@ -959,7 +1023,9 @@ function BulkInvoiceImportPage() {
         </div>
 
         <Button onClick={approveAll} disabled={bulkSaving || stats.extracted === 0}>
-          {bulkSaving ? "Importing..." : `Approve & Import All (${stats.extracted - stats.duplicates})`}
+          {bulkSaving
+            ? "Importing..."
+            : `Approve & Import All (${stats.extracted - stats.duplicates})`}
         </Button>
       </div>
 

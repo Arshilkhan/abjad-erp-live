@@ -91,22 +91,17 @@ export function DocumentFolderView({
 
   const s = q.trim().toLowerCase();
 
-  const visibleFolders = folders.filter(
-    (f) => !s || f.name.toLowerCase().includes(s),
-  );
+  const visibleFolders = folders.filter((f) => !s || f.name.toLowerCase().includes(s));
 
-  const allRows = folders.flatMap((f) => f.rows).filter((r: any) =>
-    !s ||
-    [
-      r.invoice_number,
-      r.customer_name_snapshot,
-      r.po_number,
-      r.challan_number,
-      r.invoice_type,
-    ]
-      .filter(Boolean)
-      .some((v: string) => String(v).toLowerCase().includes(s)),
-  );
+  const allRows = folders
+    .flatMap((f) => f.rows)
+    .filter(
+      (r: any) =>
+        !s ||
+        [r.invoice_number, r.customer_name_snapshot, r.po_number, r.challan_number, r.invoice_type]
+          .filter(Boolean)
+          .some((v: string) => String(v).toLowerCase().includes(s)),
+    );
 
   return (
     <>
@@ -141,9 +136,7 @@ export function DocumentFolderView({
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="h-9 pl-9"
-            placeholder={
-              view === "folders" ? "Search companies…" : "Search documents…"
-            }
+            placeholder={view === "folders" ? "Search companies…" : "Search documents…"}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -160,17 +153,11 @@ export function DocumentFolderView({
       {view === "all" ? (
         <Card>
           <CardContent className="p-0">
-            <DocumentTable
-              kind={kind}
-              rows={allRows}
-              isLoading={isLoading}
-            />
+            <DocumentTable kind={kind} rows={allRows} isLoading={isLoading} />
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <p className="py-10 text-center text-muted-foreground">
-          Loading…
-        </p>
+        <p className="py-10 text-center text-muted-foreground">Loading…</p>
       ) : visibleFolders.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">
           No company folders yet.{" "}
@@ -182,10 +169,7 @@ export function DocumentFolderView({
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleFolders.map((f) => (
-            <Link
-              key={f.slug}
-              to={`${folderBasePath}/${f.slug}` as any}
-            >
+            <Link key={f.slug} to={`${folderBasePath}/${f.slug}` as any}>
               <Card className="h-full transition-colors hover:border-primary/50 hover:bg-muted/30">
                 <CardContent className="flex items-start gap-3 p-4">
                   <span className="rounded-md bg-primary/10 p-2 text-primary">

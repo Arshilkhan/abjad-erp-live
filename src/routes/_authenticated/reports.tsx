@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { SalesReport } from "@/components/reports/SalesReport";
 import { GstReport } from "@/components/reports/GstReport";
@@ -37,8 +32,7 @@ const getLocalDate = () => {
 
 const getFinancialYearStart = () => {
   const now = new Date();
-  const year =
-    now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  const year = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
 
   return `${year}-04-01`;
 };

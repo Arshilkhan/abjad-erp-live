@@ -32,17 +32,9 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatINR, formatDate } from "@/lib/format";
-import {
-  TypeaheadInput,
-  type TypeaheadOption,
-} from "@/components/typeahead-input";
+import { TypeaheadInput, type TypeaheadOption } from "@/components/typeahead-input";
 import { Plus, Trash2, Download, Mail } from "lucide-react";
 import { buildPOHtml, printPOHtml } from "@/lib/po-print";
 import { useServerFn } from "@tanstack/react-start";
@@ -58,10 +50,7 @@ export const Route = createFileRoute("/_authenticated/purchases/")({
 function PurchasesPage() {
   return (
     <>
-      <PageHeader
-        title="Purchases"
-        description="Vendor directory and purchase orders."
-      />
+      <PageHeader title="Purchases" description="Vendor directory and purchase orders." />
 
       <Tabs defaultValue="orders">
         <TabsList>
@@ -91,12 +80,7 @@ function VendorsTab() {
   const { data: vendors = [] } = useQuery({
     queryKey: ["vendors"],
     queryFn: async () =>
-      (
-        await supabase
-          .from("vendors")
-          .select("*")
-          .order("vendor_name")
-      ).data ?? [],
+      (await supabase.from("vendors").select("*").order("vendor_name")).data ?? [],
   });
 
   return (
@@ -130,10 +114,7 @@ function VendorsTab() {
           <TableBody>
             {vendors.length === 0 && (
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="py-8 text-center text-muted-foreground"
-                >
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
                   No vendors yet.
                 </TableCell>
               </TableRow>
@@ -151,31 +132,21 @@ function VendorsTab() {
                 <TableCell className="font-medium">
                   {v.vendor_name}
                   {v.company_name && (
-                    <div className="text-xs text-muted-foreground">
-                      {v.company_name}
-                    </div>
+                    <div className="text-xs text-muted-foreground">{v.company_name}</div>
                   )}
                 </TableCell>
 
-                <TableCell>
-                  {v.contact_person ?? "—"}
-                </TableCell>
+                <TableCell>{v.contact_person ?? "—"}</TableCell>
 
-                <TableCell className="font-mono text-xs">
-                  {v.gst_number ?? "—"}
-                </TableCell>
+                <TableCell className="font-mono text-xs">{v.gst_number ?? "—"}</TableCell>
 
-                <TableCell>
-                  {v.mobile ?? "—"}
-                </TableCell>
+                <TableCell>{v.mobile ?? "—"}</TableCell>
 
                 <TableCell className="text-xs">
                   {[v.city, v.state].filter(Boolean).join(", ") || "—"}
                 </TableCell>
 
-                <TableCell className="text-xs">
-                  {v.payment_terms ?? "—"}
-                </TableCell>
+                <TableCell className="text-xs">{v.payment_terms ?? "—"}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -230,28 +201,16 @@ function VendorDialog({
       return toast.error("Vendor name is required");
     }
 
-    const {
-      __key,
-      id,
-      created_at,
-      updated_at,
-      created_by,
-      ...payload
-    } = form;
+    const { __key, id, created_at, updated_at, created_by, ...payload } = form;
 
     if (isEdit) {
-      const { error } = await supabase
-        .from("vendors")
-        .update(payload)
-        .eq("id", vendor.id);
+      const { error } = await supabase.from("vendors").update(payload).eq("id", vendor.id);
 
       if (error) {
         return toast.error(error.message);
       }
     } else {
-      const { error } = await supabase
-        .from("vendors")
-        .insert(payload);
+      const { error } = await supabase.from("vendors").insert(payload);
 
       if (error) {
         return toast.error(error.message);
@@ -266,10 +225,7 @@ function VendorDialog({
   const del = async () => {
     if (!confirm("Delete this vendor?")) return;
 
-    const { error } = await supabase
-      .from("vendors")
-      .delete()
-      .eq("id", vendor.id);
+    const { error } = await supabase.from("vendors").delete().eq("id", vendor.id);
 
     if (error) {
       return toast.error(error.message);
@@ -281,15 +237,10 @@ function VendorDialog({
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(v) => !v && onClose()}
-    >
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>
-            {isEdit ? "Edit Vendor" : "Add Vendor"}
-          </DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Vendor" : "Add Vendor"}</DialogTitle>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-3">
@@ -297,9 +248,7 @@ function VendorDialog({
             <Label>Vendor Name *</Label>
             <Input
               value={form.vendor_name ?? ""}
-              onChange={(e) =>
-                set("vendor_name", e.target.value)
-              }
+              onChange={(e) => set("vendor_name", e.target.value)}
             />
           </div>
 
@@ -307,9 +256,7 @@ function VendorDialog({
             <Label>Company Name</Label>
             <Input
               value={form.company_name ?? ""}
-              onChange={(e) =>
-                set("company_name", e.target.value)
-              }
+              onChange={(e) => set("company_name", e.target.value)}
             />
           </div>
 
@@ -317,39 +264,25 @@ function VendorDialog({
             <Label>Contact Person</Label>
             <Input
               value={form.contact_person ?? ""}
-              onChange={(e) =>
-                set("contact_person", e.target.value)
-              }
+              onChange={(e) => set("contact_person", e.target.value)}
             />
           </div>
 
           <div>
             <Label>Mobile</Label>
-            <Input
-              value={form.mobile ?? ""}
-              onChange={(e) =>
-                set("mobile", e.target.value)
-              }
-            />
+            <Input value={form.mobile ?? ""} onChange={(e) => set("mobile", e.target.value)} />
           </div>
 
           <div>
             <Label>Email</Label>
-            <Input
-              value={form.email ?? ""}
-              onChange={(e) =>
-                set("email", e.target.value)
-              }
-            />
+            <Input value={form.email ?? ""} onChange={(e) => set("email", e.target.value)} />
           </div>
 
           <div>
             <Label>GSTIN</Label>
             <Input
               value={form.gst_number ?? ""}
-              onChange={(e) =>
-                set("gst_number", e.target.value)
-              }
+              onChange={(e) => set("gst_number", e.target.value)}
             />
           </div>
 
@@ -357,40 +290,26 @@ function VendorDialog({
             <Label>PAN</Label>
             <Input
               value={form.pan_number ?? ""}
-              onChange={(e) =>
-                set("pan_number", e.target.value)
-              }
+              onChange={(e) => set("pan_number", e.target.value)}
             />
           </div>
 
           <div>
             <Label>State</Label>
-            <Input
-              value={form.state ?? ""}
-              onChange={(e) =>
-                set("state", e.target.value)
-              }
-            />
+            <Input value={form.state ?? ""} onChange={(e) => set("state", e.target.value)} />
           </div>
 
           <div>
             <Label>State Code</Label>
             <Input
               value={form.state_code ?? ""}
-              onChange={(e) =>
-                set("state_code", e.target.value)
-              }
+              onChange={(e) => set("state_code", e.target.value)}
             />
           </div>
 
           <div>
             <Label>City</Label>
-            <Input
-              value={form.city ?? ""}
-              onChange={(e) =>
-                set("city", e.target.value)
-              }
-            />
+            <Input value={form.city ?? ""} onChange={(e) => set("city", e.target.value)} />
           </div>
 
           <div className="col-span-2">
@@ -398,9 +317,7 @@ function VendorDialog({
             <Textarea
               rows={2}
               value={form.address ?? ""}
-              onChange={(e) =>
-                set("address", e.target.value)
-              }
+              onChange={(e) => set("address", e.target.value)}
             />
           </div>
 
@@ -408,9 +325,7 @@ function VendorDialog({
             <Label>Bank Name</Label>
             <Input
               value={form.bank_name ?? ""}
-              onChange={(e) =>
-                set("bank_name", e.target.value)
-              }
+              onChange={(e) => set("bank_name", e.target.value)}
             />
           </div>
 
@@ -418,9 +333,7 @@ function VendorDialog({
             <Label>Account No.</Label>
             <Input
               value={form.bank_account ?? ""}
-              onChange={(e) =>
-                set("bank_account", e.target.value)
-              }
+              onChange={(e) => set("bank_account", e.target.value)}
             />
           </div>
 
@@ -428,9 +341,7 @@ function VendorDialog({
             <Label>IFSC</Label>
             <Input
               value={form.bank_ifsc ?? ""}
-              onChange={(e) =>
-                set("bank_ifsc", e.target.value)
-              }
+              onChange={(e) => set("bank_ifsc", e.target.value)}
             />
           </div>
 
@@ -438,9 +349,7 @@ function VendorDialog({
             <Label>Payment Terms</Label>
             <Input
               value={form.payment_terms ?? ""}
-              onChange={(e) =>
-                set("payment_terms", e.target.value)
-              }
+              onChange={(e) => set("payment_terms", e.target.value)}
             />
           </div>
         </div>
@@ -448,27 +357,18 @@ function VendorDialog({
         <DialogFooter className="flex justify-between sm:justify-between">
           <div>
             {isEdit && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={del}
-              >
+              <Button variant="destructive" size="sm" onClick={del}>
                 Delete
               </Button>
             )}
           </div>
 
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={onClose}
-            >
+            <Button variant="outline" onClick={onClose}>
               Cancel
             </Button>
 
-            <Button onClick={save}>
-              {isEdit ? "Save" : "Add Vendor"}
-            </Button>
+            <Button onClick={save}>{isEdit ? "Save" : "Add Vendor"}</Button>
           </div>
         </DialogFooter>
       </DialogContent>
@@ -485,21 +385,14 @@ function PurchaseOrdersTab() {
   const { data: pos = [] } = useQuery({
     queryKey: ["purchase_orders"],
     queryFn: async () =>
-      (
-        await supabase
-          .from("purchase_orders")
-          .select("*")
-          .order("po_date", { ascending: false })
-      ).data ?? [],
+      (await supabase.from("purchase_orders").select("*").order("po_date", { ascending: false }))
+        .data ?? [],
   });
 
   return (
     <Card>
       <CardContent className="p-4">
-        <PurchaseOrderTable
-          rows={pos}
-          onRowClick={setViewing}
-        />
+        <PurchaseOrderTable rows={pos} onRowClick={setViewing} />
 
         <ViewPODialog
           po={viewing}
@@ -549,37 +442,23 @@ export function NewPODialog({
   const { data: vendors = [] } = useQuery({
     queryKey: ["vendors-select"],
     queryFn: async () =>
-      (
-        await supabase
-          .from("vendors")
-          .select("*")
-          .order("vendor_name")
-      ).data ?? [],
+      (await supabase.from("vendors").select("*").order("vendor_name")).data ?? [],
   });
 
   const { data: products = [] } = useQuery({
     queryKey: ["products-po-select"],
     queryFn: async () =>
-      (
-        await supabase
-          .from("products")
-          .select("*")
-          .order("product_name")
-      ).data ?? [],
+      (await supabase.from("products").select("*").order("product_name")).data ?? [],
   });
 
-  const productOptions: TypeaheadOption[] = products.map(
-    (p: any) => ({
-      id: p.id,
-      label: p.product_name ?? "",
-      sublabel: p.hsn_code ?? undefined,
-    }),
-  );
+  const productOptions: TypeaheadOption[] = products.map((p: any) => ({
+    id: p.id,
+    label: p.product_name ?? "",
+    sublabel: p.hsn_code ?? undefined,
+  }));
 
   const [poNumber, setPoNumber] = useState("");
-  const [poDate, setPoDate] = useState(
-    new Date().toISOString().slice(0, 10),
-  );
+  const [poDate, setPoDate] = useState(new Date().toISOString().slice(0, 10));
   const [expected, setExpected] = useState("");
   const [vendorId, setVendorId] = useState<string>("");
   const [vendor, setVendor] = useState<any>({});
@@ -591,16 +470,12 @@ export function NewPODialog({
 
   const [isIgst, setIsIgst] = useState(false);
   const [notes, setNotes] = useState("");
-  const [lines, setLines] = useState<POLine[]>([
-    emptyLine(),
-  ]);
+  const [lines, setLines] = useState<POLine[]>([emptyLine()]);
   const [saving, setSaving] = useState(false);
 
   const emailPo = useServerFn(sendPoEmail);
 
-  const isNewVendor =
-    !vendorId &&
-    !!(vendor.vendor_name ?? "").trim();
+  const isNewVendor = !vendorId && !!(vendor.vendor_name ?? "").trim();
 
   const pickVendor = (id: string) => {
     const v = vendors.find((x: any) => x.id === id);
@@ -611,40 +486,17 @@ export function NewPODialog({
     setVendor({ ...v });
   };
 
-  const addLine = () =>
-    setLines((l) => [...l, emptyLine()]);
+  const addLine = () => setLines((l) => [...l, emptyLine()]);
 
-  const rmLine = (i: number) =>
-    setLines((l) =>
-      l.filter((_, idx) => idx !== i),
-    );
+  const rmLine = (i: number) => setLines((l) => l.filter((_, idx) => idx !== i));
 
-  const setLine = (
-    i: number,
-    k: keyof POLine,
-    v: any,
-  ) =>
-    setLines((l) =>
-      l.map((r, idx) =>
-        idx === i
-          ? { ...r, [k]: v }
-          : r,
-      ),
-    );
+  const setLine = (i: number, k: keyof POLine, v: any) =>
+    setLines((l) => l.map((r, idx) => (idx === i ? { ...r, [k]: v } : r)));
 
-  const netValue = lines.reduce(
-    (a, l) =>
-      a + Number(l.qty) * Number(l.rate),
-    0,
-  );
+  const netValue = lines.reduce((a, l) => a + Number(l.qty) * Number(l.rate), 0);
 
   const totalTax = lines.reduce(
-    (a, l) =>
-      a +
-      (Number(l.qty) *
-        Number(l.rate) *
-        Number(l.tax_pct)) /
-        100,
+    (a, l) => a + (Number(l.qty) * Number(l.rate) * Number(l.tax_pct)) / 100,
     0,
   );
 
@@ -669,16 +521,8 @@ export function NewPODialog({
       return toast.error("Vendor name is required");
     }
 
-    if (
-      lines.some(
-        (l) =>
-          !l.product_name.trim() &&
-          !l.description.trim(),
-      )
-    ) {
-      return toast.error(
-        "Every line needs a product name",
-      );
+    if (lines.some((l) => !l.product_name.trim() && !l.description.trim())) {
+      return toast.error("Every line needs a product name");
     }
 
     setSaving(true);
@@ -688,48 +532,32 @@ export function NewPODialog({
 
       if (!vId) {
         const existing = vendors.find(
-          (v: any) =>
-            (v.vendor_name ?? "").toLowerCase() ===
-            name.toLowerCase(),
+          (v: any) => (v.vendor_name ?? "").toLowerCase() === name.toLowerCase(),
         );
 
         if (existing) {
           vId = existing.id;
         } else {
-          const {
-            data: newVendor,
-            error: vErr,
-          } = await supabase
+          const { data: newVendor, error: vErr } = await supabase
             .from("vendors")
             .insert({
               vendor_name: name,
-              company_name:
-                vendor.company_name || null,
-              contact_person:
-                vendor.contact_person || null,
+              company_name: vendor.company_name || null,
+              contact_person: vendor.contact_person || null,
               mobile: vendor.mobile || null,
               email: vendor.email || null,
-              gst_number:
-                vendor.gst_number || null,
-              pan_number:
-                vendor.pan_number || null,
-              address:
-                vendor.address || null,
-              state:
-                vendor.state || null,
-              state_code:
-                vendor.state_code || null,
-              payment_terms:
-                vendor.payment_terms || null,
+              gst_number: vendor.gst_number || null,
+              pan_number: vendor.pan_number || null,
+              address: vendor.address || null,
+              state: vendor.state || null,
+              state_code: vendor.state_code || null,
+              payment_terms: vendor.payment_terms || null,
             })
             .select("id")
             .single();
 
           if (vErr || !newVendor) {
-            toast.error(
-              vErr?.message ??
-                "Could not create vendor",
-            );
+            toast.error(vErr?.message ?? "Could not create vendor");
             return;
           }
 
@@ -743,28 +571,20 @@ export function NewPODialog({
             queryKey: ["vendors-select"],
           });
 
-          toast.success(
-            `Vendor "${name}" added`,
-          );
+          toast.success(`Vendor "${name}" added`);
         }
       }
 
-      const {
-        data: po,
-        error,
-      } = await supabase
+      const { data: po, error } = await supabase
         .from("purchase_orders")
         .insert({
           po_number: poNumber.trim(),
           po_date: poDate,
-          expected_date:
-            expected || null,
+          expected_date: expected || null,
           vendor_id: vId,
           vendor_name_snapshot: name,
-          vendor_gst_snapshot:
-            vendor.gst_number || null,
-          vendor_address_snapshot:
-            vendor.address || null,
+          vendor_gst_snapshot: vendor.gst_number || null,
+          vendor_address_snapshot: vendor.address || null,
           is_igst: isIgst,
           net_value: netValue,
           sub_total: netValue,
@@ -781,12 +601,9 @@ export function NewPODialog({
 
       if (error || !po) {
         toast.error(
-          error?.message?.includes(
-            "duplicate key",
-          )
+          error?.message?.includes("duplicate key")
             ? `PO number "${poNumber}" already exists`
-            : (error?.message ??
-                "Could not create purchase order"),
+            : (error?.message ?? "Could not create purchase order"),
         );
         return;
       }
@@ -795,31 +612,16 @@ export function NewPODialog({
         purchase_order_id: po.id,
         sr_no: i + 1,
         product_id: l.product_id,
-        description: [
-          l.product_name.trim(),
-          l.description.trim(),
-        ]
-          .filter(Boolean)
-          .join(" — "),
+        description: [l.product_name.trim(), l.description.trim()].filter(Boolean).join(" — "),
         hsn_code: l.hsn || null,
         quantity: Number(l.qty) || 0,
         unit_rate: Number(l.rate) || 0,
         tax_pct: Number(l.tax_pct) || 0,
-        tax_amount:
-          (Number(l.qty) *
-            Number(l.rate) *
-            Number(l.tax_pct)) /
-          100,
-        total_amount:
-          Number(l.qty) *
-          Number(l.rate) *
-          (1 + Number(l.tax_pct) / 100),
+        tax_amount: (Number(l.qty) * Number(l.rate) * Number(l.tax_pct)) / 100,
+        total_amount: Number(l.qty) * Number(l.rate) * (1 + Number(l.tax_pct) / 100),
       }));
 
-      const { error: iErr } =
-        await supabase
-          .from("purchase_order_items")
-          .insert(items);
+      const { error: iErr } = await supabase.from("purchase_order_items").insert(items);
 
       if (iErr) {
         toast.error(iErr.message);
@@ -827,27 +629,18 @@ export function NewPODialog({
       }
 
       if (send) {
-        await supabase
-          .from("company_profile")
-          .select("*")
-          .limit(1)
-          .maybeSingle();
+        await supabase.from("company_profile").select("*").limit(1).maybeSingle();
 
         if (vendor.email) {
           try {
-            const res: any =
-              await emailPo({
-                data: { poId: po.id },
-              });
+            const res: any = await emailPo({
+              data: { poId: po.id },
+            });
 
             if (res?.sent) {
-              toast.success(
-                `PO emailed to ${res.email}`,
-              );
+              toast.success(`PO emailed to ${res.email}`);
             } else {
-              toast.warning(
-                `PO saved, but the email was not sent (${res?.reason ?? "unknown"})`,
-              );
+              toast.warning(`PO saved, but the email was not sent (${res?.reason ?? "unknown"})`);
             }
           } catch (e: any) {
             toast.error(
@@ -855,14 +648,10 @@ export function NewPODialog({
             );
           }
         } else {
-          toast.warning(
-            "PO saved and marked sent, but this vendor has no email on file",
-          );
+          toast.warning("PO saved and marked sent, but this vendor has no email on file");
         }
       } else {
-        toast.success(
-          "Purchase order saved as draft",
-        );
+        toast.success("Purchase order saved as draft");
       }
 
       setPoNumber("");
@@ -876,25 +665,17 @@ export function NewPODialog({
     } catch (e: any) {
       console.error("PO save failed", e);
 
-      toast.error(
-        e?.message ??
-          "Something went wrong while saving",
-      );
+      toast.error(e?.message ?? "Something went wrong while saving");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(v) => !v && onClose()}
-    >
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="w-[calc(100vw-1rem)] max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>
-            New Purchase Order
-          </DialogTitle>
+          <DialogTitle>New Purchase Order</DialogTitle>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&>div]:min-w-0">
@@ -902,56 +683,33 @@ export function NewPODialog({
             <Label>PO Number *</Label>
             <Input
               value={poNumber}
-              onChange={(e) =>
-                setPoNumber(e.target.value)
-              }
+              onChange={(e) => setPoNumber(e.target.value)}
               placeholder="PO-2026-001"
             />
           </div>
 
           <div>
             <Label>PO Date</Label>
-            <Input
-              type="date"
-              value={poDate}
-              onChange={(e) =>
-                setPoDate(e.target.value)
-              }
-            />
+            <Input type="date" value={poDate} onChange={(e) => setPoDate(e.target.value)} />
           </div>
 
           <div>
             <Label>Expected</Label>
-            <Input
-              type="date"
-              value={expected}
-              onChange={(e) =>
-                setExpected(e.target.value)
-              }
-            />
+            <Input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
           </div>
 
           <div>
             <Label>Tax Type</Label>
 
-            <Select
-              value={isIgst ? "igst" : "sgst"}
-              onValueChange={(v) =>
-                setIsIgst(v === "igst")
-              }
-            >
+            <Select value={isIgst ? "igst" : "sgst"} onValueChange={(v) => setIsIgst(v === "igst")}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
 
               <SelectContent>
-                <SelectItem value="sgst">
-                  SGST + CGST (intra-state)
-                </SelectItem>
+                <SelectItem value="sgst">SGST + CGST (intra-state)</SelectItem>
 
-                <SelectItem value="igst">
-                  IGST (inter-state)
-                </SelectItem>
+                <SelectItem value="igst">IGST (inter-state)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -965,16 +723,11 @@ export function NewPODialog({
                 setVendorId("");
                 setV("vendor_name", v);
               }}
-              onSelect={(o: TypeaheadOption) =>
-                pickVendor(o.id)
-              }
+              onSelect={(o: TypeaheadOption) => pickVendor(o.id)}
               options={vendors.map((v: any) => ({
                 id: v.id,
                 label: v.vendor_name,
-                sublabel:
-                  v.company_name ??
-                  v.gst_number ??
-                  undefined,
+                sublabel: v.company_name ?? v.gst_number ?? undefined,
               }))}
               placeholder="Type to search or add new vendor"
             />
@@ -990,12 +743,7 @@ export function NewPODialog({
             <Label>Company Name</Label>
             <Input
               value={vendor.company_name ?? ""}
-              onChange={(e) =>
-                setV(
-                  "company_name",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("company_name", e.target.value)}
             />
           </div>
 
@@ -1003,48 +751,25 @@ export function NewPODialog({
             <Label>Contact Person</Label>
             <Input
               value={vendor.contact_person ?? ""}
-              onChange={(e) =>
-                setV(
-                  "contact_person",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("contact_person", e.target.value)}
             />
           </div>
 
           <div>
             <Label>Mobile</Label>
-            <Input
-              value={vendor.mobile ?? ""}
-              onChange={(e) =>
-                setV(
-                  "mobile",
-                  e.target.value,
-                )
-              }
-            />
+            <Input value={vendor.mobile ?? ""} onChange={(e) => setV("mobile", e.target.value)} />
           </div>
 
           <div>
             <Label>Email</Label>
-            <Input
-              value={vendor.email ?? ""}
-              onChange={(e) =>
-                setV("email", e.target.value)
-              }
-            />
+            <Input value={vendor.email ?? ""} onChange={(e) => setV("email", e.target.value)} />
           </div>
 
           <div>
             <Label>GSTIN</Label>
             <Input
               value={vendor.gst_number ?? ""}
-              onChange={(e) =>
-                setV(
-                  "gst_number",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("gst_number", e.target.value)}
             />
           </div>
 
@@ -1052,35 +777,20 @@ export function NewPODialog({
             <Label>PAN</Label>
             <Input
               value={vendor.pan_number ?? ""}
-              onChange={(e) =>
-                setV(
-                  "pan_number",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("pan_number", e.target.value)}
             />
           </div>
 
           <div>
             <Label>State</Label>
-            <Input
-              value={vendor.state ?? ""}
-              onChange={(e) =>
-                setV("state", e.target.value)
-              }
-            />
+            <Input value={vendor.state ?? ""} onChange={(e) => setV("state", e.target.value)} />
           </div>
 
           <div>
             <Label>State Code</Label>
             <Input
               value={vendor.state_code ?? ""}
-              onChange={(e) =>
-                setV(
-                  "state_code",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("state_code", e.target.value)}
             />
           </div>
 
@@ -1088,12 +798,7 @@ export function NewPODialog({
             <Label>Payment Terms</Label>
             <Input
               value={vendor.payment_terms ?? ""}
-              onChange={(e) =>
-                setV(
-                  "payment_terms",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("payment_terms", e.target.value)}
             />
           </div>
 
@@ -1102,12 +807,7 @@ export function NewPODialog({
             <Textarea
               rows={2}
               value={vendor.address ?? ""}
-              onChange={(e) =>
-                setV(
-                  "address",
-                  e.target.value,
-                )
-              }
+              onChange={(e) => setV("address", e.target.value)}
             />
           </div>
         </div>
@@ -1116,12 +816,7 @@ export function NewPODialog({
           <div className="mb-2 flex items-center justify-between">
             <Label>Line Items</Label>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={addLine}
-            >
+            <Button type="button" size="sm" variant="outline" onClick={addLine}>
               <Plus className="mr-1 h-3 w-3" />
               Add Line
             </Button>
@@ -1131,33 +826,19 @@ export function NewPODialog({
             <table className="w-full min-w-[700px] text-sm">
               <thead className="bg-muted/50 text-xs uppercase">
                 <tr>
-                  <th className="p-2 text-left">
-                    Product Name
-                  </th>
+                  <th className="p-2 text-left">Product Name</th>
 
-                  <th className="p-2 text-left">
-                    Description
-                  </th>
+                  <th className="p-2 text-left">Description</th>
 
-                  <th className="p-2 w-20">
-                    HSN
-                  </th>
+                  <th className="p-2 w-20">HSN</th>
 
-                  <th className="p-2 w-20">
-                    Qty
-                  </th>
+                  <th className="p-2 w-20">Qty</th>
 
-                  <th className="p-2 w-24">
-                    Rate
-                  </th>
+                  <th className="p-2 w-24">Rate</th>
 
-                  <th className="p-2 w-20">
-                    GST%
-                  </th>
+                  <th className="p-2 w-20">GST%</th>
 
-                  <th className="p-2 w-24 text-right">
-                    Total
-                  </th>
+                  <th className="p-2 w-24 text-right">Total</th>
 
                   <th className="p-2 w-10"></th>
                 </tr>
@@ -1165,10 +846,7 @@ export function NewPODialog({
 
               <tbody>
                 {lines.map((l, i) => (
-                  <tr
-                    key={i}
-                    className="border-t"
-                  >
+                  <tr key={i} className="border-t">
                     <td className="p-1">
                       <TypeaheadInput
                         value={l.product_name}
@@ -1176,59 +854,36 @@ export function NewPODialog({
                         placeholder="Product name"
                         onChange={(v) =>
                           setLines((ls) =>
-                            ls.map(
-                              (r, idx) =>
-                                idx === i
-                                  ? {
-                                      ...r,
-                                      product_name: v,
-                                      product_id:
-                                        null,
-                                    }
-                                  : r,
+                            ls.map((r, idx) =>
+                              idx === i
+                                ? {
+                                    ...r,
+                                    product_name: v,
+                                    product_id: null,
+                                  }
+                                : r,
                             ),
                           )
                         }
                         onSelect={(opt) => {
-                          const p: any =
-                            products.find(
-                              (x: any) =>
-                                x.id === opt.id,
-                            );
+                          const p: any = products.find((x: any) => x.id === opt.id);
 
                           setLines((ls) =>
-                            ls.map(
-                              (r, idx) =>
-                                idx === i
-                                  ? {
-                                      ...r,
-                                      product_id:
-                                        opt.id,
-                                      product_name:
-                                        opt.label,
-                                      description:
-                                        r.description ||
-                                        (p?.description ??
-                                          ""),
-                                      hsn:
-                                        r.hsn ||
-                                        (p?.hsn_code ??
-                                          ""),
-                                      rate:
-                                        r.rate ||
-                                        Number(
-                                          p?.purchase_price ??
-                                            0,
-                                        ),
-                                      tax_pct:
-                                        p?.gst_percentage !=
-                                        null
-                                          ? Number(
-                                              p.gst_percentage,
-                                            )
-                                          : r.tax_pct,
-                                    }
-                                  : r,
+                            ls.map((r, idx) =>
+                              idx === i
+                                ? {
+                                    ...r,
+                                    product_id: opt.id,
+                                    product_name: opt.label,
+                                    description: r.description || (p?.description ?? ""),
+                                    hsn: r.hsn || (p?.hsn_code ?? ""),
+                                    rate: r.rate || Number(p?.purchase_price ?? 0),
+                                    tax_pct:
+                                      p?.gst_percentage != null
+                                        ? Number(p.gst_percentage)
+                                        : r.tax_pct,
+                                  }
+                                : r,
                             ),
                           );
                         }}
@@ -1238,40 +893,19 @@ export function NewPODialog({
                     <td className="p-1">
                       <Input
                         value={l.description}
-                        onChange={(e) =>
-                          setLine(
-                            i,
-                            "description",
-                            e.target.value,
-                          )
-                        }
+                        onChange={(e) => setLine(i, "description", e.target.value)}
                       />
                     </td>
 
                     <td className="p-1">
-                      <Input
-                        value={l.hsn}
-                        onChange={(e) =>
-                          setLine(
-                            i,
-                            "hsn",
-                            e.target.value,
-                          )
-                        }
-                      />
+                      <Input value={l.hsn} onChange={(e) => setLine(i, "hsn", e.target.value)} />
                     </td>
 
                     <td className="p-1">
                       <Input
                         type="number"
                         value={l.qty}
-                        onChange={(e) =>
-                          setLine(
-                            i,
-                            "qty",
-                            Number(e.target.value),
-                          )
-                        }
+                        onChange={(e) => setLine(i, "qty", Number(e.target.value))}
                       />
                     </td>
 
@@ -1280,13 +914,7 @@ export function NewPODialog({
                         type="number"
                         step="0.01"
                         value={l.rate}
-                        onChange={(e) =>
-                          setLine(
-                            i,
-                            "rate",
-                            Number(e.target.value),
-                          )
-                        }
+                        onChange={(e) => setLine(i, "rate", Number(e.target.value))}
                       />
                     </td>
 
@@ -1294,37 +922,22 @@ export function NewPODialog({
                       <Input
                         type="number"
                         value={l.tax_pct}
-                        onChange={(e) =>
-                          setLine(
-                            i,
-                            "tax_pct",
-                            Number(e.target.value),
-                          )
-                        }
+                        onChange={(e) => setLine(i, "tax_pct", Number(e.target.value))}
                       />
                     </td>
 
                     <td className="p-1 text-right tabular-nums">
-                      {formatINR(
-                        l.qty *
-                          l.rate *
-                          (1 + l.tax_pct / 100),
-                        {
-                          withSymbol: false,
-                        },
-                      )}
+                      {formatINR(l.qty * l.rate * (1 + l.tax_pct / 100), {
+                        withSymbol: false,
+                      })}
                     </td>
 
                     <td className="p-1">
                       <Button
                         size="icon"
                         variant="ghost"
-                        onClick={() =>
-                          rmLine(i)
-                        }
-                        disabled={
-                          lines.length === 1
-                        }
+                        onClick={() => rmLine(i)}
+                        disabled={lines.length === 1}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -1340,80 +953,40 @@ export function NewPODialog({
           <div>
             <Label>Notes</Label>
 
-            <Textarea
-              rows={3}
-              value={notes}
-              onChange={(e) =>
-                setNotes(e.target.value)
-              }
-            />
+            <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
 
           <div className="space-y-1 text-sm">
-            <Row
-              k="Net Value"
-              v={formatINR(netValue)}
-            />
+            <Row k="Net Value" v={formatINR(netValue)} />
 
             {isIgst ? (
-              <Row
-                k="IGST"
-                v={formatINR(igst)}
-              />
+              <Row k="IGST" v={formatINR(igst)} />
             ) : (
               <>
-                <Row
-                  k="SGST"
-                  v={formatINR(sgst)}
-                />
+                <Row k="SGST" v={formatINR(sgst)} />
 
-                <Row
-                  k="CGST"
-                  v={formatINR(cgst)}
-                />
+                <Row k="CGST" v={formatINR(cgst)} />
               </>
             )}
 
-            <Row
-              k="Round Off"
-              v={formatINR(roundOff)}
-            />
+            <Row k="Round Off" v={formatINR(roundOff)} />
 
-            <Row
-              k="Grand Total"
-              v={formatINR(rounded)}
-              strong
-            />
+            <Row k="Grand Total" v={formatINR(rounded)} strong />
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            variant="ghost"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => save(false)}
-            disabled={saving}
-          >
-            {saving
-              ? "Saving…"
-              : "Save as Draft"}
+          <Button variant="outline" onClick={() => save(false)} disabled={saving}>
+            {saving ? "Saving…" : "Save as Draft"}
           </Button>
 
-          <Button
-            onClick={() => save(true)}
-            disabled={saving}
-          >
+          <Button onClick={() => save(true)} disabled={saving}>
             <Mail className="mr-1 h-4 w-4" />
-            {saving
-              ? "Saving…"
-              : "Save & Send"}
+            {saving ? "Saving…" : "Save & Send"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1421,27 +994,15 @@ export function NewPODialog({
   );
 }
 
-function Row({
-  k,
-  v,
-  strong,
-}: {
-  k: string;
-  v: string;
-  strong?: boolean;
-}) {
+function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <div
       className={`flex justify-between ${
-        strong
-          ? "border-t pt-1 font-bold text-base"
-          : "text-muted-foreground"
+        strong ? "border-t pt-1 font-bold text-base" : "text-muted-foreground"
       }`}
     >
       <span>{k}</span>
-      <span className="tabular-nums text-foreground">
-        {v}
-      </span>
+      <span className="tabular-nums text-foreground">{v}</span>
     </div>
   );
 }
@@ -1455,14 +1016,8 @@ function ViewPODialog({
   onClose: () => void;
   onSent?: () => void;
 }) {
-  const {
-    data: items = [],
-    isLoading,
-  } = useQuery({
-    queryKey: [
-      "purchase_order_items",
-      po?.id,
-    ],
+  const { data: items = [], isLoading } = useQuery({
+    queryKey: ["purchase_order_items", po?.id],
     enabled: !!po?.id,
     queryFn: async () =>
       (
@@ -1477,86 +1032,51 @@ function ViewPODialog({
   const { data: company } = useQuery({
     queryKey: ["company_profile"],
     queryFn: async () =>
-      (
-        await supabase
-          .from("company_profile")
-          .select("*")
-          .limit(1)
-          .maybeSingle()
-      ).data,
+      (await supabase.from("company_profile").select("*").limit(1).maybeSingle()).data,
   });
 
   const { data: vendor } = useQuery({
     queryKey: ["vendor", po?.vendor_id],
     enabled: !!po?.vendor_id,
     queryFn: async () =>
-      (
-        await supabase
-          .from("vendors")
-          .select("*")
-          .eq("id", po.vendor_id)
-          .maybeSingle()
-      ).data,
+      (await supabase.from("vendors").select("*").eq("id", po.vendor_id).maybeSingle()).data,
   });
 
   const download = () => {
-    if (
-      !printPOHtml(
-        buildPOHtml(
-          po,
-          items,
-          company,
-          vendor,
-        ),
-      )
-    ) {
-      toast.error(
-        "Allow pop-ups to download the purchase order",
-      );
+    if (!printPOHtml(buildPOHtml(po, items, company, vendor))) {
+      toast.error("Allow pop-ups to download the purchase order");
     }
   };
 
-  const emailPo =
-    useServerFn(sendPoEmail);
+  const emailPo = useServerFn(sendPoEmail);
 
-  const [sending, setSending] =
-    useState(false);
+  const [sending, setSending] = useState(false);
 
   const sendToVendor = async () => {
     const email = vendor?.email;
 
     if (!email) {
-      return toast.error(
-        "This vendor has no email address on file",
-      );
+      return toast.error("This vendor has no email address on file");
     }
 
     setSending(true);
 
     try {
-      const res: any =
-        await emailPo({
-          data: {
-            poId: po.id,
-          },
-        });
+      const res: any = await emailPo({
+        data: {
+          poId: po.id,
+        },
+      });
 
       if (res?.sent) {
-        toast.success(
-          `Purchase order emailed to ${res.email}`,
-        );
+        toast.success(`Purchase order emailed to ${res.email}`);
 
         onSent?.();
       } else {
-        toast.warning(
-          `Could not send the purchase order (${res?.reason ?? "unknown"})`,
-        );
+        toast.warning(`Could not send the purchase order (${res?.reason ?? "unknown"})`);
       }
     } catch (e: any) {
-      toast.error(
-        e?.message ??
-          "Could not send the purchase order",
-      );
+      toast.error(e?.message ?? "Could not send the purchase order");
     } finally {
       setSending(false);
     }
@@ -1571,65 +1091,27 @@ function ViewPODialog({
     >
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>
-            Purchase Order {po?.po_number}
-          </DialogTitle>
+          <DialogTitle>Purchase Order {po?.po_number}</DialogTitle>
         </DialogHeader>
 
         {po && (
           <div className="space-y-4 text-sm">
             <div className="grid gap-2 sm:grid-cols-2">
-              <Row
-                k="Vendor"
-                v={
-                  po.vendor_name_snapshot ??
-                  "—"
-                }
-              />
+              <Row k="Vendor" v={po.vendor_name_snapshot ?? "—"} />
 
-              <Row
-                k="GST"
-                v={
-                  po.vendor_gst_snapshot ??
-                  "—"
-                }
-              />
+              <Row k="GST" v={po.vendor_gst_snapshot ?? "—"} />
 
-              <Row
-                k="PO Date"
-                v={formatDate(po.po_date)}
-              />
+              <Row k="PO Date" v={formatDate(po.po_date)} />
 
-              <Row
-                k="Expected"
-                v={
-                  po.expected_date
-                    ? formatDate(
-                        po.expected_date,
-                      )
-                    : "—"
-                }
-              />
+              <Row k="Expected" v={po.expected_date ? formatDate(po.expected_date) : "—"} />
 
-              <Row
-                k="Status"
-                v={String(po.status)}
-              />
+              <Row k="Status" v={String(po.status)} />
 
-              <Row
-                k="Tax type"
-                v={
-                  po.is_igst
-                    ? "IGST"
-                    : "CGST + SGST"
-                }
-              />
+              <Row k="Tax type" v={po.is_igst ? "IGST" : "CGST + SGST"} />
             </div>
 
             {po.vendor_address_snapshot && (
-              <p className="text-xs text-muted-foreground">
-                {po.vendor_address_snapshot}
-              </p>
+              <p className="text-xs text-muted-foreground">{po.vendor_address_snapshot}</p>
             )}
 
             <div className="overflow-x-auto rounded-md border">
@@ -1637,87 +1119,54 @@ function ViewPODialog({
                 <TableHeader>
                   <TableRow>
                     <TableHead>#</TableHead>
-                    <TableHead>
-                      Description
-                    </TableHead>
-                    <TableHead>
-                      HSN
-                    </TableHead>
-                    <TableHead className="text-right">
-                      Qty
-                    </TableHead>
-                    <TableHead className="text-right">
-                      Rate
-                    </TableHead>
-                    <TableHead className="text-right">
-                      Tax %
-                    </TableHead>
-                    <TableHead className="text-right">
-                      Total
-                    </TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>HSN</TableHead>
+                    <TableHead className="text-right">Qty</TableHead>
+                    <TableHead className="text-right">Rate</TableHead>
+                    <TableHead className="text-right">Tax %</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
                   </TableRow>
                 </TableHeader>
 
                 <TableBody>
                   {isLoading && (
                     <TableRow>
-                      <TableCell
-                        colSpan={7}
-                        className="py-6 text-center text-muted-foreground"
-                      >
+                      <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">
                         Loading…
                       </TableCell>
                     </TableRow>
                   )}
 
-                  {!isLoading &&
-                    items.length === 0 && (
-                      <TableRow>
-                        <TableCell
-                          colSpan={7}
-                          className="py-6 text-center text-muted-foreground"
-                        >
-                          No line items.
-                        </TableCell>
-                      </TableRow>
-                    )}
+                  {!isLoading && items.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">
+                        No line items.
+                      </TableCell>
+                    </TableRow>
+                  )}
 
                   {items.map((it: any) => (
                     <TableRow key={it.id}>
-                      <TableCell>
-                        {it.sr_no}
-                      </TableCell>
+                      <TableCell>{it.sr_no}</TableCell>
 
-                      <TableCell>
-                        {it.description}
-                      </TableCell>
+                      <TableCell>{it.description}</TableCell>
 
-                      <TableCell className="text-xs">
-                        {it.hsn_code ?? "—"}
+                      <TableCell className="text-xs">{it.hsn_code ?? "—"}</TableCell>
+
+                      <TableCell className="text-right tabular-nums">
+                        {Number(it.quantity)} {it.uom ?? ""}
                       </TableCell>
 
                       <TableCell className="text-right tabular-nums">
-                        {Number(it.quantity)}{" "}
-                        {it.uom ?? ""}
+                        {formatINR(it.unit_rate)}
                       </TableCell>
 
                       <TableCell className="text-right tabular-nums">
-                        {formatINR(
-                          it.unit_rate,
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-right tabular-nums">
-                        {Number(
-                          it.tax_pct,
-                        )}
-                        %
+                        {Number(it.tax_pct)}%
                       </TableCell>
 
                       <TableCell className="text-right tabular-nums font-medium">
-                        {formatINR(
-                          it.total_amount,
-                        )}
+                        {formatINR(it.total_amount)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1726,93 +1175,44 @@ function ViewPODialog({
             </div>
 
             <div className="ml-auto w-full max-w-xs space-y-1">
-              <Row
-                k="Net value"
-                v={formatINR(
-                  po.net_value,
-                )}
-              />
+              <Row k="Net value" v={formatINR(po.net_value)} />
 
-              <Row
-                k="Sub total"
-                v={formatINR(
-                  po.sub_total,
-                )}
-              />
+              <Row k="Sub total" v={formatINR(po.sub_total)} />
 
               {po.is_igst ? (
-                <Row
-                  k="IGST"
-                  v={formatINR(
-                    po.igst_amount,
-                  )}
-                />
+                <Row k="IGST" v={formatINR(po.igst_amount)} />
               ) : (
                 <>
-                  <Row
-                    k="CGST"
-                    v={formatINR(
-                      po.cgst_amount,
-                    )}
-                  />
+                  <Row k="CGST" v={formatINR(po.cgst_amount)} />
 
-                  <Row
-                    k="SGST"
-                    v={formatINR(
-                      po.sgst_amount,
-                    )}
-                  />
+                  <Row k="SGST" v={formatINR(po.sgst_amount)} />
                 </>
               )}
 
-              <Row
-                k="Grand total"
-                v={formatINR(
-                  po.grand_total,
-                )}
-                strong
-              />
+              <Row k="Grand total" v={formatINR(po.grand_total)} strong />
             </div>
 
-            {po.notes && (
-              <p className="text-xs text-muted-foreground">
-                Notes: {po.notes}
-              </p>
-            )}
+            {po.notes && <p className="text-xs text-muted-foreground">Notes: {po.notes}</p>}
           </div>
         )}
 
         <DialogFooter className="gap-2">
-          <Button
-            variant="ghost"
-            onClick={onClose}
-          >
+          <Button variant="ghost" onClick={onClose}>
             Close
           </Button>
 
-          <Button
-            variant="outline"
-            onClick={download}
-          >
+          <Button variant="outline" onClick={download}>
             <Download className="mr-1 h-4 w-4" />
             Download PDF
           </Button>
 
           <Button
             onClick={sendToVendor}
-            disabled={
-              !vendor?.email || sending
-            }
-            title={
-              vendor?.email
-                ? `Send to ${vendor.email}`
-                : "No vendor email on file"
-            }
+            disabled={!vendor?.email || sending}
+            title={vendor?.email ? `Send to ${vendor.email}` : "No vendor email on file"}
           >
             <Mail className="mr-1 h-4 w-4" />
-            {sending
-              ? "Sending…"
-              : "Send to Vendor"}
+            {sending ? "Sending…" : "Send to Vendor"}
           </Button>
         </DialogFooter>
       </DialogContent>

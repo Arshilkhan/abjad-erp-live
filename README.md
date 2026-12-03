@@ -1,6 +1,6 @@
 # AbjadEngineeringWorks
 
-@secret:GITHUB_FINE_GRAINED_PERSONAL_ACCESS_TOKEN  Clone this git repo. This is my personal project for my company and I want to work on it. After cloning the repo, install the dependencies and ready the working environment
+@secret:GITHUB_FINE_GRAINED_PERSONAL_ACCESS_TOKEN Clone this git repo. This is my personal project for my company and I want to work on it. After cloning the repo, install the dependencies and ready the working environment
 
 This project was built with [Lovable](https://lovable.dev).
 

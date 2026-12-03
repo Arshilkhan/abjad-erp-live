@@ -23,41 +23,49 @@ export type InvoiceFolder = {
   lastDate: string | null;
 };
 
-export function useInvoiceFolders(opts?: { table?: "invoices" | "quotation" | "challan" | "performa"; kind?: string; financialYear?: FinancialYear; }) {
+export function useInvoiceFolders(opts?: {
+  table?: "invoices" | "quotation" | "challan" | "performa";
+  kind?: string;
+  financialYear?: FinancialYear;
+}) {
   const table = opts?.table ?? "invoices";
   const invoicesQ = useQuery({
     queryKey: ["sales-documents", table],
     queryFn: async () => {
-      const { data, error } = await (supabase.from(table) as any).select("*").order("created_at", { ascending: false });
+      const { data, error } = await (supabase.from(table) as any)
+        .select("*")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
   });
 
-
   const customersQ = useQuery({
     queryKey: ["customers-folder-map"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("customers").select("id, customer_name, company_name");
+      const { data, error } = await supabase
+        .from("customers")
+        .select("id, customer_name, company_name");
       if (error) throw error;
       return data ?? [];
     },
   });
 
   const map = new Map<string, string>();
-  for (const c of customersQ.data ?? []) map.set(c.id, (c.company_name || c.customer_name || "").trim());
+  for (const c of customersQ.data ?? [])
+    map.set(c.id, (c.company_name || c.customer_name || "").trim());
 
   const folders = new Map<string, InvoiceFolder>();
   const filteredInvoices = opts?.financialYear
-    ? filterInvoicesByFinancialYear(
-      invoicesQ.data ?? [],
-      opts.financialYear,
-    )
-    : invoicesQ.data ?? [];
+    ? filterInvoicesByFinancialYear(invoicesQ.data ?? [], opts.financialYear)
+    : (invoicesQ.data ?? []);
 
   for (const r of filteredInvoices) {
     if (opts?.kind && String(r.invoice_type) !== opts.kind) continue;
-    const name = (r.customer_id ? map.get(r.customer_id) : "") || (r.customer_name_snapshot ?? "").trim() || UNFILED;
+    const name =
+      (r.customer_id ? map.get(r.customer_id) : "") ||
+      (r.customer_name_snapshot ?? "").trim() ||
+      UNFILED;
 
     const slug = folderSlug(name);
     let f = folders.get(slug);
@@ -67,7 +75,8 @@ export function useInvoiceFolders(opts?: { table?: "invoices" | "quotation" | "c
     }
     f.rows.push(r);
     if (r.status !== "cancelled") f.total += Number(r.grand_total ?? 0);
-    if (!f.lastDate || (r.invoice_date && r.invoice_date > f.lastDate)) f.lastDate = r.invoice_date ?? f.lastDate;
+    if (!f.lastDate || (r.invoice_date && r.invoice_date > f.lastDate))
+      f.lastDate = r.invoice_date ?? f.lastDate;
   }
 
   return {

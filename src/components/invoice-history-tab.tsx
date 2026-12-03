@@ -37,18 +37,29 @@ export function InvoiceHistoryTab({ invoiceId }: { invoiceId: string }) {
       <CardContent>
         {isLoading && <div className="text-sm text-muted-foreground">Loading…</div>}
         {!isLoading && rows.length === 0 && (
-          <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">No activity recorded yet.</div>
+          <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+            No activity recorded yet.
+          </div>
         )}
         <ol className="relative space-y-4 border-l pl-6">
           {rows.map((r: any) => {
-            const meta = eventLabels[r.event_type] ?? { label: r.event_type, color: "bg-muted text-muted-foreground" };
+            const meta = eventLabels[r.event_type] ?? {
+              label: r.event_type,
+              color: "bg-muted text-muted-foreground",
+            };
             return (
               <li key={r.id} className="relative">
                 <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-background bg-primary" />
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge className={`text-[10px] uppercase ${meta.color}`} variant="outline">{meta.label}</Badge>
-                  <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("en-IN")}</span>
-                  {r.actor_email && <span className="text-xs text-muted-foreground">• {r.actor_email}</span>}
+                  <Badge className={`text-[10px] uppercase ${meta.color}`} variant="outline">
+                    {meta.label}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(r.created_at).toLocaleString("en-IN")}
+                  </span>
+                  {r.actor_email && (
+                    <span className="text-xs text-muted-foreground">• {r.actor_email}</span>
+                  )}
                 </div>
                 {r.description && <p className="mt-1 text-sm">{r.description}</p>}
               </li>

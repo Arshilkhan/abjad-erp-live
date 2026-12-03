@@ -1,10 +1,4 @@
-
-import {
-  createFileRoute,
-  Outlet,
-  useRouterState,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/page-header";
@@ -24,9 +18,7 @@ import {
   getFinancialYearEndDate,
 } from "@/components/reports/shared/financial-year-utils";
 
-export const Route = createFileRoute(
-  "/_authenticated/credit-debit-notes",
-)({
+export const Route = createFileRoute("/_authenticated/credit-debit-notes")({
   head: () => ({
     meta: [{ title: "Credit / Debit Notes — ABJAD ERP" }],
   }),
@@ -97,11 +89,7 @@ function CreditDebitNotesIndex() {
     : "";
 
   const financialYearDocuments = useMemo(() => {
-    return filterInvoicesByFinancialYear(
-      documents,
-      selectedFinancialYear,
-      financialYearEnd,
-    );
+    return filterInvoicesByFinancialYear(documents, selectedFinancialYear, financialYearEnd);
   }, [documents, selectedFinancialYear, financialYearEnd]);
 
   console.log("CD Notes Debug:", {
@@ -138,9 +126,7 @@ function CreditDebitNotesIndex() {
         note.status,
       ]
         .filter(Boolean)
-        .some((value) =>
-          String(value).toLowerCase().includes(search),
-        ),
+        .some((value) => String(value).toLowerCase().includes(search)),
     );
   }, [notes, q]);
 
@@ -169,8 +155,7 @@ function CreditDebitNotesIndex() {
     });
   };
 
-  const isLoading =
-    isFinancialYearsLoading || isDocumentsLoading;
+  const isLoading = isFinancialYearsLoading || isDocumentsLoading;
 
   if (error) {
     return (

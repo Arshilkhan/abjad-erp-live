@@ -8,20 +8,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatDate } from "@/lib/format";
 import { CloudUpload, HardDriveDownload, Link2, RefreshCw, Unplug } from "lucide-react";
 import {
-  getBackupStatus, runBackupNow, saveBackupSettings, disconnectGoogleDrive, getGoogleDriveAuthUrl,
+  getBackupStatus,
+  runBackupNow,
+  saveBackupSettings,
+  disconnectGoogleDrive,
+  getGoogleDriveAuthUrl,
 } from "@/lib/backup.functions";
 
 export const Route = createFileRoute("/_authenticated/backups")({
   head: () => ({
     meta: [
       { title: "Backups — ABJAD ERP" },
-      { name: "description", content: "Back up ABJAD ERP invoices and records to Google Drive, on demand or on a schedule." },
+      {
+        name: "description",
+        content:
+          "Back up ABJAD ERP invoices and records to Google Drive, on demand or on a schedule.",
+      },
       { property: "og:title", content: "Backups — ABJAD ERP" },
-      { property: "og:description", content: "Back up ABJAD ERP invoices and records to Google Drive." },
+      {
+        property: "og:description",
+        content: "Back up ABJAD ERP invoices and records to Google Drive.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -37,7 +54,9 @@ const fmtSize = (n: number | null | undefined) => {
 };
 
 const fmtWhen = (s: string | null | undefined) =>
-  s ? `${formatDate(s)} ${new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "-";
+  s
+    ? `${formatDate(s)} ${new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+    : "-";
 
 function BackupsPage() {
   const qc = useQueryClient();
@@ -72,7 +91,9 @@ function BackupsPage() {
 
   const connect = useMutation({
     mutationFn: async () => await authUrl({ data: undefined as never }),
-    onSuccess: (r: any) => { window.location.href = r.url; },
+    onSuccess: (r: any) => {
+      window.location.href = r.url;
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -87,13 +108,19 @@ function BackupsPage() {
 
   const save = useMutation({
     mutationFn: async () => await saveSettings({ data: { frequency, hour_utc: Number(hour) } }),
-    onSuccess: () => { toast.success("Backup schedule saved"); qc.invalidateQueries({ queryKey: ["backup-status"] }); },
+    onSuccess: () => {
+      toast.success("Backup schedule saved");
+      qc.invalidateQueries({ queryKey: ["backup-status"] });
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
   const unlink = useMutation({
     mutationFn: async () => await disconnect({ data: undefined as never }),
-    onSuccess: () => { toast.success("Google Drive disconnected"); qc.invalidateQueries({ queryKey: ["backup-status"] }); },
+    onSuccess: () => {
+      toast.success("Google Drive disconnected");
+      qc.invalidateQueries({ queryKey: ["backup-status"] });
+    },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -119,7 +146,8 @@ function BackupsPage() {
           <CardHeader>
             <CardTitle className="text-base">Google Drive</CardTitle>
             <CardDescription>
-              A ZIP with every invoice PDF plus spreadsheet exports is stored in an “ABJAD ERP Backups” folder.
+              A ZIP with every invoice PDF plus spreadsheet exports is stored in an “ABJAD ERP
+              Backups” folder.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -129,17 +157,27 @@ function BackupsPage() {
               <>
                 <div className="flex items-center gap-2 text-sm">
                   <Badge className="bg-emerald-600 hover:bg-emerald-600">Connected</Badge>
-                  <span className="text-muted-foreground">{data?.accountEmail ?? "Google account"}</span>
+                  <span className="text-muted-foreground">
+                    {data?.accountEmail ?? "Google account"}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={() => backup.mutate()} disabled={backup.isPending}>
                     <CloudUpload className="mr-1 h-4 w-4" />
                     {backup.isPending ? "Backing up…" : "Back up now"}
                   </Button>
-                  <Button variant="outline" onClick={() => connect.mutate()} disabled={connect.isPending}>
+                  <Button
+                    variant="outline"
+                    onClick={() => connect.mutate()}
+                    disabled={connect.isPending}
+                  >
                     <RefreshCw className="mr-1 h-4 w-4" /> Reconnect
                   </Button>
-                  <Button variant="outline" onClick={() => unlink.mutate()} disabled={unlink.isPending}>
+                  <Button
+                    variant="outline"
+                    onClick={() => unlink.mutate()}
+                    disabled={unlink.isPending}
+                  >
                     <Unplug className="mr-1 h-4 w-4" /> Disconnect
                   </Button>
                 </div>
@@ -165,7 +203,9 @@ function BackupsPage() {
               <div className="space-y-1.5">
                 <Label className="text-xs">Frequency</Label>
                 <Select value={frequency} onValueChange={setFrequency}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="off">Off</SelectItem>
                     <SelectItem value="daily">Every 2 days</SelectItem>
@@ -213,7 +253,11 @@ function BackupsPage() {
               </thead>
               <tbody>
                 {(data?.history ?? []).length === 0 && (
-                  <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">No backups yet.</td></tr>
+                  <tr>
+                    <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                      No backups yet.
+                    </td>
+                  </tr>
                 )}
                 {(data?.history ?? []).map((h: any) => (
                   <tr key={h.id} className="border-t">
@@ -223,7 +267,9 @@ function BackupsPage() {
                       {h.status === "success" ? (
                         <Badge className="bg-emerald-600 hover:bg-emerald-600">Success</Badge>
                       ) : h.status === "failed" ? (
-                        <Badge variant="destructive" title={h.error ?? ""}>Failed</Badge>
+                        <Badge variant="destructive" title={h.error ?? ""}>
+                          Failed
+                        </Badge>
                       ) : (
                         <Badge variant="secondary">Running</Badge>
                       )}
@@ -232,12 +278,19 @@ function BackupsPage() {
                     <td className="p-2 text-right">{fmtSize(h.file_size)}</td>
                     <td className="p-2">
                       {h.drive_link ? (
-                        <a className="text-primary underline" href={h.drive_link} target="_blank" rel="noreferrer">
+                        <a
+                          className="text-primary underline"
+                          href={h.drive_link}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           <HardDriveDownload className="mr-1 inline h-3.5 w-3.5" />
                           {h.file_name ?? "Open"}
                         </a>
                       ) : (
-                        <span className="text-muted-foreground">{h.error ? String(h.error).slice(0, 80) : "-"}</span>
+                        <span className="text-muted-foreground">
+                          {h.error ? String(h.error).slice(0, 80) : "-"}
+                        </span>
                       )}
                     </td>
                   </tr>

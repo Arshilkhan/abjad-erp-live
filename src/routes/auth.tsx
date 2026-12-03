@@ -56,13 +56,19 @@ function AuthPage() {
   }, []);
 
   useEffect(() => {
-    if (!checkingRecoveryRefresh && !loading && user && mode === "signin") nav({ to: "/dashboard" });
+    if (!checkingRecoveryRefresh && !loading && user && mode === "signin")
+      nav({ to: "/dashboard" });
   }, [user, loading, mode, nav, checkingRecoveryRefresh]);
 
   const describe = (error: unknown) => {
     const err = error as { message?: string; status?: number } | null;
     const msg = err?.message?.trim();
-    if (!msg || msg === "{}" || /fetch|network|failed to fetch/i.test(msg) || (err?.status ?? 0) >= 500) {
+    if (
+      !msg ||
+      msg === "{}" ||
+      /fetch|network|failed to fetch/i.test(msg) ||
+      (err?.status ?? 0) >= 500
+    ) {
       return "Can't reach the server right now. Please try again in a moment.";
     }
     return msg;
@@ -124,7 +130,11 @@ function AuthPage() {
   };
 
   if (checkingRecoveryRefresh) {
-    return <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">Loading…</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    );
   }
 
   return (
@@ -156,15 +166,30 @@ function AuthPage() {
                 <stop offset="100%" stopColor="oklch(1 0 0 / 0)" />
               </linearGradient>
               <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
-                <path d="M 72 0 L 0 0 0 72" fill="none" stroke="oklch(1 0 0 / 0.035)" strokeWidth="1" />
+                <path
+                  d="M 72 0 L 0 0 0 72"
+                  fill="none"
+                  stroke="oklch(1 0 0 / 0.035)"
+                  strokeWidth="1"
+                />
               </pattern>
             </defs>
             <rect width="800" height="800" fill="url(#bgGrad)" />
             <rect width="800" height="800" fill="url(#grid)" />
             <circle cx="640" cy="160" r="360" fill="url(#glowTop)" />
             <circle cx="160" cy="680" r="320" fill="url(#glowBottom)" />
-            <path d="M -40 600 Q 200 480 400 560 T 840 520" fill="none" stroke="url(#arcGrad)" strokeWidth="2" />
-            <path d="M -40 680 Q 220 560 440 640 T 840 600" fill="none" stroke="url(#arcGrad)" strokeWidth="1.5" />
+            <path
+              d="M -40 600 Q 200 480 400 560 T 840 520"
+              fill="none"
+              stroke="url(#arcGrad)"
+              strokeWidth="2"
+            />
+            <path
+              d="M -40 680 Q 220 560 440 640 T 840 600"
+              fill="none"
+              stroke="url(#arcGrad)"
+              strokeWidth="1.5"
+            />
             <g stroke="oklch(1 0 0 / 0.05)" strokeWidth="1.5" fill="none">
               <circle cx="720" cy="280" r="90" />
               <circle cx="720" cy="280" r="130" />
@@ -179,9 +204,12 @@ function AuthPage() {
 
         <div className="relative z-10 flex flex-1 flex-col justify-center pt-10">
           <div className="max-w-[380px] space-y-4">
-            <h2 className="text-3xl font-semibold leading-tight">Billing and inventory, in one place.</h2>
+            <h2 className="text-3xl font-semibold leading-tight">
+              Billing and inventory, in one place.
+            </h2>
             <p className="text-base leading-relaxed text-primary-foreground/80">
-              Invoices, challans, purchases and payments — managed end to end for your engineering works.
+              Invoices, challans, purchases and payments — managed end to end for your engineering
+              works.
             </p>
           </div>
         </div>
@@ -191,11 +219,7 @@ function AuthPage() {
       <div className="relative overflow-hidden border-b-4 border-warning bg-primary px-6 pb-3 pt-8 text-primary-foreground md:hidden">
         <div className="relative z-10 mx-auto max-w-[400px]">
           <div className="mb-7 inline-flex items-center bg-primary-foreground p-2 shadow-sm">
-            <img
-              src={logo}
-              alt="ABJAD Engineering Works"
-              className="h-12 w-auto object-contain"
-            />
+            <img src={logo} alt="ABJAD Engineering Works" className="h-12 w-auto object-contain" />
           </div>
 
           <p className="text-xs font-semibold uppercase text-primary-foreground/70">
@@ -216,7 +240,9 @@ function AuthPage() {
             <>
               <div className="mb-7 md:mb-8">
                 <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">Sign in to continue to ABJAD ERP.</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Sign in to continue to ABJAD ERP.
+                </p>
               </div>
               <form onSubmit={signIn} className="space-y-5">
                 <div className="space-y-2">
@@ -273,7 +299,11 @@ function AuthPage() {
                     </Button>
                   </div>
                 </div>
-                <Button type="submit" className="h-11 w-full rounded-lg text-base font-medium" disabled={busy}>
+                <Button
+                  type="submit"
+                  className="h-11 w-full rounded-lg text-base font-medium"
+                  disabled={busy}
+                >
                   {busy ? "Signing in…" : "Sign in"}
                 </Button>
               </form>
@@ -300,7 +330,11 @@ function AuthPage() {
                     className="h-11 rounded-lg"
                   />
                 </div>
-                <Button type="submit" className="h-11 w-full rounded-lg text-base font-medium" disabled={busy}>
+                <Button
+                  type="submit"
+                  className="h-11 w-full rounded-lg text-base font-medium"
+                  disabled={busy}
+                >
                   {busy ? "Sending code…" : "Send verification code"}
                 </Button>
                 <button
@@ -319,7 +353,8 @@ function AuthPage() {
               <div className="mb-8">
                 <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  We sent a 6-digit verification code to <span className="font-medium text-foreground">{email}</span>.
+                  We sent a 6-digit verification code to{" "}
+                  <span className="font-medium text-foreground">{email}</span>.
                 </p>
               </div>
               <form onSubmit={verifyOtp} className="space-y-5">
@@ -338,7 +373,11 @@ function AuthPage() {
                     className="h-11 rounded-lg tracking-[0.3em]"
                   />
                 </div>
-                <Button type="submit" className="h-11 w-full rounded-lg text-base font-medium" disabled={busy || otp.length !== 6}>
+                <Button
+                  type="submit"
+                  className="h-11 w-full rounded-lg text-base font-medium"
+                  disabled={busy || otp.length !== 6}
+                >
                   {busy ? "Verifying…" : "Verify code"}
                 </Button>
                 <button
@@ -356,7 +395,9 @@ function AuthPage() {
             <>
               <div className="mb-8">
                 <h1 className="text-2xl font-semibold tracking-tight">Set a new password</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Choose a strong password of at least 8 characters.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Choose a strong password of at least 8 characters.
+                </p>
               </div>
               <form onSubmit={updatePassword} className="space-y-5">
                 <div className="space-y-2">
@@ -380,7 +421,11 @@ function AuthPage() {
                       aria-label={showNewPassword ? "Hide new password" : "Show new password"}
                       title={showNewPassword ? "Hide new password" : "Show new password"}
                     >
-                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showNewPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -402,14 +447,30 @@ function AuthPage() {
                       size="icon"
                       className="absolute right-1 top-1/2 h-9 w-9 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       onClick={() => setShowConfirmPassword((visible) => !visible)}
-                      aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
-                      title={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
+                      aria-label={
+                        showConfirmPassword
+                          ? "Hide confirmation password"
+                          : "Show confirmation password"
+                      }
+                      title={
+                        showConfirmPassword
+                          ? "Hide confirmation password"
+                          : "Show confirmation password"
+                      }
                     >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
-                <Button type="submit" className="h-11 w-full rounded-lg text-base font-medium" disabled={busy}>
+                <Button
+                  type="submit"
+                  className="h-11 w-full rounded-lg text-base font-medium"
+                  disabled={busy}
+                >
                   {busy ? "Updating…" : "Update password"}
                 </Button>
               </form>

@@ -198,8 +198,7 @@ function parseContent(content: string): ExtractedInvoice {
     if (direct && typeof direct === "object" && !Array.isArray(direct)) {
       return normalize(direct);
     }
-  } catch {
-  }
+  } catch {}
 
   const match = content.match(JSON_OBJECT);
   if (!match) {
@@ -241,14 +240,19 @@ function apiError(status: number, body: string): ProviderError {
   return new ProviderError(message, status);
 }
 
-const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
 const isPermanentProviderError = (error: unknown): boolean =>
   error instanceof ProviderError && PERMANENT_STATUSES.has(error.status);
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function withTransientRetry<T>(operation: () => Promise<T>, provider: string, model: string): Promise<T> {
+async function withTransientRetry<T>(
+  operation: () => Promise<T>,
+  provider: string,
+  model: string,
+): Promise<T> {
   try {
     return await operation();
   } catch (error) {
@@ -291,7 +295,11 @@ async function extractWordText(fileData: string, extension: "doc" | "docx"): Pro
   const { default: WordExtractor } = await import("word-extractor");
   const document = await new WordExtractor().extract(buffer);
 
-  const text = [document.getHeaders({ includeFooters: true }), document.getBody(), document.getFooters()]
+  const text = [
+    document.getHeaders({ includeFooters: true }),
+    document.getBody(),
+    document.getFooters(),
+  ]
     .filter(Boolean)
     .join("\n\n")
     .trim();
@@ -326,7 +334,11 @@ function buildGeminiBody(fileData: string, wordText?: string): string {
   });
 }
 
-async function extractWithGemini(body: string, apiKey: string, model: string): Promise<ExtractedInvoice> {
+async function extractWithGemini(
+  body: string,
+  apiKey: string,
+  model: string,
+): Promise<ExtractedInvoice> {
   const res = await fetch(`${GEMINI_ENDPOINT}/${model}:generateContent`, {
     method: "POST",
     headers: {
@@ -349,7 +361,6 @@ async function extractWithGemini(body: string, apiKey: string, model: string): P
 
   return parseContent(content);
 }
-
 
 function getResponsesOutputText(response: any): string {
   if (typeof response?.output_text === "string" && response.output_text.trim()) {
@@ -420,9 +431,7 @@ async function extractWithOpenRouter(
   apiKey: string,
   model: string,
 ): Promise<ExtractedInvoice> {
-  const content: Array<Record<string, unknown>> = [
-    { type: "input_text", text: PROMPT },
-  ];
+  const content: Array<Record<string, unknown>> = [{ type: "input_text", text: PROMPT }];
 
   if (wordText) {
     content.push({
@@ -479,7 +488,6 @@ async function extractWithOpenRouter(
   return parseContent(output);
 }
 
-
 export async function extractInvoiceFromFile(
   fileData: string,
   fileName: string,
@@ -496,8 +504,7 @@ export async function extractInvoiceFromFile(
 
   const failures: string[] = [];
 
-  const geminiKey =
-    process.env["GEMINI_API_KEY"] || process.env["GOOGLE_API_KEY"];
+  const geminiKey = process.env["GEMINI_API_KEY"] || process.env["GOOGLE_API_KEY"];
 
   const groqKey = process.env["GROQ_API_KEY"];
   const openRouterKey = process.env["OPENROUTER_API_KEY"];
@@ -546,8 +553,7 @@ export async function extractInvoiceFromFile(
   // 2. Groq — Word documents only
   // Groq's Responses API accepts text and images, not direct PDF files.
   if (wordText && groqKey) {
-    const groqModel =
-      process.env["GROQ_MODEL"] || DEFAULT_GROQ_MODEL;
+    const groqModel = process.env["GROQ_MODEL"] || DEFAULT_GROQ_MODEL;
 
     try {
       console.info(`[Invoice AI] Trying Groq fallback: ${groqModel}`);
@@ -569,37 +575,23 @@ export async function extractInvoiceFromFile(
   } else if (wordText && !groqKey) {
     failures.push("Groq: GROQ_API_KEY is not configured.");
   } else if (!wordText) {
-    console.info(
-      "[Invoice AI] Skipping Groq for PDF; using OpenRouter for PDF fallback.",
-    );
+    console.info("[Invoice AI] Skipping Groq for PDF; using OpenRouter for PDF fallback.");
   }
 
   // 3. OpenRouter — final fallback for PDFs and Word documents
   if (openRouterKey) {
-    const openRouterModel =
-      process.env["OPENROUTER_MODEL"] || DEFAULT_OPENROUTER_MODEL;
+    const openRouterModel = process.env["OPENROUTER_MODEL"] || DEFAULT_OPENROUTER_MODEL;
 
     try {
-      console.info(
-        `[Invoice AI] Trying OpenRouter fallback: ${openRouterModel}`,
-      );
+      console.info(`[Invoice AI] Trying OpenRouter fallback: ${openRouterModel}`);
 
       const result = await withTransientRetry(
-        () =>
-          extractWithOpenRouter(
-            fileData,
-            fileName,
-            wordText,
-            openRouterKey,
-            openRouterModel,
-          ),
+        () => extractWithOpenRouter(fileData, fileName, wordText, openRouterKey, openRouterModel),
         "OpenRouter",
         openRouterModel,
       );
 
-      console.info(
-        `[Invoice AI] OpenRouter fallback succeeded: ${openRouterModel}`,
-      );
+      console.info(`[Invoice AI] OpenRouter fallback succeeded: ${openRouterModel}`);
 
       return result;
     } catch (error) {

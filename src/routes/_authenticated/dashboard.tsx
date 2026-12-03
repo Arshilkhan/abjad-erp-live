@@ -1,4 +1,3 @@
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -14,12 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  formatINR,
-  formatCompactINR,
-  formatDate,
-  billNo,
-} from "@/lib/format";
+import { formatINR, formatCompactINR, formatDate, billNo } from "@/lib/format";
 import {
   IndianRupee,
   TrendingUp,
@@ -29,15 +23,7 @@ import {
   FileSpreadsheet,
   ShoppingCart,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from "recharts";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — ABJAD ERP" }] }),
@@ -46,9 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function currentFyStart() {
   const d = new Date();
-  return d.getMonth() >= 3
-    ? d.getFullYear()
-    : d.getFullYear() - 1;
+  return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
 }
 
 function getLocalDateString(date: Date) {
@@ -70,9 +54,7 @@ function useDashboardData(fyStart: number) {
       const todayDate = getLocalDateString(today);
 
       // First day of the current calendar month.
-      const startMonth = getLocalDateString(
-        new Date(today.getFullYear(), today.getMonth(), 1),
-      );
+      const startMonth = getLocalDateString(new Date(today.getFullYear(), today.getMonth(), 1));
 
       // Selected financial year: April 1 to March 31.
       const fyFrom = `${fyStart}-04-01`;
@@ -111,14 +93,10 @@ function useDashboardData(fyStart: number) {
           .in("status", ["sent", "partial"]),
 
         // Total customers.
-        supabase
-          .from("customers")
-          .select("id", { count: "exact", head: true }),
+        supabase.from("customers").select("id", { count: "exact", head: true }),
 
         // Inventory valuation.
-        supabase
-          .from("products")
-          .select("stock_quantity, purchase_price"),
+        supabase.from("products").select("stock_quantity, purchase_price"),
 
         // Pending quotations.
         supabase
@@ -129,9 +107,7 @@ function useDashboardData(fyStart: number) {
         // Recent invoices remain ordered by creation date.
         supabase
           .from("invoices")
-          .select(
-            "id, invoice_number, customer_name_snapshot, grand_total, status, invoice_date",
-          )
+          .select("id, invoice_number, customer_name_snapshot, grand_total, status, invoice_date")
           .order("created_at", { ascending: false })
           .limit(5),
 
@@ -145,30 +121,18 @@ function useDashboardData(fyStart: number) {
       ]);
 
       // Sum invoice totals.
-      const sum = (
-        rows: { grand_total: number | null }[] | null,
-      ) =>
-        (rows ?? []).reduce(
-          (total, row) =>
-            total + Number(row.grand_total ?? 0),
-          0,
-        );
+      const sum = (rows: { grand_total: number | null }[] | null) =>
+        (rows ?? []).reduce((total, row) => total + Number(row.grand_total ?? 0), 0);
 
       // Outstanding amount.
       const outstandingTotal = (outstanding.data ?? []).reduce(
-        (total, row) =>
-          total +
-          (Number(row.grand_total ?? 0) -
-            Number(row.amount_paid ?? 0)),
+        (total, row) => total + (Number(row.grand_total ?? 0) - Number(row.amount_paid ?? 0)),
         0,
       );
 
       // Inventory value.
       const inventoryValue = (productsInv.data ?? []).reduce(
-        (total, row) =>
-          total +
-          Number(row.stock_quantity ?? 0) *
-            Number(row.purchase_price ?? 0),
+        (total, row) => total + Number(row.stock_quantity ?? 0) * Number(row.purchase_price ?? 0),
         0,
       );
 
@@ -179,9 +143,7 @@ function useDashboardData(fyStart: number) {
       for (let i = 0; i < 12; i++) {
         const d = new Date(fyStart, 3 + i, 1);
 
-        const key = `${d.getFullYear()}-${String(
-          d.getMonth() + 1,
-        ).padStart(2, "0")}`;
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
         monthMap.set(key, 0);
       }
@@ -191,24 +153,16 @@ function useDashboardData(fyStart: number) {
         const key = String(row.invoice_date).slice(0, 7);
 
         if (monthMap.has(key)) {
-          monthMap.set(
-            key,
-            (monthMap.get(key) ?? 0) +
-              Number(row.grand_total ?? 0),
-          );
+          monthMap.set(key, (monthMap.get(key) ?? 0) + Number(row.grand_total ?? 0));
         }
       });
 
-      const chart = Array.from(monthMap.entries()).map(
-        ([key, value]) => ({
-          month: new Date(
-            `${key}-01T00:00:00`,
-          ).toLocaleDateString("en-IN", {
-            month: "short",
-          }),
-          sales: value,
+      const chart = Array.from(monthMap.entries()).map(([key, value]) => ({
+        month: new Date(`${key}-01T00:00:00`).toLocaleDateString("en-IN", {
+          month: "short",
         }),
-      );
+        sales: value,
+      }));
 
       return {
         todaySales: sum(todaySales.data),
@@ -227,8 +181,7 @@ function useDashboardData(fyStart: number) {
 const statusStyles: Record<string, string> = {
   paid: "bg-[color:oklch(0.92_0.06_155)] text-[color:oklch(0.35_0.14_155)] border-transparent",
   sent: "bg-secondary text-secondary-foreground",
-  partial:
-    "bg-[color:oklch(0.94_0.09_75)] text-[color:oklch(0.40_0.15_75)] border-transparent",
+  partial: "bg-[color:oklch(0.94_0.09_75)] text-[color:oklch(0.40_0.15_75)] border-transparent",
   draft: "bg-muted text-muted-foreground",
   cancelled: "bg-destructive/10 text-destructive border-transparent",
 };
@@ -248,11 +201,7 @@ function Kpi({
 }) {
   return (
     <Card className="relative overflow-hidden">
-      <div
-        className={`absolute inset-y-0 left-0 w-1 ${
-          accent ?? "bg-primary"
-        }`}
-      />
+      <div className={`absolute inset-y-0 left-0 w-1 ${accent ?? "bg-primary"}`} />
 
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
@@ -261,15 +210,9 @@ function Kpi({
               {label}
             </p>
 
-            <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
-              {value}
-            </p>
+            <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">{value}</p>
 
-            {sub && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {sub}
-              </p>
-            )}
+            {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
           </div>
 
           <div className="rounded-md bg-secondary p-2 text-primary">
@@ -284,26 +227,17 @@ function Kpi({
 function Dashboard() {
   const { isAdmin } = useAuth();
 
-  const [fyStart, setFyStart] = useState<number>(
-    currentFyStart(),
-  );
+  const [fyStart, setFyStart] = useState<number>(currentFyStart());
 
   const { data, isLoading } = useDashboardData(fyStart);
 
   const fyOptions = useMemo(() => {
     const current = currentFyStart();
 
-    return [
-      current - 2,
-      current - 1,
-      current,
-      current + 1,
-    ];
+    return [current - 2, current - 1, current, current + 1];
   }, []);
 
-  const fyLabel = `${fyStart}-${String(
-    fyStart + 1,
-  ).slice(-2)}`;
+  const fyLabel = `${fyStart}-${String(fyStart + 1).slice(-2)}`;
 
   return (
     <>
@@ -318,11 +252,7 @@ function Dashboard() {
 
       {isAdmin && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Kpi
-            label="Today's Sales"
-            value={formatINR(data?.todaySales ?? 0)}
-            icon={IndianRupee}
-          />
+          <Kpi label="Today's Sales" value={formatINR(data?.todaySales ?? 0)} icon={IndianRupee} />
 
           <Kpi
             label="Monthly Sales"
@@ -334,9 +264,7 @@ function Dashboard() {
 
           <Kpi
             label="Outstanding"
-            value={formatCompactINR(
-              data?.outstandingTotal ?? 0,
-            )}
+            value={formatCompactINR(data?.outstandingTotal ?? 0)}
             sub={formatINR(data?.outstandingTotal ?? 0)}
             icon={AlertCircle}
             accent="bg-warning"
@@ -351,9 +279,7 @@ function Dashboard() {
 
           <Kpi
             label="Inventory Value"
-            value={formatCompactINR(
-              data?.inventoryValue ?? 0,
-            )}
+            value={formatCompactINR(data?.inventoryValue ?? 0)}
             sub={formatINR(data?.inventoryValue ?? 0)}
             icon={Package}
             accent="bg-chart-2"
@@ -366,50 +292,26 @@ function Dashboard() {
             accent="bg-chart-4"
           />
 
-          <Kpi
-            label="Pending POs"
-            value="0"
-            icon={ShoppingCart}
-            accent="bg-chart-5"
-          />
+          <Kpi label="Pending POs" value="0" icon={ShoppingCart} accent="bg-chart-5" />
 
-          <Kpi
-            label="Financial Year"
-            value={fyLabel}
-            sub="April – March"
-            icon={TrendingUp}
-          />
+          <Kpi label="Financial Year" value={fyLabel} sub="April – March" icon={TrendingUp} />
         </div>
       )}
 
-      <div
-        className={`mt-6 grid gap-4 ${
-          isAdmin ? "lg:grid-cols-3" : ""
-        }`}
-      >
+      <div className={`mt-6 grid gap-4 ${isAdmin ? "lg:grid-cols-3" : ""}`}>
         {isAdmin && (
           <Card className="lg:col-span-2">
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">
-                Monthly Sales — FY {fyLabel}
-              </CardTitle>
+              <CardTitle className="text-base">Monthly Sales — FY {fyLabel}</CardTitle>
 
-              <Select
-                value={String(fyStart)}
-                onValueChange={(value) =>
-                  setFyStart(Number(value))
-                }
-              >
+              <Select value={String(fyStart)} onValueChange={(value) => setFyStart(Number(value))}>
                 <SelectTrigger className="h-8 w-36 text-xs">
                   <SelectValue />
                 </SelectTrigger>
 
                 <SelectContent>
                   {fyOptions.map((year) => (
-                    <SelectItem
-                      key={year}
-                      value={String(year)}
-                    >
+                    <SelectItem key={year} value={String(year)}>
                       FY {year}-{String(year + 1).slice(-2)}
                     </SelectItem>
                   ))}
@@ -419,47 +321,27 @@ function Dashboard() {
 
             <CardContent>
               <div className="h-64">
-                <ResponsiveContainer
-                  width="100%"
-                  height="100%"
-                >
+                <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data?.chart ?? []}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#e2e8f0"
-                      vertical={false}
-                    />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
 
-                    <XAxis
-                      dataKey="month"
-                      stroke="#64748b"
-                      fontSize={12}
-                    />
+                    <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
 
                     <YAxis
                       stroke="#64748b"
                       fontSize={12}
-                      tickFormatter={(value) =>
-                        formatCompactINR(value as number)
-                      }
+                      tickFormatter={(value) => formatCompactINR(value as number)}
                     />
 
                     <Tooltip
-                      formatter={(value) => [
-                        formatINR(Number(value)),
-                        "Sales",
-                      ]}
+                      formatter={(value) => [formatINR(Number(value)), "Sales"]}
                       contentStyle={{
                         borderRadius: 8,
                         border: "1px solid #e2e8f0",
                       }}
                     />
 
-                    <Bar
-                      dataKey="sales"
-                      fill="#2563eb"
-                      radius={[4, 4, 0, 0]}
-                    />
+                    <Bar dataKey="sales" fill="#2563eb" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -469,30 +351,20 @@ function Dashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-base">
-              Recent Invoices
-            </CardTitle>
+            <CardTitle className="text-base">Recent Invoices</CardTitle>
 
-            <Link
-              to="/invoices"
-              className="text-xs font-medium text-primary hover:underline"
-            >
+            <Link to="/invoices" className="text-xs font-medium text-primary hover:underline">
               View all
             </Link>
           </CardHeader>
 
           <CardContent className="p-0">
             {isLoading ? (
-              <p className="p-5 text-sm text-muted-foreground">
-                Loading…
-              </p>
+              <p className="p-5 text-sm text-muted-foreground">Loading…</p>
             ) : (data?.recent ?? []).length === 0 ? (
               <p className="p-5 text-sm text-muted-foreground">
                 No invoices yet.{" "}
-                <Link
-                  to="/invoices"
-                  className="text-primary hover:underline"
-                >
+                <Link to="/invoices" className="text-primary hover:underline">
                   Create one
                 </Link>
                 .
@@ -500,18 +372,14 @@ function Dashboard() {
             ) : (
               <ul className="divide-y">
                 {data!.recent.map((invoice: any) => (
-                  <li
-                    key={invoice.id}
-                    className="flex items-center justify-between px-5 py-3"
-                  >
+                  <li key={invoice.id} className="flex items-center justify-between px-5 py-3">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-sm">
                         {billNo(invoice.invoice_number)}
                       </p>
 
                       <p className="truncate text-xs text-muted-foreground">
-                        {invoice.customer_name_snapshot ?? "—"} •{" "}
-                        {formatDate(invoice.invoice_date)}
+                        {invoice.customer_name_snapshot ?? "—"} • {formatDate(invoice.invoice_date)}
                       </p>
                     </div>
 

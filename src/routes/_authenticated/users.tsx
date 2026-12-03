@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -7,12 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,10 +21,7 @@ import {
   deleteAppUser,
 } from "@/lib/admin-users.functions";
 import { Trash2, ChevronDown } from "lucide-react";
-import type {
-  DocumentAction,
-  DocumentPermissions,
-} from "@/lib/auth-context";
+import type { DocumentAction, DocumentPermissions } from "@/lib/auth-context";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
 export const Route = createFileRoute("/_authenticated/users")({
@@ -125,13 +116,9 @@ function UsersPanel() {
   const [fullName, setFullName] = useState("");
   const [newPanels, setNewPanels] = useState<string[]>([]);
 
-  const [draftPanels, setDraftPanels] = useState<Record<string, string[]>>(
-    {}
-  );
+  const [draftPanels, setDraftPanels] = useState<Record<string, string[]>>({});
 
-  const [draftActions, setDraftActions] = useState<
-    Record<string, DocumentPermissions>
-  >({});
+  const [draftActions, setDraftActions] = useState<Record<string, DocumentPermissions>>({});
 
   const { data: users, isLoading } = useQuery({
     queryKey: ["app-users"],
@@ -157,8 +144,7 @@ function UsersPanel() {
       setNewPanels([]);
       qc.invalidateQueries({ queryKey: ["app-users"] });
     },
-    onError: (e: any) =>
-      toast.error(e?.message ?? "Could not create user"),
+    onError: (e: any) => toast.error(e?.message ?? "Could not create user"),
   });
 
   const save = useMutation({
@@ -171,8 +157,7 @@ function UsersPanel() {
       toast.success("Permissions updated");
       qc.invalidateQueries({ queryKey: ["app-users"] });
     },
-    onError: (e: any) =>
-      toast.error(e?.message ?? "Could not save permissions"),
+    onError: (e: any) => toast.error(e?.message ?? "Could not save permissions"),
   });
 
   const remove = useMutation({
@@ -181,25 +166,18 @@ function UsersPanel() {
       toast.success("User deleted");
       qc.invalidateQueries({ queryKey: ["app-users"] });
     },
-    onError: (e: any) =>
-      toast.error(e?.message ?? "Could not delete user"),
+    onError: (e: any) => toast.error(e?.message ?? "Could not delete user"),
   });
 
   const toggle = (list: string[], key: string) =>
-    list.includes(key)
-      ? list.filter((item) => item !== key)
-      : [...list, key];
+    list.includes(key) ? list.filter((item) => item !== key) : [...list, key];
 
-  const panelsFor = (user: UserPermissionRecord) =>
-    draftPanels[user.id] ?? user.panels;
+  const panelsFor = (user: UserPermissionRecord) => draftPanels[user.id] ?? user.panels;
 
   const actionsFor = (user: UserPermissionRecord) =>
     draftActions[user.id] ?? user.documentPermissions ?? EMPTY_PERMISSIONS;
 
-  const togglePanel = (
-    user: UserPermissionRecord,
-    panel: string
-  ) => {
+  const togglePanel = (user: UserPermissionRecord, panel: string) => {
     const currentlySelected = panelsFor(user);
     const nextPanels = toggle(currentlySelected, panel);
 
@@ -210,7 +188,7 @@ function UsersPanel() {
 
     // When a document panel is disabled, clear its action grants.
     const affectedDocument = DOCUMENT_PERMISSION_CONFIG.find(
-      (document) => document.panel === panel
+      (document) => document.panel === panel,
     );
 
     if (affectedDocument && !nextPanels.includes(panel)) {
@@ -229,7 +207,7 @@ function UsersPanel() {
   const toggleAction = (
     user: UserPermissionRecord,
     kind: SalesDocumentKind,
-    action: DocumentAction
+    action: DocumentAction,
   ) => {
     const current = actionsFor(user);
 
@@ -251,15 +229,11 @@ function UsersPanel() {
   };
 
   if (loading) {
-    return (
-      <p className="text-sm text-muted-foreground">Loading</p>
-    );
+    return <p className="text-sm text-muted-foreground">Loading</p>;
   }
 
   if (!isAdmin) {
-    return (
-      <p className="text-sm text-muted-foreground"> You don't have access to this section.</p>
-    );
+    return <p className="text-sm text-muted-foreground"> You don't have access to this section.</p>;
   }
 
   return (
@@ -278,11 +252,7 @@ function UsersPanel() {
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="nu-name">Full name</Label>
-              <Input
-                id="nu-name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
+              <Input id="nu-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
 
             <div className="space-y-1.5">
@@ -313,17 +283,10 @@ function UsersPanel() {
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {PANELS.map((panel) => (
-                <label
-                  key={panel.key}
-                  className="flex items-center gap-2 text-sm"
-                >
+                <label key={panel.key} className="flex items-center gap-2 text-sm">
                   <Checkbox
                     checked={newPanels.includes(panel.key)}
-                    onCheckedChange={() =>
-                      setNewPanels((current) =>
-                        toggle(current, panel.key)
-                      )
-                    }
+                    onCheckedChange={() => setNewPanels((current) => toggle(current, panel.key))}
                   />
                   {panel.label}
                 </label>
@@ -332,14 +295,11 @@ function UsersPanel() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            New users receive no document action permissions by default.
-            You can assign them after creating the account.
+            New users receive no document action permissions by default. You can assign them after
+            creating the account.
           </p>
 
-          <Button
-            onClick={() => create.mutate()}
-            disabled={create.isPending}
-          >
+          <Button onClick={() => create.mutate()} disabled={create.isPending}>
             {create.isPending ? "Creating…" : "Create user"}
           </Button>
         </CardContent>
@@ -352,33 +312,21 @@ function UsersPanel() {
 
         <CardContent className="space-y-4">
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">
-              Loading users…
-            </p>
+            <p className="text-sm text-muted-foreground">Loading users…</p>
           ) : (users ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No users yet.
-            </p>
+            <p className="text-sm text-muted-foreground">No users yet.</p>
           ) : (
             (users ?? []).map((u: UserPermissionRecord) => (
               <div key={u.id} className="rounded-lg border p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium">
-                      {u.full_name ?? u.email}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {u.email}
-                    </p>
+                    <p className="text-sm font-medium">{u.full_name ?? u.email}</p>
+                    <p className="text-xs text-muted-foreground">{u.email}</p>
                   </div>
 
                   <div className="flex items-center gap-2">
                     {u.roles.map((role) => (
-                      <Badge
-                        key={role}
-                        variant="outline"
-                        className="text-[10px] uppercase"
-                      >
+                      <Badge key={role} variant="outline" className="text-[10px] uppercase">
                         {role.replace("_", " ")}
                       </Badge>
                     ))}
@@ -397,13 +345,9 @@ function UsersPanel() {
                   </div>
                 </div>
 
-                {u.roles.some(
-                  (role) =>
-                    role === "admin" || role === "super_admin"
-                ) ? (
+                {u.roles.some((role) => role === "admin" || role === "super_admin") ? (
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Admins have unrestricted access to all panels and
-                    document actions.
+                    Admins have unrestricted access to all panels and document actions.
                   </p>
                 ) : (
                   <>
@@ -414,15 +358,10 @@ function UsersPanel() {
 
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                         {PANELS.map((panel) => (
-                          <label
-                            key={panel.key}
-                            className="flex items-center gap-2 text-sm"
-                          >
+                          <label key={panel.key} className="flex items-center gap-2 text-sm">
                             <Checkbox
                               checked={panelsFor(u).includes(panel.key)}
-                              onCheckedChange={() =>
-                                togglePanel(u, panel.key)
-                              }
+                              onCheckedChange={() => togglePanel(u, panel.key)}
                             />
                             {panel.label}
                           </label>
@@ -436,23 +375,15 @@ function UsersPanel() {
                       </p>
 
                       {DOCUMENT_PERMISSION_CONFIG.map((document) => {
-                        const panelEnabled = panelsFor(u).includes(
-                          document.panel
-                        );
+                        const panelEnabled = panelsFor(u).includes(document.panel);
 
-                        const selectedActions =
-                          actionsFor(u)[document.kind] ?? [];
+                        const selectedActions = actionsFor(u)[document.kind] ?? [];
 
                         return (
-                          <details
-                            key={document.kind}
-                            className="rounded-md border"
-                          >
+                          <details key={document.kind} className="rounded-md border">
                             <summary
                               className={`flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-sm ${
-                                !panelEnabled
-                                  ? "text-muted-foreground"
-                                  : ""
+                                !panelEnabled ? "text-muted-foreground" : ""
                               }`}
                             >
                               <span className="flex items-center gap-2">
@@ -472,22 +403,14 @@ function UsersPanel() {
                                 <label
                                   key={action.value}
                                   className={`flex items-center gap-2 text-sm ${
-                                    !panelEnabled
-                                      ? "cursor-not-allowed opacity-50"
-                                      : ""
+                                    !panelEnabled ? "cursor-not-allowed opacity-50" : ""
                                   }`}
                                 >
                                   <Checkbox
-                                    checked={selectedActions.includes(
-                                      action.value
-                                    )}
+                                    checked={selectedActions.includes(action.value)}
                                     disabled={!panelEnabled}
                                     onCheckedChange={() =>
-                                      toggleAction(
-                                        u,
-                                        document.kind,
-                                        action.value
-                                      )
+                                      toggleAction(u, document.kind, action.value)
                                     }
                                   />
                                   {action.label}
@@ -505,9 +428,7 @@ function UsersPanel() {
                       disabled={save.isPending}
                       onClick={() => saveUserPermissions(u)}
                     >
-                      {save.isPending
-                        ? "Saving…"
-                        : "Save permissions"}
+                      {save.isPending ? "Saving…" : "Save permissions"}
                     </Button>
                   </>
                 )}

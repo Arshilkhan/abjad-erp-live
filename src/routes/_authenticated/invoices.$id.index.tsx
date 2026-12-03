@@ -3,7 +3,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { formatDate, amountInWords, billNo } from "@/lib/format";
-import { ArrowLeft, Printer, Copy, Send, Pencil, Ban, PackageX, History as HistoryIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Printer,
+  Copy,
+  Send,
+  Pencil,
+  Ban,
+  PackageX,
+  History as HistoryIcon,
+} from "lucide-react";
 import aewLogo from "@/assets/aew-logo.jpg";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,7 +24,11 @@ import { Badge } from "@/components/ui/badge";
 import { useServerFn } from "@tanstack/react-start";
 import { downloadInvoicePdf } from "@/lib/invoice-pdf-download.functions";
 import { useState } from "react";
-import { isSalesDocumentKind, salesDocumentConfig, type SalesDocumentKind } from "@/lib/sales-documents";
+import {
+  isSalesDocumentKind,
+  salesDocumentConfig,
+  type SalesDocumentKind,
+} from "@/lib/sales-documents";
 import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/_authenticated/invoices/$id/")({
@@ -104,7 +117,7 @@ function InvoiceDetail() {
           const { data: bankAccount, error: bankError } = await (supabase as any)
             .from("company_bank_accounts")
             .select(
-              "id, bank_name, account_holder_name, account_number, ifsc_code, branch_name, branch_code, upi_id"
+              "id, bank_name, account_holder_name, account_number, ifsc_code, branch_name, branch_code, upi_id",
             )
             .eq("id", customer.bank_account_id)
             .eq("is_active", true)
@@ -117,29 +130,39 @@ function InvoiceDetail() {
       }
 
       if (isTax && invoice && rows.some((it) => Number(it.rejected_quantity ?? 0) > 0)) {
-        let netValue = 0, itemDiscounts = 0, taxTotal = 0;
+        let netValue = 0,
+          itemDiscounts = 0,
+          taxTotal = 0;
         for (const it of rows) {
           const accepted = Number(it.quantity) - Number(it.rejected_quantity ?? 0);
           const gross = accepted * Number(it.unit_rate);
           const discount = (gross * Number(it.discount_pct ?? 0)) / 100;
           const net = gross - discount;
           const tax = (net * Number(it.tax_pct ?? 0)) / 100;
-          netValue += net; itemDiscounts += discount; taxTotal += tax;
+          netValue += net;
+          itemDiscounts += discount;
+          taxTotal += tax;
           const lineTotal = net + tax;
           if (Math.abs(Number(it.total_amount ?? 0) - lineTotal) > 0.01) {
-            await supabase.from(itemsTable).update({
-              accepted_quantity: accepted,
-              discount_amount: discount,
-              tax_amount: tax,
-              total_amount: lineTotal,
-            }).eq("id", it.id);
+            await supabase
+              .from(itemsTable)
+              .update({
+                accepted_quantity: accepted,
+                discount_amount: discount,
+                tax_amount: tax,
+                total_amount: lineTotal,
+              })
+              .eq("id", it.id);
             it.accepted_quantity = accepted;
             it.discount_amount = discount;
             it.tax_amount = tax;
             it.total_amount = lineTotal;
           }
         }
-        const charges = Number(invoice.freight ?? 0) + Number(invoice.packing_charges ?? 0) + Number(invoice.other_charges ?? 0);
+        const charges =
+          Number(invoice.freight ?? 0) +
+          Number(invoice.packing_charges ?? 0) +
+          Number(invoice.other_charges ?? 0);
         const subtotal = netValue + charges;
         const preRound = subtotal + taxTotal;
         const grand = Math.round(preRound);
@@ -154,8 +177,10 @@ function InvoiceDetail() {
           grand_total: grand,
           amount_in_words: amountInWords(grand),
         };
-        if (Math.abs(Number(invoice.subtotal ?? 0) - subtotal) > 0.01 ||
-          Math.abs(Number(invoice.grand_total ?? 0) - grand) > 0.01) {
+        if (
+          Math.abs(Number(invoice.subtotal ?? 0) - subtotal) > 0.01 ||
+          Math.abs(Number(invoice.grand_total ?? 0) - grand) > 0.01
+        ) {
           await supabase.from(docTable).update(next).eq("id", id);
           Object.assign(invoice, next);
         }
@@ -173,28 +198,17 @@ function InvoiceDetail() {
   if (isLoading) return <div className="text-muted-foreground">Loading…</div>;
   if (!data?.invoice) return <div className="text-muted-foreground">Invoice not found.</div>;
 
-  const {
-    invoice,
-    items,
-    company,
-    customerBankAccount,
-  } = data;
+  const { invoice, items, company, customerBankAccount } = data;
   const typeLabel = typeLabels[invoice.invoice_type] ?? "TAX INVOICE";
   const isCancelled = invoice.status === "cancelled";
 
-
   const duplicate = async () => {
-    const invoiceBackedKinds: SalesDocumentKind[] = [
-      "tax_invoice",
-      "credit_note",
-      "debit_note",
-    ];
+    const invoiceBackedKinds: SalesDocumentKind[] = ["tax_invoice", "credit_note", "debit_note"];
 
     if (invoiceBackedKinds.includes(kind)) {
-      const { data: newId, error } = await supabase.rpc(
-        "duplicate_invoice_document",
-        { _invoice_id: invoice.id }
-      );
+      const { data: newId, error } = await supabase.rpc("duplicate_invoice_document", {
+        _invoice_id: invoice.id,
+      });
 
       if (error) {
         toast.error(error.message);
@@ -207,11 +221,7 @@ function InvoiceDetail() {
       }
 
       if (kind === "tax_invoice") {
-        await logInvoiceEvent(
-          newId,
-          "duplicated",
-          `Duplicated from ${invoice.invoice_number}`
-        );
+        await logInvoiceEvent(newId, "duplicated", `Duplicated from ${invoice.invoice_number}`);
       }
 
       toast.success(`${cfg.label} duplicated as draft`);
@@ -287,24 +297,22 @@ function InvoiceDetail() {
     }
 
     if (items.length && newInv) {
-      const { error: itemsError } = await supabase
-        .from(itemsTable)
-        .insert(
-          items.map((it: any) => {
-            const base = {
-              invoice_id: newInv.id,
-              sr_no: it.sr_no,
-              product_id: it.product_id,
-              hsn_code: it.hsn_code,
-              description: it.description,
-              quantity: it.quantity,
-              uom: it.uom,
-              serial_batch_number: it.serial_batch_number,
-            };
+      const { error: itemsError } = await supabase.from(itemsTable).insert(
+        items.map((it: any) => {
+          const base = {
+            invoice_id: newInv.id,
+            sr_no: it.sr_no,
+            product_id: it.product_id,
+            hsn_code: it.hsn_code,
+            description: it.description,
+            quantity: it.quantity,
+            uom: it.uom,
+            serial_batch_number: it.serial_batch_number,
+          };
 
-            return kind === "delivery_challan"
-              ? base
-              : {
+          return kind === "delivery_challan"
+            ? base
+            : {
                 ...base,
                 unit_rate: it.unit_rate,
                 discount_pct: it.discount_pct,
@@ -313,8 +321,8 @@ function InvoiceDetail() {
                 tax_amount: it.tax_amount,
                 total_amount: it.total_amount,
               };
-          })
-        );
+        }),
+      );
 
       if (itemsError) {
         toast.error(itemsError.message);
@@ -331,7 +339,6 @@ function InvoiceDetail() {
     });
   };
 
-
   const markSent = async () => {
     const { error } = await supabase.from(docTable).update({ status: "sent" }).eq("id", id);
     if (error) return toast.error(error.message);
@@ -340,30 +347,23 @@ function InvoiceDetail() {
     qc.invalidateQueries({ queryKey: ["invoice", kind, id] });
   };
 
-
   const cancelOther = async () => {
     if (!window.confirm(`Cancel this ${cfg.label.toLowerCase()}?`)) {
       return;
     }
 
     if (kind === "credit_note" || kind === "debit_note") {
-      const { error } = await supabase.rpc(
-        "cancel_invoice_document",
-        {
-          _invoice_id: invoice.id,
-          _reason: "Cancelled by user",
-        }
-      );
+      const { error } = await supabase.rpc("cancel_invoice_document", {
+        _invoice_id: invoice.id,
+        _reason: "Cancelled by user",
+      });
 
       if (error) {
         toast.error(error.message);
         return;
       }
     } else {
-      const { error } = await supabase
-        .from(docTable)
-        .update({ status: "cancelled" })
-        .eq("id", id);
+      const { error } = await supabase.from(docTable).update({ status: "cancelled" }).eq("id", id);
 
       if (error) {
         toast.error(error.message);
@@ -378,7 +378,6 @@ function InvoiceDetail() {
     });
   };
 
-
   return (
     <>
       {/* Toolbar — hidden on print */}
@@ -387,21 +386,45 @@ function InvoiceDetail() {
           <ArrowLeft className="mr-1 h-4 w-4" /> Back
         </Button>
         <div className="flex flex-wrap gap-2">
-          {isCancelled && <Badge variant="outline" className="border-destructive bg-destructive/10 text-destructive uppercase">Cancelled</Badge>}
-          {isTax && invoice.is_imported && <Badge variant="outline" className="uppercase">Imported</Badge>}
+          {isCancelled && (
+            <Badge
+              variant="outline"
+              className="border-destructive bg-destructive/10 text-destructive uppercase"
+            >
+              Cancelled
+            </Badge>
+          )}
+          {isTax && invoice.is_imported && (
+            <Badge variant="outline" className="uppercase">
+              Imported
+            </Badge>
+          )}
           {invoice.status === "draft" && !isCancelled && (
-            <Button variant="outline" size="sm" onClick={markSent}><Send className="mr-1 h-4 w-4" /> Mark Sent</Button>
+            <Button variant="outline" size="sm" onClick={markSent}>
+              <Send className="mr-1 h-4 w-4" /> Mark Sent
+            </Button>
           )}
           {!isCancelled && (
             <Button variant="outline" size="sm" asChild>
-              <Link to="/invoices/$id/edit" params={{ id }} search={{ kind }}><Pencil className="mr-1 h-4 w-4" /> Edit</Link>
+              <Link to="/invoices/$id/edit" params={{ id }} search={{ kind }}>
+                <Pencil className="mr-1 h-4 w-4" /> Edit
+              </Link>
             </Button>
           )}
           {canPerform(kind, "duplicate") && (
-            <Button variant="outline" size="sm" onClick={duplicate}><Copy className="mr-1 h-4 w-4" /> Duplicate</Button>
+            <Button variant="outline" size="sm" onClick={duplicate}>
+              <Copy className="mr-1 h-4 w-4" /> Duplicate
+            </Button>
           )}
           {!isCancelled && !isTax && canPerform(kind, "cancel") && (
-            <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={cancelOther}><Ban className="mr-1 h-4 w-4" /> Cancel</Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive hover:text-destructive"
+              onClick={cancelOther}
+            >
+              <Ban className="mr-1 h-4 w-4" /> Cancel
+            </Button>
           )}
           {!isCancelled && isTax && canPerform(kind, "cancel") && (
             <CancelInvoiceDialog
@@ -409,12 +432,20 @@ function InvoiceDetail() {
               invoiceNumber={billNo(invoice.invoice_number)}
               onCancelled={() => qc.invalidateQueries({ queryKey: ["invoice", kind, id] })}
               trigger={
-                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive"><Ban className="mr-1 h-4 w-4" /> Cancel Invoice</Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                >
+                  <Ban className="mr-1 h-4 w-4" /> Cancel Invoice
+                </Button>
               }
             />
           )}
           {canPerform(kind, "download_pdf") && (
-            <Button size="sm" onClick={downloadPdf} disabled={downloading}><Printer className="mr-1 h-4 w-4" /> {downloading ? "Preparing…" : "Download PDF"}</Button>
+            <Button size="sm" onClick={downloadPdf} disabled={downloading}>
+              <Printer className="mr-1 h-4 w-4" /> {downloading ? "Preparing…" : "Download PDF"}
+            </Button>
           )}
         </div>
       </div>
@@ -422,25 +453,57 @@ function InvoiceDetail() {
       <Tabs defaultValue="invoice" className="print:contents">
         <TabsList className="print:hidden">
           <TabsTrigger value="invoice">{isTax ? "Invoice" : cfg.label}</TabsTrigger>
-          {isTax && <TabsTrigger value="rejected"><PackageX className="mr-1 h-3.5 w-3.5" /> Rejected Items</TabsTrigger>}
-          {isTax && <TabsTrigger value="history"><HistoryIcon className="mr-1 h-3.5 w-3.5" /> History</TabsTrigger>}
+          {isTax && (
+            <TabsTrigger value="rejected">
+              <PackageX className="mr-1 h-3.5 w-3.5" /> Rejected Items
+            </TabsTrigger>
+          )}
+          {isTax && (
+            <TabsTrigger value="history">
+              <HistoryIcon className="mr-1 h-3.5 w-3.5" /> History
+            </TabsTrigger>
+          )}
         </TabsList>
         <TabsContent value="invoice" className="print:block">
-          <div className={`print-page relative mx-auto bg-white text-black shadow-sm print:shadow-none ${isCancelled ? "cancelled-invoice" : ""}`} style={{ maxWidth: "210mm", padding: "10mm" }}>
+          <div
+            className={`print-page relative mx-auto bg-white text-black shadow-sm print:shadow-none ${isCancelled ? "cancelled-invoice" : ""}`}
+            style={{ maxWidth: "210mm", padding: "10mm" }}
+          >
             {isCancelled && (
               <div className="cancelled-watermark pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                <span className="select-none text-[140px] font-extrabold uppercase tracking-widest opacity-20" style={{ color: "#dc2626", transform: "rotate(-25deg)", border: "8px solid #dc2626", padding: "0 24px" }}>Cancelled</span>
+                <span
+                  className="select-none text-[140px] font-extrabold uppercase tracking-widest opacity-20"
+                  style={{
+                    color: "#dc2626",
+                    transform: "rotate(-25deg)",
+                    border: "8px solid #dc2626",
+                    padding: "0 24px",
+                  }}
+                >
+                  Cancelled
+                </span>
               </div>
             )}
             {kind === "delivery_challan" ? (
               <PrintableChallan invoice={invoice} items={items} company={company} />
             ) : (
-              <PrintableInvoice invoice={invoice} items={items} company={company} customerBankAccount={customerBankAccount} typeLabel={typeLabel} />
+              <PrintableInvoice
+                invoice={invoice}
+                items={items}
+                company={company}
+                customerBankAccount={customerBankAccount}
+                typeLabel={typeLabel}
+              />
             )}
           </div>
         </TabsContent>
         <TabsContent value="rejected" className="print:hidden">
-          <RejectedItemsPanel invoiceId={id} items={items} invoice={invoice} disabled={isCancelled} />
+          <RejectedItemsPanel
+            invoiceId={id}
+            items={items}
+            invoice={invoice}
+            disabled={isCancelled}
+          />
         </TabsContent>
         <TabsContent value="history" className="print:hidden">
           <InvoiceHistoryTab invoiceId={id} />
@@ -459,12 +522,21 @@ function InvoiceDetail() {
   );
 }
 
-function PrintableChallan({ invoice, items, company }: { invoice: any; items: any[]; company: any }) {
+function PrintableChallan({
+  invoice,
+  items,
+  company,
+}: {
+  invoice: any;
+  items: any[];
+  company: any;
+}) {
   const c = company ?? {};
   const border = "border border-black";
-  const dates = Array.isArray(invoice.challan_dates) && invoice.challan_dates.length
-    ? invoice.challan_dates.map((date: string) => formatDate(date)).join(", ")
-    : formatDate(invoice.challan_date ?? invoice.invoice_date);
+  const dates =
+    Array.isArray(invoice.challan_dates) && invoice.challan_dates.length
+      ? invoice.challan_dates.map((date: string) => formatDate(date)).join(", ")
+      : formatDate(invoice.challan_date ?? invoice.invoice_date);
 
   return (
     <div className="text-[11px] text-black" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
@@ -475,9 +547,15 @@ function PrintableChallan({ invoice, items, company }: { invoice: any; items: an
           <div>GSTIN: {c.gst_number ?? "—"}</div>
           <div>{[c.mobile, c.alt_mobile, c.email].filter(Boolean).join(" • ")}</div>
         </div>
-        <img src={aewLogo} alt="AEW logo" style={{ height: 58, width: "auto", objectFit: "contain" }} />
+        <img
+          src={aewLogo}
+          alt="AEW logo"
+          style={{ height: 58, width: "auto", objectFit: "contain" }}
+        />
       </div>
-      <h2 className="bg-primary py-2 text-center text-xl font-bold text-primary-foreground">DELIVERY CHALLAN</h2>
+      <h2 className="bg-primary py-2 text-center text-xl font-bold text-primary-foreground">
+        DELIVERY CHALLAN
+      </h2>
 
       <div className="grid grid-cols-2">
         <section className={`${border} p-2`}>
@@ -502,28 +580,41 @@ function PrintableChallan({ invoice, items, company }: { invoice: any; items: an
         </div>
       </section>
       <table className="w-full border-collapse">
-        <thead><tr>
-          {['Sr. No.', 'Item', 'HSN', 'Description', 'Quantity', 'UOM', 'Serial / Batch'].map((head) => (
-            <th key={head} className={`${border} p-1 text-left`}>{head}</th>
-          ))}
-        </tr></thead>
-        <tbody>{items.map((item) => (
-          <tr key={item.id}>
-            <td className={`${border} p-1`}>{item.sr_no}</td>
-            <td className={`${border} p-1`}>{item.description}</td>
-            <td className={`${border} p-1`}>{item.hsn_code ?? ""}</td>
-            <td className={`${border} p-1`}>{item.description}</td>
-            <td className={`${border} p-1 text-right`}>{Number(item.quantity)}</td>
-            <td className={`${border} p-1`}>{item.uom ?? "NOS"}</td>
-            <td className={`${border} p-1`}>{item.serial_batch_number ?? ""}</td>
+        <thead>
+          <tr>
+            {["Sr. No.", "Item", "HSN", "Description", "Quantity", "UOM", "Serial / Batch"].map(
+              (head) => (
+                <th key={head} className={`${border} p-1 text-left`}>
+                  {head}
+                </th>
+              ),
+            )}
           </tr>
-        ))}</tbody>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td className={`${border} p-1`}>{item.sr_no}</td>
+              <td className={`${border} p-1`}>{item.description}</td>
+              <td className={`${border} p-1`}>{item.hsn_code ?? ""}</td>
+              <td className={`${border} p-1`}>{item.description}</td>
+              <td className={`${border} p-1 text-right`}>{Number(item.quantity)}</td>
+              <td className={`${border} p-1`}>{item.uom ?? "NOS"}</td>
+              <td className={`${border} p-1`}>{item.serial_batch_number ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
       </table>
       {invoice.notes && <div className={`${border} p-2`}>Notes: {invoice.notes}</div>}
       <section className={`${border} mt-4 p-3`}>
         <h3 className="font-bold">RECEIVER ACKNOWLEDGEMENT</h3>
         <p>Received the above goods in good condition.</p>
-        <div className="mt-10 grid grid-cols-4 gap-4"><span>Receiver Name</span><span>Signature</span><span>Date</span><span>Company Stamp</span></div>
+        <div className="mt-10 grid grid-cols-4 gap-4">
+          <span>Receiver Name</span>
+          <span>Signature</span>
+          <span>Date</span>
+          <span>Company Stamp</span>
+        </div>
       </section>
     </div>
   );
@@ -572,7 +663,9 @@ function PrintableInvoice({
     taxTotal += tax;
   }
   const charges =
-    Number(invoice.freight ?? 0) + Number(invoice.packing_charges ?? 0) + Number(invoice.other_charges ?? 0);
+    Number(invoice.freight ?? 0) +
+    Number(invoice.packing_charges ?? 0) +
+    Number(invoice.other_charges ?? 0);
   const subtotal = netValue + charges;
   const preRound = subtotal + taxTotal;
   const grandTotal = Math.round(preRound);
@@ -588,15 +681,28 @@ function PrintableInvoice({
   };
 
   return (
-    <div className="font-serif text-black" style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "9.5pt", lineHeight: 1.2 }}>
+    <div
+      className="font-serif text-black"
+      style={{ fontFamily: "Arial, Helvetica, sans-serif", fontSize: "9.5pt", lineHeight: 1.2 }}
+    >
       {/* HEADER */}
       <div className="flex items-start justify-between gap-4 pb-2">
         <div className="flex-1">
-          <h1 className="m-0 font-bold" style={{ fontSize: 15, lineHeight: 1.15 }}>{c.name ?? "ABJAD ENGINEERING WORKS"}</h1>
+          <h1 className="m-0 font-bold" style={{ fontSize: 15, lineHeight: 1.15 }}>
+            {c.name ?? "ABJAD ENGINEERING WORKS"}
+          </h1>
           <div className="mt-1" style={{ fontSize: 9 }}>
             <span className="underline font-semibold">OFFICE &amp; WORKS:</span>{" "}
-            {[c.address, c.city, c.state ? `(${c.state})` : "", c.pincode].filter(Boolean).join(", ") || "UNIT NO. 008, G-WING, UDYOG BHAVAN -2, PLOT NO. K-3, MIDC ANAND NAGER AMBERNATH (E) PIN 421 506"}
-            {(c.mobile || c.alt_mobile) && <>, {c.mobile}{c.alt_mobile ? ` / ${c.alt_mobile}` : ""}</>}
+            {[c.address, c.city, c.state ? `(${c.state})` : "", c.pincode]
+              .filter(Boolean)
+              .join(", ") ||
+              "UNIT NO. 008, G-WING, UDYOG BHAVAN -2, PLOT NO. K-3, MIDC ANAND NAGER AMBERNATH (E) PIN 421 506"}
+            {(c.mobile || c.alt_mobile) && (
+              <>
+                , {c.mobile}
+                {c.alt_mobile ? ` / ${c.alt_mobile}` : ""}
+              </>
+            )}
             {c.email && <div className="italic text-blue-700">Email: {c.email}</div>}
             {c.website && <div className="italic text-blue-700">Website: {c.website}</div>}
           </div>
@@ -605,39 +711,74 @@ function PrintableInvoice({
       </div>
 
       {/* TITLE BANNER */}
-      <div className="my-1 flex items-center justify-center text-center" style={{ height: 22, backgroundColor: "#5b9bd5" }}>
-        <h2 className="m-0 font-bold text-white" style={{ fontSize: 15 }}>{typeLabel}</h2>
+      <div
+        className="my-1 flex items-center justify-center text-center"
+        style={{ height: 22, backgroundColor: "#5b9bd5" }}
+      >
+        <h2 className="m-0 font-bold text-white" style={{ fontSize: 15 }}>
+          {typeLabel}
+        </h2>
       </div>
 
       {/* CUSTOMER + BILL META */}
       <table className="w-full border-collapse text-[11px]">
         <tbody>
           <tr>
-            <td className={`${cellBorder} px-1 py-[3px] ${label} align-top`} style={{ width: "15%" }}>CUSTOMER NAME</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val} align-top`} style={{ width: "38%" }}>{invoice.customer_name_snapshot ?? "—"}</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${label}`} style={{ width: "14%" }}>Bill No.</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val}`} style={{ width: "13%" }}>{billNo(invoice.invoice_number)}</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${label}`} style={{ width: "7%" }}>Date</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val}`} style={{ width: "13%" }}>{formatDate(invoice.invoice_date)}</td>
+            <td
+              className={`${cellBorder} px-1 py-[3px] ${label} align-top`}
+              style={{ width: "15%" }}
+            >
+              CUSTOMER NAME
+            </td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val} align-top`} style={{ width: "38%" }}>
+              {invoice.customer_name_snapshot ?? "—"}
+            </td>
+            <td className={`${cellBorder} px-1 py-[3px] ${label}`} style={{ width: "14%" }}>
+              Bill No.
+            </td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val}`} style={{ width: "13%" }}>
+              {billNo(invoice.invoice_number)}
+            </td>
+            <td className={`${cellBorder} px-1 py-[3px] ${label}`} style={{ width: "7%" }}>
+              Date
+            </td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val}`} style={{ width: "13%" }}>
+              {formatDate(invoice.invoice_date)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} px-1 py-[3px] ${label} align-top`} rowSpan={4}>Address</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val} align-top`} rowSpan={4} style={{ whiteSpace: "pre-wrap" }}>{invoice.customer_address_snapshot ?? "—"}</td>
+            <td className={`${cellBorder} px-1 py-[3px] ${label} align-top`} rowSpan={4}>
+              Address
+            </td>
+            <td
+              className={`${cellBorder} px-1 py-[3px] ${val} align-top`}
+              rowSpan={4}
+              style={{ whiteSpace: "pre-wrap" }}
+            >
+              {invoice.customer_address_snapshot ?? "—"}
+            </td>
             <td className={`${cellBorder} px-1 py-[3px] ${label}`}>PO No.</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>{invoice.po_number ?? ""}</td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>
+              {invoice.po_number ?? ""}
+            </td>
           </tr>
           <tr>
             <td className={`${cellBorder} px-1 py-[3px] ${label}`}>PO DATE</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>{invoice.po_date ? formatDate(invoice.po_date) : ""}</td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>
+              {invoice.po_date ? formatDate(invoice.po_date) : ""}
+            </td>
           </tr>
           <tr>
             <td className={`${cellBorder} px-1 py-[3px] ${label}`}>Challan No.</td>
-            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>{invoice.reference_challan_number ?? ""}</td>
+            <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>
+              {invoice.reference_challan_number ?? ""}
+            </td>
           </tr>
           <tr>
             <td className={`${cellBorder} px-1 py-[3px] ${label}`}>Challan Date</td>
             <td className={`${cellBorder} px-1 py-[3px] ${val}`} colSpan={3}>
-              {Array.isArray(invoice.reference_challan_dates) && invoice.reference_challan_dates.length
+              {Array.isArray(invoice.reference_challan_dates) &&
+              invoice.reference_challan_dates.length
                 ? invoice.reference_challan_dates.map((date: string) => formatDate(date)).join(", ")
                 : invoice.reference_challan_date
                   ? formatDate(invoice.reference_challan_date)
@@ -651,12 +792,18 @@ function PrintableInvoice({
       <table className="w-full border-collapse text-[11px]">
         <tbody>
           <tr className="bg-gray-100">
-            <td className={`${cellBorder} p-1 ${label} text-center`} colSpan={2}>BUYER DETAILS</td>
-            <td className={`${cellBorder} p-1 ${label} text-center`} colSpan={2}>COMPANY DETAILS</td>
+            <td className={`${cellBorder} p-1 ${label} text-center`} colSpan={2}>
+              BUYER DETAILS
+            </td>
+            <td className={`${cellBorder} p-1 ${label} text-center`} colSpan={2}>
+              COMPANY DETAILS
+            </td>
           </tr>
           <tr>
             <td className={`${cellBorder} p-1 ${label} w-[15%]`}>GSTIN NO.</td>
-            <td className={`${cellBorder} p-1 ${val} w-[35%]`}>{invoice.customer_gst_snapshot ?? ""}</td>
+            <td className={`${cellBorder} p-1 ${val} w-[35%]`}>
+              {invoice.customer_gst_snapshot ?? ""}
+            </td>
             <td className={`${cellBorder} p-1 ${label} w-[15%]`}>GSTIN NO.</td>
             <td className={`${cellBorder} p-1 ${val} w-[35%]`}>{c.gst_number ?? ""}</td>
           </tr>
@@ -693,13 +840,22 @@ function PrintableInvoice({
                 <td className={`${cellBorder} p-1`}>
                   {it.description}
                   {rejected > 0 && (
-                    <span className="text-[10px] italic"> (Delivered {Number(it.quantity)}, rejected {rejected})</span>
+                    <span className="text-[10px] italic">
+                      {" "}
+                      (Delivered {Number(it.quantity)}, rejected {rejected})
+                    </span>
                   )}
                 </td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{billedQty.toFixed(0).padStart(2, "0")}</td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {billedQty.toFixed(0).padStart(2, "0")}
+                </td>
                 <td className={`${cellBorder} p-1 text-center`}>{it.uom ?? "NOS"}</td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{Number(it.unit_rate).toFixed(2)}</td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{(lineTotals[it.id] ?? Number(it.total_amount)).toFixed(2)}</td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {Number(it.unit_rate).toFixed(2)}
+                </td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {(lineTotals[it.id] ?? Number(it.total_amount)).toFixed(2)}
+                </td>
               </tr>
             );
           })}
@@ -751,36 +907,64 @@ function PrintableInvoice({
                 )}
               </div>
             </td>
-            <td className={`${cellBorder} p-1 ${label}`} colSpan={2}>Net Value (Rs.)</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.netValue.toFixed(2)}</td>
+            <td className={`${cellBorder} p-1 ${label}`} colSpan={2}>
+              Net Value (Rs.)
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {totals.netValue.toFixed(2)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>Discount</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.discount.toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              Discount
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {totals.discount.toFixed(2)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>Freight</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{Number(invoice.freight).toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              Freight
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {Number(invoice.freight).toFixed(2)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>P &amp; F Charges</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{Number(invoice.packing_charges).toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              P &amp; F Charges
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {Number(invoice.packing_charges).toFixed(2)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>Sub Total</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.subtotal.toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              Sub Total
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {totals.subtotal.toFixed(2)}
+            </td>
           </tr>
           {!invoice.is_igst ? (
             <>
               <tr>
                 <td className={`${cellBorder} p-1 w-[35%]`}>SGST</td>
-                <td className={`${cellBorder} p-1 text-center w-[10%]`}>{items[0]?.tax_pct ? `${Number(items[0].tax_pct) / 2}%` : ""}</td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.sgst.toFixed(2)}</td>
+                <td className={`${cellBorder} p-1 text-center w-[10%]`}>
+                  {items[0]?.tax_pct ? `${Number(items[0].tax_pct) / 2}%` : ""}
+                </td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {totals.sgst.toFixed(2)}
+                </td>
               </tr>
               <tr>
                 <td className={`${cellBorder} p-1`}>CGST</td>
-                <td className={`${cellBorder} p-1 text-center`}>{items[0]?.tax_pct ? `${Number(items[0].tax_pct) / 2}%` : ""}</td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.cgst.toFixed(2)}</td>
+                <td className={`${cellBorder} p-1 text-center`}>
+                  {items[0]?.tax_pct ? `${Number(items[0].tax_pct) / 2}%` : ""}
+                </td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {totals.cgst.toFixed(2)}
+                </td>
               </tr>
               <tr>
                 <td className={`${cellBorder} p-1`}>IGST</td>
@@ -802,22 +986,38 @@ function PrintableInvoice({
               </tr>
               <tr>
                 <td className={`${cellBorder} p-1`}>IGST</td>
-                <td className={`${cellBorder} p-1 text-center`}>{items[0]?.tax_pct ? `${items[0].tax_pct}%` : ""}</td>
-                <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.igst.toFixed(2)}</td>
+                <td className={`${cellBorder} p-1 text-center`}>
+                  {items[0]?.tax_pct ? `${items[0].tax_pct}%` : ""}
+                </td>
+                <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+                  {totals.igst.toFixed(2)}
+                </td>
               </tr>
             </>
           )}
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>Sub Total</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{(totals.subtotal + totals.sgst + totals.cgst + totals.igst).toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              Sub Total
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {(totals.subtotal + totals.sgst + totals.cgst + totals.igst).toFixed(2)}
+            </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`} colSpan={2}>Round Off</td>
-            <td className={`${cellBorder} p-1 text-right tabular-nums`}>{totals.roundOff.toFixed(2)}</td>
+            <td className={`${cellBorder} p-1`} colSpan={2}>
+              Round Off
+            </td>
+            <td className={`${cellBorder} p-1 text-right tabular-nums`}>
+              {totals.roundOff.toFixed(2)}
+            </td>
           </tr>
           <tr className="bg-gray-100">
-            <td className={`${cellBorder} p-1 font-bold`} colSpan={2}>Grand Total (Rs)</td>
-            <td className={`${cellBorder} p-1 text-right font-bold tabular-nums`}>{totals.grandTotal.toFixed(2)}</td>
+            <td className={`${cellBorder} p-1 font-bold`} colSpan={2}>
+              Grand Total (Rs)
+            </td>
+            <td className={`${cellBorder} p-1 text-right font-bold tabular-nums`}>
+              {totals.grandTotal.toFixed(2)}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -831,20 +1031,30 @@ function PrintableInvoice({
       <table className="w-full border-collapse text-[11px]">
         <tbody>
           <tr>
-            <td className={`${cellBorder} p-1 w-[60%]`}><span className="font-bold">Delivery :</span> By Road</td>
+            <td className={`${cellBorder} p-1 w-[60%]`}>
+              <span className="font-bold">Delivery :</span> By Road
+            </td>
             <td className={`${cellBorder} p-1 text-right align-top`} rowSpan={3}>
-              <div className="font-bold">For <span className="text-red-600 underline">{c.name ?? "ABJAD ENGINEERING WORKS"}</span></div>
+              <div className="font-bold">
+                For{" "}
+                <span className="text-red-600 underline">
+                  {c.name ?? "ABJAD ENGINEERING WORKS"}
+                </span>
+              </div>
               <div className="my-8">&nbsp;</div>
               <div className="font-semibold">Authorised Signatory</div>
             </td>
           </tr>
           <tr>
-            <td className={`${cellBorder} p-1`}><span className="font-bold">Payment :</span> 100% against Performa Invoice</td>
+            <td className={`${cellBorder} p-1`}>
+              <span className="font-bold">Payment :</span> 100% against Performa Invoice
+            </td>
           </tr>
           <tr>
             <td className={`${cellBorder} p-1`}>
-              <span className="font-bold">Contact Person</span> &nbsp; {c.contact_person ?? "—"} &nbsp; &nbsp;
-              &nbsp; {c.mobile ?? ""}{c.alt_mobile ? ` / ${c.alt_mobile}` : ""}
+              <span className="font-bold">Contact Person</span> &nbsp; {c.contact_person ?? "—"}{" "}
+              &nbsp; &nbsp; &nbsp; {c.mobile ?? ""}
+              {c.alt_mobile ? ` / ${c.alt_mobile}` : ""}
             </td>
           </tr>
         </tbody>
@@ -853,7 +1063,10 @@ function PrintableInvoice({
       {/* DECLARATION */}
       <div className="mt-2 text-[10px]">
         <div className="font-bold">DECLARATION.</div>
-        <div>{c.declaration ?? "WE DECLARE THAT THIS INVOICE SHOWS THE ACTUAL PRICE OF THE GOODS DESCRIBED THAT ALL PARTICULARS ARE TRUE AND CORRECT"}</div>
+        <div>
+          {c.declaration ??
+            "WE DECLARE THAT THIS INVOICE SHOWS THE ACTUAL PRICE OF THE GOODS DESCRIBED THAT ALL PARTICULARS ARE TRUE AND CORRECT"}
+        </div>
       </div>
 
       <div className="mt-4 text-[10px] italic text-gray-600">1 | P a g e</div>

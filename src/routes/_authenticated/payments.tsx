@@ -1,4 +1,3 @@
-
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -109,34 +108,21 @@ function getCustomerName(customer: Customer | Payment["customers"] | null) {
 }
 
 function getInvoiceDue(invoice: Invoice) {
-  return Math.max(
-    Number(invoice.grand_total ?? 0) - Number(invoice.amount_paid ?? 0),
-    0,
-  );
+  return Math.max(Number(invoice.grand_total ?? 0) - Number(invoice.amount_paid ?? 0), 0);
 }
 
 function getAllocatedAmount(payment: Payment, allocations: Allocation[]) {
   if (payment.status !== "received") return 0;
 
   return allocations
-    .filter(
-      (allocation) =>
-        allocation.payment_id === payment.id &&
-        allocation.status === "active",
-    )
-    .reduce(
-      (total, allocation) => total + Number(allocation.allocated_amount),
-      0,
-    );
+    .filter((allocation) => allocation.payment_id === payment.id && allocation.status === "active")
+    .reduce((total, allocation) => total + Number(allocation.allocated_amount), 0);
 }
 
 function getUnallocatedAmount(payment: Payment, allocations: Allocation[]) {
   if (payment.status !== "received") return 0;
 
-  return Math.max(
-    Number(payment.amount) - getAllocatedAmount(payment, allocations),
-    0,
-  );
+  return Math.max(Number(payment.amount) - getAllocatedAmount(payment, allocations), 0);
 }
 
 const ALL_FINANCIAL_YEARS = "__all_financial_years__";
@@ -150,16 +136,14 @@ function PaymentsPage() {
   } = useFinancialYears();
   const [selectedFinancialYearId, setSelectedFinancialYearId] = useState(() =>
     typeof window !== "undefined"
-      ? window.sessionStorage.getItem("abjad-payments-financial-year") ?? ""
+      ? (window.sessionStorage.getItem("abjad-payments-financial-year") ?? "")
       : "",
   );
 
   // Use the shared hook's active year as the initial default, while keeping
   // this page's All Financial Years choice independent of other pages.
   useEffect(() => {
-    const selectedYearExists = financialYears.some(
-      (year) => year.id === selectedFinancialYearId,
-    );
+    const selectedYearExists = financialYears.some((year) => year.id === selectedFinancialYearId);
     if (
       (!selectedFinancialYearId ||
         (selectedFinancialYearId !== ALL_FINANCIAL_YEARS && !selectedYearExists)) &&
@@ -167,34 +151,21 @@ function PaymentsPage() {
     ) {
       setSelectedFinancialYearId(defaultFinancialYearId);
     }
-  }, [
-    defaultFinancialYearId,
-    financialYears,
-    selectedFinancialYearId,
-  ]);
+  }, [defaultFinancialYearId, financialYears, selectedFinancialYearId]);
 
   useEffect(() => {
     if (selectedFinancialYearId && typeof window !== "undefined") {
-      window.sessionStorage.setItem(
-        "abjad-payments-financial-year",
-        selectedFinancialYearId,
-      );
+      window.sessionStorage.setItem("abjad-payments-financial-year", selectedFinancialYearId);
     }
   }, [selectedFinancialYearId]);
 
-  const selectedFinancialYear = financialYears.find(
-    (year) => year.id === selectedFinancialYearId,
-  );
+  const selectedFinancialYear = financialYears.find((year) => year.id === selectedFinancialYearId);
   const isAllFinancialYears = selectedFinancialYearId === ALL_FINANCIAL_YEARS;
 
   const [receiptOpen, setReceiptOpen] = useState(false);
-  const [allocationPayment, setAllocationPayment] = useState<Payment | null>(
-    null,
-  );
-  const [reversalAllocation, setReversalAllocation] =
-    useState<Allocation | null>(null);
-  const [cancellationPayment, setCancellationPayment] =
-    useState<Payment | null>(null);
+  const [allocationPayment, setAllocationPayment] = useState<Payment | null>(null);
+  const [reversalAllocation, setReversalAllocation] = useState<Allocation | null>(null);
+  const [cancellationPayment, setCancellationPayment] = useState<Payment | null>(null);
 
   const customersQuery = useQuery({
     queryKey: ["payment-customers"],
@@ -323,17 +294,13 @@ function PaymentsPage() {
   );
 
   const outstanding = financialYearInvoices.filter(
-    (invoice) =>
-      ["sent", "partial"].includes(invoice.status) &&
-      getInvoiceDue(invoice) > 0.009,
+    (invoice) => ["sent", "partial"].includes(invoice.status) && getInvoiceDue(invoice) > 0.009,
   );
   const totalOutstanding = outstanding.reduce(
     (total, invoice) => total + getInvoiceDue(invoice),
     0,
   );
-  const overdue = outstanding.filter(
-    (invoice) => invoice.invoice_date < localDate(),
-  ).length;
+  const overdue = outstanding.filter((invoice) => invoice.invoice_date < localDate()).length;
 
   const financialYearInvoiceIds = useMemo(
     () => new Set(financialYearInvoices.map((invoice) => invoice.id)),
@@ -342,9 +309,7 @@ function PaymentsPage() {
 
   // Unallocated balances belong to the receipt date. Allocated portions
   // belong to the financial year of the invoice they were applied to.
-  const receivedPayments = payments.filter(
-    (payment) => payment.status === "received",
-  );
+  const receivedPayments = payments.filter((payment) => payment.status === "received");
   const unallocatedPayments = receivedPayments.filter((payment) => {
     const unallocatedAmount = getUnallocatedAmount(payment, allocations);
     if (unallocatedAmount <= 0.009) return false;
@@ -385,8 +350,7 @@ function PaymentsPage() {
 
     const hasAllocationInYear = allocations.some(
       (allocation) =>
-        allocation.payment_id === payment.id &&
-        financialYearInvoiceIds.has(allocation.invoice_id),
+        allocation.payment_id === payment.id && financialYearInvoiceIds.has(allocation.invoice_id),
     );
     const hasUnallocatedBalanceInYear =
       getUnallocatedAmount(payment, allocations) > 0.009 &&
@@ -431,16 +395,9 @@ function PaymentsPage() {
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Stat label="Total Sales" value={formatINR(totalSales)} />
         <Stat label="Payments Collected" value={formatINR(paymentsCollected)} />
-        <Stat
-          label="Total Outstanding"
-          value={formatINR(totalOutstanding)}
-          accent="warning"
-        />
+        <Stat label="Total Outstanding" value={formatINR(totalOutstanding)} accent="warning" />
         <Stat label="Open Invoices" value={String(outstanding.length)} />
-        <Stat
-          label="Unallocated Advances"
-          value={formatINR(totalUnallocated)}
-        />
+        <Stat label="Unallocated Advances" value={formatINR(totalUnallocated)} />
         <Stat
           label="Overdue Invoices"
           value={String(overdue)}
@@ -450,12 +407,8 @@ function PaymentsPage() {
 
       <Tabs defaultValue="outstanding">
         <TabsList className="mb-3">
-          <TabsTrigger value="outstanding">
-            Outstanding ({outstanding.length})
-          </TabsTrigger>
-          <TabsTrigger value="unallocated">
-            Unallocated ({unallocatedPayments.length})
-          </TabsTrigger>
+          <TabsTrigger value="outstanding">Outstanding ({outstanding.length})</TabsTrigger>
+          <TabsTrigger value="unallocated">Unallocated ({unallocatedPayments.length})</TabsTrigger>
           <TabsTrigger value="history">
             Receipt History ({visibleHistoryPayments.length})
           </TabsTrigger>
@@ -480,10 +433,7 @@ function PaymentsPage() {
                 <TableBody>
                   {isLoading && (
                     <TableRow>
-                      <TableCell
-                        colSpan={7}
-                        className="py-8 text-center text-muted-foreground"
-                      >
+                      <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
                         Loading payment data…
                       </TableCell>
                     </TableRow>
@@ -491,10 +441,7 @@ function PaymentsPage() {
 
                   {!isLoading && outstanding.length === 0 && (
                     <TableRow>
-                      <TableCell
-                        colSpan={7}
-                        className="py-8 text-center text-muted-foreground"
-                      >
+                      <TableCell colSpan={7} className="py-8 text-center text-muted-foreground">
                         No outstanding tax invoices.
                       </TableCell>
                     </TableRow>
@@ -508,9 +455,7 @@ function PaymentsPage() {
                         <TableCell className="font-mono">
                           {billNo(invoice.invoice_number)}
                         </TableCell>
-                        <TableCell>
-                          {invoice.customer_name_snapshot ?? "—"}
-                        </TableCell>
+                        <TableCell>{invoice.customer_name_snapshot ?? "—"}</TableCell>
                         <TableCell>{formatDate(invoice.invoice_date)}</TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatINR(invoice.grand_total)}
@@ -522,10 +467,7 @@ function PaymentsPage() {
                           {formatINR(due)}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant="outline"
-                            className="uppercase text-[10px]"
-                          >
+                          <Badge variant="outline" className="uppercase text-[10px]">
                             {invoice.status}
                           </Badge>
                         </TableCell>
@@ -558,10 +500,7 @@ function PaymentsPage() {
                 <TableBody>
                   {!isLoading && unallocatedPayments.length === 0 && (
                     <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="py-8 text-center text-muted-foreground"
-                      >
+                      <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                         No unallocated customer advances.
                       </TableCell>
                     </TableRow>
@@ -569,20 +508,13 @@ function PaymentsPage() {
 
                   {unallocatedPayments.map((payment) => {
                     const allocated = getAllocatedAmount(payment, allocations);
-                    const available = getUnallocatedAmount(
-                      payment,
-                      allocations,
-                    );
+                    const available = getUnallocatedAmount(payment, allocations);
 
                     return (
                       <TableRow key={payment.id}>
                         <TableCell>{formatDate(payment.payment_date)}</TableCell>
-                        <TableCell>
-                          {getCustomerName(payment.customers)}
-                        </TableCell>
-                        <TableCell className="text-xs uppercase">
-                          {payment.mode}
-                        </TableCell>
+                        <TableCell>{getCustomerName(payment.customers)}</TableCell>
+                        <TableCell className="text-xs uppercase">{payment.mode}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">
                           {payment.reference ?? "—"}
                         </TableCell>
@@ -633,10 +565,7 @@ function PaymentsPage() {
                 <TableBody>
                   {!isLoading && visibleHistoryPayments.length === 0 && (
                     <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="py-8 text-center text-muted-foreground"
-                      >
+                      <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                         No receipts recorded yet.
                       </TableCell>
                     </TableRow>
@@ -646,19 +575,14 @@ function PaymentsPage() {
                     const paymentAllocations = allocations.filter(
                       (allocation) =>
                         allocation.payment_id === payment.id &&
-                        (isAllFinancialYears ||
-                          financialYearInvoiceIds.has(allocation.invoice_id)),
+                        (isAllFinancialYears || financialYearInvoiceIds.has(allocation.invoice_id)),
                     );
 
                     return (
                       <TableRow key={payment.id}>
                         <TableCell>{formatDate(payment.payment_date)}</TableCell>
-                        <TableCell>
-                          {getCustomerName(payment.customers)}
-                        </TableCell>
-                        <TableCell className="text-xs uppercase">
-                          {payment.mode}
-                        </TableCell>
+                        <TableCell>{getCustomerName(payment.customers)}</TableCell>
+                        <TableCell className="text-xs uppercase">{payment.mode}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">
                           {payment.reference ?? "—"}
                         </TableCell>
@@ -708,11 +632,7 @@ function PaymentsPage() {
                         </TableCell>
                         <TableCell>
                           <Badge
-                            variant={
-                              payment.status === "received"
-                                ? "outline"
-                                : "destructive"
-                            }
+                            variant={payment.status === "received" ? "outline" : "destructive"}
                             className="uppercase text-[10px]"
                           >
                             {payment.status}
@@ -721,25 +641,20 @@ function PaymentsPage() {
                         <TableCell>
                           {payment.status === "received" && (
                             <div className="flex justify-end gap-1">
-                              {getUnallocatedAmount(payment, allocations) >
-                                0.009 && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() =>
-                                      setAllocationPayment(payment)
-                                    }
-                                  >
-                                    Allocate
-                                  </Button>
-                                )}
+                              {getUnallocatedAmount(payment, allocations) > 0.009 && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setAllocationPayment(payment)}
+                                >
+                                  Allocate
+                                </Button>
+                              )}
                               <Button
                                 size="icon"
                                 variant="ghost"
                                 title="Cancel receipt"
-                                onClick={() =>
-                                  setCancellationPayment(payment)
-                                }
+                                onClick={() => setCancellationPayment(payment)}
                               >
                                 <Ban className="h-4 w-4 text-destructive" />
                               </Button>
@@ -768,9 +683,9 @@ function PaymentsPage() {
       {allocationPayment && (
         <AllocatePaymentDialog
           payment={allocationPayment}
-          invoices={allInvoices.filter((invoice) =>
-            ["sent", "partial"].includes(invoice.status) &&
-            getInvoiceDue(invoice) > 0.009
+          invoices={allInvoices.filter(
+            (invoice) =>
+              ["sent", "partial"].includes(invoice.status) && getInvoiceDue(invoice) > 0.009,
           )}
           allocations={allocations}
           onClose={() => setAllocationPayment(null)}
@@ -880,11 +795,7 @@ function RecordReceiptDialog({
               options={customers.map((customer) => ({
                 id: customer.id,
                 label: customer.customer_name,
-                sublabel: [
-                  customer.company_name,
-                  customer.mobile,
-                  customer.gst_number,
-                ]
+                sublabel: [customer.company_name, customer.mobile, customer.gst_number]
                   .filter(Boolean)
                   .join(" • "),
               }))}
@@ -895,9 +806,7 @@ function RecordReceiptDialog({
               placeholder="Search and select a customer"
             />
             {!customerId && customerText.trim() && (
-              <p className="text-xs text-destructive">
-                Select a customer from the suggestions.
-              </p>
+              <p className="text-xs text-destructive">Select a customer from the suggestions.</p>
             )}
           </div>
 
@@ -916,11 +825,7 @@ function RecordReceiptDialog({
 
             <div className="space-y-1.5">
               <Label>Receipt Date *</Label>
-              <Input
-                type="date"
-                value={date}
-                onChange={(event) => setDate(event.target.value)}
-              />
+              <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
             </div>
 
             <div className="space-y-1.5">
@@ -966,19 +871,14 @@ function RecordReceiptDialog({
               Receipt allocation
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              This receipt will be recorded against the customer only.
-              It will not automatically be applied to any invoice.
-              You can allocate it to one or more invoices afterwards.
+              This receipt will be recorded against the customer only. It will not automatically be
+              applied to any invoice. You can allocate it to one or more invoices afterwards.
             </p>
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
           <Button onClick={save} disabled={saving}>
@@ -1010,14 +910,10 @@ function AllocatePaymentDialog({
   const remaining = getUnallocatedAmount(payment, allocations);
 
   const customerInvoices = invoices.filter(
-    (invoice) =>
-      invoice.customer_id === payment.customer_id &&
-      getInvoiceDue(invoice) > 0,
+    (invoice) => invoice.customer_id === payment.customer_id && getInvoiceDue(invoice) > 0,
   );
 
-  const selectedInvoice = customerInvoices.find(
-    (invoice) => invoice.id === invoiceId,
-  );
+  const selectedInvoice = customerInvoices.find((invoice) => invoice.id === invoiceId);
 
   const invoiceDue = selectedInvoice ? getInvoiceDue(selectedInvoice) : 0;
   const maximum = Math.min(remaining, invoiceDue);
@@ -1027,9 +923,7 @@ function AllocatePaymentDialog({
     const invoice = customerInvoices.find((item) => item.id === id);
 
     if (invoice) {
-      setAmount(
-        Math.min(remaining, getInvoiceDue(invoice)).toFixed(2),
-      );
+      setAmount(Math.min(remaining, getInvoiceDue(invoice)).toFixed(2));
     } else {
       setAmount("");
     }
@@ -1065,13 +959,11 @@ function AllocatePaymentDialog({
     setSaving(true);
 
     try {
-      const { error } = await supabase
-        .from("payment_allocations")
-        .insert({
-          payment_id: payment.id,
-          invoice_id: invoiceId,
-          allocated_amount: parsedAmount,
-        });
+      const { error } = await supabase.from("payment_allocations").insert({
+        payment_id: payment.id,
+        invoice_id: invoiceId,
+        allocated_amount: parsedAmount,
+      });
 
       if (error) throw error;
 
@@ -1108,15 +1000,11 @@ function AllocatePaymentDialog({
           <div className="rounded-md border bg-muted/40 p-3 text-sm">
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">Customer</span>
-              <span className="text-right font-medium">
-                {getCustomerName(payment.customers)}
-              </span>
+              <span className="text-right font-medium">{getCustomerName(payment.customers)}</span>
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Receipt Amount</span>
-              <span className="tabular-nums">
-                {formatINR(payment.amount)}
-              </span>
+              <span className="tabular-nums">{formatINR(payment.amount)}</span>
             </div>
             <div className="mt-1 flex justify-between font-semibold">
               <span>Available to Allocate</span>
@@ -1133,8 +1021,7 @@ function AllocatePaymentDialog({
               <SelectContent>
                 {customerInvoices.map((invoice) => (
                   <SelectItem key={invoice.id} value={invoice.id}>
-                    {billNo(invoice.invoice_number)} —{" "}
-                    {formatINR(getInvoiceDue(invoice))} due
+                    {billNo(invoice.invoice_number)} — {formatINR(getInvoiceDue(invoice))} due
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -1183,17 +1070,10 @@ function AllocatePaymentDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button
-            onClick={save}
-            disabled={saving || !selectedInvoice || maximum <= 0}
-          >
+          <Button onClick={save} disabled={saving || !selectedInvoice || maximum <= 0}>
             {saving ? "Allocating…" : "Allocate Payment"}
           </Button>
         </DialogFooter>
@@ -1266,9 +1146,7 @@ function ReverseAllocationDialog({
           <div className="rounded-md border bg-muted/40 p-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Invoice</span>
-              <span className="font-mono">
-                {billNo(allocation.invoices?.invoice_number)}
-              </span>
+              <span className="font-mono">{billNo(allocation.invoices?.invoice_number)}</span>
             </div>
             <div className="mt-1 flex justify-between font-semibold">
               <span>Allocation Amount</span>
@@ -1288,18 +1166,10 @@ function ReverseAllocationDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            onClick={reverse}
-            disabled={saving || !reason.trim()}
-          >
+          <Button variant="destructive" onClick={reverse} disabled={saving || !reason.trim()}>
             <RotateCcw className="mr-1 h-4 w-4" />
             {saving ? "Reversing…" : "Reverse Allocation"}
           </Button>
@@ -1324,9 +1194,7 @@ function CancelPaymentDialog({
   const [saving, setSaving] = useState(false);
 
   const activeAllocations = allocations.filter(
-    (allocation) =>
-      allocation.payment_id === payment.id &&
-      allocation.status === "active",
+    (allocation) => allocation.payment_id === payment.id && allocation.status === "active",
   );
 
   const cancel = async () => {
@@ -1387,9 +1255,7 @@ function CancelPaymentDialog({
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Receipt Amount</span>
-              <span className="font-semibold">
-                {formatINR(payment.amount)}
-              </span>
+              <span className="font-semibold">{formatINR(payment.amount)}</span>
             </div>
             <div className="mt-1 flex justify-between">
               <span className="text-muted-foreground">Active Allocations</span>
@@ -1398,9 +1264,9 @@ function CancelPaymentDialog({
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Cancelling this receipt will cause its allocations to stop
-            contributing to invoice paid amounts. The receipt and allocation
-            records will remain in the system for audit purposes.
+            Cancelling this receipt will cause its allocations to stop contributing to invoice paid
+            amounts. The receipt and allocation records will remain in the system for audit
+            purposes.
           </p>
 
           <div className="space-y-1.5">
@@ -1415,18 +1281,10 @@ function CancelPaymentDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <Button variant="outline" onClick={onClose} disabled={saving}>
             Keep Receipt
           </Button>
-          <Button
-            variant="destructive"
-            onClick={cancel}
-            disabled={saving || !reason.trim()}
-          >
+          <Button variant="destructive" onClick={cancel} disabled={saving || !reason.trim()}>
             {saving ? "Cancelling…" : "Confirm Cancellation"}
           </Button>
         </DialogFooter>
@@ -1435,20 +1293,13 @@ function CancelPaymentDialog({
   );
 }
 
-function Stat({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: string;
-  accent?: string;
-}) {
+function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
     <Card className="relative overflow-hidden">
       <div
-        className={`absolute inset-y-0 left-0 w-1 ${accent === "warning" ? "bg-warning" : "bg-primary"
-          }`}
+        className={`absolute inset-y-0 left-0 w-1 ${
+          accent === "warning" ? "bg-warning" : "bg-primary"
+        }`}
       />
       <CardContent className="p-5">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

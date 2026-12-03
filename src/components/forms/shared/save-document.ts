@@ -1,4 +1,3 @@
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildDocumentItemRows } from "./document-item-payload";
 import type { LineItem } from "./types";
@@ -43,21 +42,18 @@ export async function saveDocument({
   let invNumber: string;
 
   if (!isEdit) {
-    const { data: allowed, error: permissionError } =
-      await (supabase as any).rpc(
-        "can_perform_document_action",
-        {
-          _document_kind: documentType,
-          _action: "create",
-        },
-      );
+    const { data: allowed, error: permissionError } = await (supabase as any).rpc(
+      "can_perform_document_action",
+      {
+        _document_kind: documentType,
+        _action: "create",
+      },
+    );
 
     if (permissionError) throw permissionError;
 
     if (!allowed) {
-      throw new Error(
-        "You do not have permission to create this document.",
-      );
+      throw new Error("You do not have permission to create this document.");
     }
   }
 
@@ -80,10 +76,7 @@ export async function saveDocument({
     invId = inv.id;
     invNumber = inv.invoice_number;
 
-    const { error: dErr } = await supabase
-      .from(docItemsTable)
-      .delete()
-      .eq("invoice_id", invId);
+    const { error: dErr } = await supabase.from(docItemsTable).delete().eq("invoice_id", invId);
 
     if (dErr) throw dErr;
   } else if (!isChallan) {
@@ -135,9 +128,7 @@ export async function saveDocument({
 
     if (existingError) throw existingError;
 
-    const seqRe = docPrefix
-      ? new RegExp(`^${docPrefix}(\\d+)-`, "i")
-      : /^(\d+)-/;
+    const seqRe = docPrefix ? new RegExp(`^${docPrefix}(\\d+)-`, "i") : /^(\d+)-/;
 
     let seq = 0;
 
@@ -186,8 +177,7 @@ export async function saveDocument({
     }
 
     if (!inserted) {
-      throw lastErr ??
-        new Error("Could not generate a unique invoice number.");
+      throw lastErr ?? new Error("Could not generate a unique invoice number.");
     }
 
     invId = inserted.id;
@@ -196,15 +186,9 @@ export async function saveDocument({
 
   // Save document line items.
   // cd_items.invoice_id references cd_notes.id for credit/debit notes.
-  const rows = buildDocumentItemRows(
-    items,
-    invId,
-    isChallan,
-  );
+  const rows = buildDocumentItemRows(items, invId, isChallan);
 
-  const { error: iErr } = await supabase
-    .from(docItemsTable)
-    .insert(rows);
+  const { error: iErr } = await supabase.from(docItemsTable).insert(rows);
 
   if (iErr) throw iErr;
 

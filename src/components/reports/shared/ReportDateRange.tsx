@@ -1,4 +1,3 @@
-
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -9,12 +8,7 @@ interface ReportDateRangeProps {
   onTo: (value: string) => void;
 }
 
-export function ReportDateRange({
-  from,
-  to,
-  onFrom,
-  onTo,
-}: ReportDateRangeProps) {
+export function ReportDateRange({ from, to, onFrom, onTo }: ReportDateRangeProps) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="space-y-1">

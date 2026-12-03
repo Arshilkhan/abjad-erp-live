@@ -1,10 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -76,9 +71,7 @@ export function ProductLineItems({
                 <th className="w-16 p-2 text-left">UOM</th>
 
                 {isChallan ? (
-                  <th className="w-40 p-2 text-left">
-                    Serial / Batch No.
-                  </th>
+                  <th className="w-40 p-2 text-left">Serial / Batch No.</th>
                 ) : (
                   <>
                     <th className="w-24 p-2 text-right">Rate</th>
@@ -98,9 +91,7 @@ export function ProductLineItems({
 
                 return (
                   <tr key={idx} className="border-t">
-                    <td className="p-1 text-center text-muted-foreground">
-                      {it.sr_no}
-                    </td>
+                    <td className="p-1 text-center text-muted-foreground">{it.sr_no}</td>
 
                     <td className="p-1">
                       <TypeaheadInput
@@ -209,11 +200,7 @@ export function ProductLineItems({
                               className="h-8 min-w-0 text-right tabular-nums"
                               type="number"
                               min={0}
-                              max={
-                                it.discount_mode === "pct"
-                                  ? 100
-                                  : undefined
-                              }
+                              max={it.discount_mode === "pct" ? 100 : undefined}
                               step="0.01"
                               value={it.discount_value}
                               aria-label={`Discount value for item ${it.sr_no}`}
@@ -228,8 +215,7 @@ export function ProductLineItems({
                               value={it.discount_mode}
                               onValueChange={(value) =>
                                 setItem(idx, {
-                                  discount_mode:
-                                    value === "flat" ? "flat" : "pct",
+                                  discount_mode: value === "flat" ? "flat" : "pct",
                                 })
                               }
                             >
@@ -291,10 +277,7 @@ export function ProductLineItems({
             const c = computeItem(it);
 
             return (
-              <div
-                key={idx}
-                className="rounded-lg border bg-background p-3 shadow-sm"
-              >
+              <div key={idx} className="rounded-lg border bg-background p-3 shadow-sm">
                 {/* Card header */}
                 <div className="mb-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -321,9 +304,7 @@ export function ProductLineItems({
                 <div className="space-y-4">
                   {/* Product */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground">
-                      Product
-                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">Product</label>
 
                     <TypeaheadInput
                       value={productTexts[idx] ?? ""}
@@ -349,9 +330,7 @@ export function ProductLineItems({
 
                   {/* Description */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground">
-                      Description
-                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">Description</label>
 
                     <Input
                       className="h-9"
@@ -367,9 +346,7 @@ export function ProductLineItems({
                   {/* HSN / UOM */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">
-                        HSN
-                      </label>
+                      <label className="text-xs font-medium text-muted-foreground">HSN</label>
 
                       <Input
                         className="h-9 font-mono text-xs"
@@ -384,9 +361,7 @@ export function ProductLineItems({
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">
-                        UOM
-                      </label>
+                      <label className="text-xs font-medium text-muted-foreground">UOM</label>
 
                       <Input
                         className="h-9"
@@ -402,9 +377,7 @@ export function ProductLineItems({
 
                   {/* Quantity */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-muted-foreground">
-                      Quantity
-                    </label>
+                    <label className="text-xs font-medium text-muted-foreground">Quantity</label>
 
                     <Input
                       className="h-9 tabular-nums"
@@ -440,9 +413,7 @@ export function ProductLineItems({
                     <>
                       {/* Rate */}
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
-                          Rate
-                        </label>
+                        <label className="text-xs font-medium text-muted-foreground">Rate</label>
 
                         <Input
                           className="h-9 tabular-nums"
@@ -467,9 +438,7 @@ export function ProductLineItems({
                             className="h-9 min-w-0 flex-1 tabular-nums"
                             type="number"
                             min={0}
-                            max={
-                              it.discount_mode === "pct" ? 100 : undefined
-                            }
+                            max={it.discount_mode === "pct" ? 100 : undefined}
                             step="0.01"
                             value={it.discount_value}
                             aria-label={`Discount value for item ${it.sr_no}`}
@@ -484,8 +453,7 @@ export function ProductLineItems({
                             value={it.discount_mode}
                             onValueChange={(value) =>
                               setItem(idx, {
-                                discount_mode:
-                                  value === "flat" ? "flat" : "pct",
+                                discount_mode: value === "flat" ? "flat" : "pct",
                               })
                             }
                           >
@@ -506,9 +474,7 @@ export function ProductLineItems({
 
                       {/* Tax */}
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
-                          Tax %
-                        </label>
+                        <label className="text-xs font-medium text-muted-foreground">Tax %</label>
 
                         <Input
                           className="h-9 tabular-nums"
@@ -524,9 +490,7 @@ export function ProductLineItems({
 
                       {/* Total */}
                       <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2.5">
-                        <span className="text-sm text-muted-foreground">
-                          Total
-                        </span>
+                        <span className="text-sm text-muted-foreground">Total</span>
                         <span className="text-sm font-semibold tabular-nums">
                           {formatINR(c.total_amount)}
                         </span>

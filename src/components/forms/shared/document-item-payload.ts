@@ -1,11 +1,6 @@
-
 import { computeItem, type LineItem } from "./types";
 
-export function buildDocumentItemRows(
-  items: LineItem[],
-  invoiceId: string,
-  isChallan: boolean,
-) {
+export function buildDocumentItemRows(items: LineItem[], invoiceId: string, isChallan: boolean) {
   return items.map((it) => {
     const c = computeItem(it);
 

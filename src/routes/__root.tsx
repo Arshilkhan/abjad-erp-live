@@ -81,10 +81,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ABJAD ERP — Billing & Inventory" },
-      { name: "description", content: "GST billing, inventory, and manufacturing management for ABJAD Engineering Works." },
+      {
+        name: "description",
+        content:
+          "GST billing, inventory, and manufacturing management for ABJAD Engineering Works.",
+      },
       { name: "author", content: "ABJAD Engineering Works" },
       { property: "og:title", content: "ABJAD ERP — Billing & Inventory" },
-      { property: "og:description", content: "GST billing, inventory, and manufacturing management for ABJAD Engineering Works." },
+      {
+        property: "og:description",
+        content:
+          "GST billing, inventory, and manufacturing management for ABJAD Engineering Works.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

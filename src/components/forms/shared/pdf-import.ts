@@ -1,4 +1,3 @@
-
 import type { Dispatch, SetStateAction } from "react";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -39,9 +38,7 @@ interface PdfImportData {
 
 interface ImportPdfArgs {
   file: File;
-  runExtract: (args: {
-    data: { fileData: string; fileName: string };
-  }) => Promise<PdfImportData>;
+  runExtract: (args: { data: { fileData: string; fileName: string } }) => Promise<PdfImportData>;
   customers: any[];
   products: any[];
   isTaxInvoice: boolean;
@@ -105,10 +102,7 @@ function buildIdIndex(rows: any[], nameFields: string[]): Map<string, string> {
 }
 
 /** Calls setter only when the value is truthy. */
-function applyIfPresent<T>(
-  setter: Setter<T>,
-  value: T | undefined | null
-) {
+function applyIfPresent<T>(setter: Setter<T>, value: T | undefined | null) {
   if (value) setter(value);
 }
 
@@ -170,10 +164,7 @@ export async function importInvoicePdf({
 
     // Customer details.
     if (d.customer_name) {
-      const customerIndex = buildIdIndex(customers, [
-        "customer_name",
-        "company_name",
-      ]);
+      const customerIndex = buildIdIndex(customers, ["customer_name", "company_name"]);
 
       setCustomerId(customerIndex.get(lower(d.customer_name)) ?? "");
       setCustomerText(d.customer_name);
@@ -251,9 +242,7 @@ export async function importInvoicePdf({
     setPdfImported(true);
 
     const count = importedItems.length;
-    toast.success(
-      `Imported ${count} line item${count === 1 ? "" : "s"} from the document.`
-    );
+    toast.success(`Imported ${count} line item${count === 1 ? "" : "s"} from the document.`);
   } catch (e: any) {
     toast.error(e?.message || "Could not read that document.");
   } finally {

@@ -56,7 +56,11 @@ function withSecurityHeaders(response: Response): Response {
   const isHtml = (headers.get("content-type") ?? "").includes("text/html");
   if (isHtml && !headers.has("Cache-Control")) headers.set("Cache-Control", "private, no-store");
 
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 export default {
@@ -76,4 +80,3 @@ export default {
     }
   },
 };
-

@@ -1,19 +1,8 @@
-
-import {
-  createFileRoute,
-  Outlet,
-  useNavigate,
-  Link,
-  useRouterState,
-} from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { PANELS } from "@/lib/panels";
-import {
-  SidebarProvider,
-  SidebarTrigger,
-  SidebarInset,
-} from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { GlobalSearch } from "@/components/global-search";
 import { Button } from "@/components/ui/button";
@@ -26,14 +15,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 
-import {
-  ChevronDown,
-  FileSpreadsheet,
-  FileText,
-  Plus,
-  ShoppingCart,
-  Truck,
-} from "lucide-react";
+import { ChevronDown, FileSpreadsheet, FileText, Plus, ShoppingCart, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
@@ -135,9 +117,7 @@ function AuthedLayout() {
                     {(canCreateCreditNote || canCreateDebitNote) && (
                       <>
                         <DropdownMenuSeparator />
-                        <DropdownMenuLabel>
-                          Credit / Debit Notes
-                        </DropdownMenuLabel>
+                        <DropdownMenuLabel>Credit / Debit Notes</DropdownMenuLabel>
                       </>
                     )}
 

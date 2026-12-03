@@ -34,7 +34,7 @@ interface InvoiceSettings {
 }
 
 interface DocumentDetailsProps {
-  isNote: boolean
+  isNote: boolean;
   referenceChallanNumber: string;
   referenceChallanDates: string[];
   referenceChallanDateInput: string;
@@ -167,7 +167,11 @@ export function DocumentDetails({
       <Card className="lg:col-span-2">
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="text-base">
-            {isChallan ? "Delivery Challan Details" : isNote ? `${docLabel} Details` : "Invoice Details"}
+            {isChallan
+              ? "Delivery Challan Details"
+              : isNote
+                ? `${docLabel} Details`
+                : "Invoice Details"}
           </CardTitle>
 
           {!isEdit && isTaxInvoice && (
@@ -225,9 +229,7 @@ export function DocumentDetails({
 
           {!isChallan && (
             <div className="col-span-2 space-y-1.5">
-              <Label className="text-sm font-semibold">
-                {documentNumberLabel} *
-              </Label>
+              <Label className="text-sm font-semibold">{documentNumberLabel} *</Label>
               <Input
                 value={documentNumber}
                 onChange={(e) => setDocumentNumber(e.target.value)}
@@ -249,9 +251,7 @@ export function DocumentDetails({
               options={customers.map((c) => ({
                 id: c.id,
                 label: c.customer_name || c.company_name || "",
-                sublabel: [c.company_name, c.gst_number]
-                  .filter(Boolean)
-                  .join(" • "),
+                sublabel: [c.company_name, c.gst_number].filter(Boolean).join(" • "),
               }))}
               onSelect={(opt) => {
                 setCustomerId(opt.id);
@@ -268,10 +268,7 @@ export function DocumentDetails({
 
           <div className="col-span-2 space-y-1.5">
             <Label className="text-xs">Company Name *</Label>
-            <Input
-              value={custCompany}
-              onChange={(e) => setCustCompany(e.target.value)}
-            />
+            <Input value={custCompany} onChange={(e) => setCustCompany(e.target.value)} />
           </div>
 
           <div className="col-span-2 space-y-1.5">
@@ -285,25 +282,16 @@ export function DocumentDetails({
 
           <div className="space-y-1.5">
             <Label className="text-xs">Mobile</Label>
-            <Input
-              value={custMobile}
-              onChange={(e) => setCustMobile(e.target.value)}
-            />
+            <Input value={custMobile} onChange={(e) => setCustMobile(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs">Email</Label>
-            <Input
-              type="email"
-              value={custEmail}
-              onChange={(e) => setCustEmail(e.target.value)}
-            />
+            <Input type="email" value={custEmail} onChange={(e) => setCustEmail(e.target.value)} />
           </div>
 
           <div className="col-span-2 space-y-1.5">
-            <Label className="text-xs">
-              GST Number{settings?.mandatory_gst_number && " *"}
-            </Label>
+            <Label className="text-xs">GST Number{settings?.mandatory_gst_number && " *"}</Label>
             <Input
               className="font-mono"
               value={custGst}
@@ -331,18 +319,11 @@ export function DocumentDetails({
             <>
               <div className="space-y-1.5">
                 <Label className="text-xs">PO No.</Label>
-                <Input
-                  value={poNumber}
-                  onChange={(e) => setPoNumber(e.target.value)}
-                />
+                <Input value={poNumber} onChange={(e) => setPoNumber(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">PO DATE</Label>
-                <Input
-                  type="date"
-                  value={poDate}
-                  onChange={(e) => setPoDate(e.target.value)}
-                />
+                <Input type="date" value={poDate} onChange={(e) => setPoDate(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Challan No.</Label>
@@ -368,11 +349,7 @@ export function DocumentDetails({
                     }}
                   />
 
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={addReferenceChallanDate}
-                  >
+                  <Button type="button" variant="secondary" onClick={addReferenceChallanDate}>
                     Add
                   </Button>
                 </div>
@@ -391,9 +368,7 @@ export function DocumentDetails({
                           aria-label={`Remove ${d}`}
                           className="text-muted-foreground hover:text-destructive"
                           onClick={() =>
-                            setReferenceChallanDates((prev) =>
-                              prev.filter((x) => x !== d)
-                            )
+                            setReferenceChallanDates((prev) => prev.filter((x) => x !== d))
                           }
                         >
                           <X className="h-3 w-3" />
@@ -410,10 +385,7 @@ export function DocumentDetails({
             <div className="col-span-2 space-y-1.5">
               <Label className="text-xs">Reason for Movement</Label>
 
-              <Select
-                value={movementReason}
-                onValueChange={setMovementReason}
-              >
+              <Select value={movementReason} onValueChange={setMovementReason}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -437,10 +409,7 @@ export function DocumentDetails({
                   {settings?.mandatory_challan_number && " *"}
                 </Label>
 
-                <Input
-                  value={challanNumber}
-                  onChange={(e) => setChallanNumber(e.target.value)}
-                />
+                <Input value={challanNumber} onChange={(e) => setChallanNumber(e.target.value)} />
 
                 {challanNumber.trim() && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -449,10 +418,7 @@ export function DocumentDetails({
                       .map((n) => n.trim())
                       .filter(Boolean)
                       .map((n, i) => (
-                        <span
-                          key={`${n}-${i}`}
-                          className="rounded-md bg-muted px-2 py-0.5 text-xs"
-                        >
+                        <span key={`${n}-${i}`} className="rounded-md bg-muted px-2 py-0.5 text-xs">
                           {n}
                         </span>
                       ))}
@@ -476,11 +442,7 @@ export function DocumentDetails({
                     }}
                   />
 
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={addChallanDate}
-                  >
+                  <Button type="button" variant="secondary" onClick={addChallanDate}>
                     Add
                   </Button>
                 </div>
@@ -498,11 +460,7 @@ export function DocumentDetails({
                           type="button"
                           aria-label={`Remove ${d}`}
                           className="text-muted-foreground hover:text-destructive"
-                          onClick={() =>
-                            setChallanDates((prev) =>
-                              prev.filter((x) => x !== d),
-                            )
-                          }
+                          onClick={() => setChallanDates((prev) => prev.filter((x) => x !== d))}
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -517,10 +475,7 @@ export function DocumentDetails({
           {(settings?.show_work_order || isEdit) && (
             <div className="col-span-2 space-y-1.5">
               <Label className="text-xs">Work Order Number</Label>
-              <Input
-                value={workOrder}
-                onChange={(e) => setWorkOrder(e.target.value)}
-              />
+              <Input value={workOrder} onChange={(e) => setWorkOrder(e.target.value)} />
             </div>
           )}
         </CardContent>
@@ -536,9 +491,7 @@ export function DocumentDetails({
 
             return customer ? (
               <>
-                <div className="font-medium">
-                  {customer.company_name || customer.customer_name}
-                </div>
+                <div className="font-medium">{customer.company_name || customer.customer_name}</div>
 
                 <div className="text-xs text-muted-foreground whitespace-pre-line">
                   {customer.billing_address}
@@ -546,27 +499,21 @@ export function DocumentDetails({
 
                 <div className="pt-2 text-xs">
                   <span className="text-muted-foreground">GST:</span>{" "}
-                  <span className="font-mono">
-                    {customer.gst_number ?? "—"}
-                  </span>
+                  <span className="font-mono">{customer.gst_number ?? "—"}</span>
                 </div>
 
                 <div className="text-xs">
-                  <span className="text-muted-foreground">State:</span>{" "}
-                  {customer.state} ({customer.state_code})
+                  <span className="text-muted-foreground">State:</span> {customer.state} (
+                  {customer.state_code})
                 </div>
 
                 <div className="mt-2 rounded bg-secondary px-2 py-1 text-xs font-medium">
-                  {isIGST
-                    ? "Inter-state → IGST"
-                    : "Intra-state → SGST + CGST"}
+                  {isIGST ? "Inter-state → IGST" : "Intra-state → SGST + CGST"}
                 </div>
               </>
             ) : customerText.trim() ? (
               <>
-                <div className="font-medium">
-                  {custCompany || customerText}
-                </div>
+                <div className="font-medium">{custCompany || customerText}</div>
 
                 <div className="text-xs text-muted-foreground">
                   New customer — saved when you save this invoice.
@@ -574,25 +521,19 @@ export function DocumentDetails({
 
                 <div className="pt-2 text-xs">
                   <span className="text-muted-foreground">GST:</span>{" "}
-                  <span className="font-mono">
-                    {custGst || "—"}
-                  </span>
+                  <span className="font-mono">{custGst || "—"}</span>
                 </div>
 
                 <div className="text-xs">
-                  <span className="text-muted-foreground">Mobile:</span>{" "}
-                  {custMobile || "—"}
+                  <span className="text-muted-foreground">Mobile:</span> {custMobile || "—"}
                 </div>
 
                 <div className="text-xs">
-                  <span className="text-muted-foreground">Email:</span>{" "}
-                  {custEmail || "—"}
+                  <span className="text-muted-foreground">Email:</span> {custEmail || "—"}
                 </div>
               </>
             ) : (
-              <p className="text-muted-foreground text-xs">
-                Type a customer name to begin.
-              </p>
+              <p className="text-muted-foreground text-xs">Type a customer name to begin.</p>
             );
           })()}
         </CardContent>

@@ -22,6 +22,7 @@ Not currently a problem: dependencies are clean, service keys are server-only, n
 ## 2. Fixes to make (non-destructive, no data deleted)
 
 **Database (migrations, additive only)**
+
 - Add a `public.can_write()` / role helper and replace every blanket "authenticated true" policy with:
   - read: any signed-in user with the matching panel permission,
   - write (insert/update/delete): admin, accountant, or sales roles depending on table; viewers read-only.
@@ -33,12 +34,14 @@ Not currently a problem: dependencies are clean, service keys are server-only, n
 - Review and revoke unnecessary `EXECUTE` on the flagged security-definer function.
 
 **Server-side enforcement**
+
 - Move invoice create/update, payment recording, invoice cancel, and rejection handling into authenticated server functions that recalculate line totals, tax, round-off and grand total from the item rows — client-sent totals are ignored.
 - Server-side role/panel check helper reused by every sensitive server function (invoice write, payment write, cancel, user admin, email send).
 - Write `invoice_history` entries server-side with the verified user id, replacing the browser-side logger.
 - Zod validation on every server function input.
 
 **Abuse / hardening**
+
 - Rate limits: sign-in attempts (per email + IP), invoice email sends (per invoice + per user per hour), PDF extraction (per user per hour), stored in a small `rate_limits` table.
 - Security headers via the server entry: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`/frame-ancestors, and a conservative CSP.
 - PDF upload path: validate file type/size before AI extraction; keep storage paths derived from invoice id (no client-supplied paths).

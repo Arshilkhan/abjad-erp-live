@@ -1,11 +1,4 @@
-
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Input } from "@/components/ui/input";
 
@@ -80,17 +73,12 @@ export function TypeaheadInput({
     const spaceAbove = rect.top - gap - edgePadding;
 
     const openAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
-    const availableSpace = Math.max(
-      100,
-      openAbove ? spaceAbove : spaceBelow,
-    );
+    const availableSpace = Math.max(100, openAbove ? spaceAbove : spaceBelow);
 
     const maxHeight = Math.min(320, availableSpace);
 
     setPosition({
-      top: openAbove
-        ? rect.top - gap - maxHeight
-        : rect.bottom + gap,
+      top: openAbove ? rect.top - gap - maxHeight : rect.bottom + gap,
       left: rect.left,
       width: Math.max(rect.width, 220),
       maxHeight,
@@ -104,10 +92,7 @@ export function TypeaheadInput({
 
     const handleScroll = (event: Event) => {
       // Scrolling inside the suggestion list must not reposition it.
-      if (
-        dropdownRef.current &&
-        dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && dropdownRef.current.contains(event.target as Node)) {
         return;
       }
 
@@ -127,10 +112,7 @@ export function TypeaheadInput({
     const handleOutsideClick = (event: MouseEvent) => {
       const target = event.target as Node;
 
-      if (
-        wrapRef.current?.contains(target) ||
-        dropdownRef.current?.contains(target)
-      ) {
+      if (wrapRef.current?.contains(target) || dropdownRef.current?.contains(target)) {
         return;
       }
 
@@ -156,9 +138,7 @@ export function TypeaheadInput({
 
       if (!text) return;
 
-      const match = options.find(
-        (option) => option.label.toLowerCase() === text.toLowerCase(),
-      );
+      const match = options.find((option) => option.label.toLowerCase() === text.toLowerCase());
 
       if (!match && onMissing) {
         onMissing(text);
@@ -188,9 +168,7 @@ export function TypeaheadInput({
 
           if (event.key === "ArrowDown") {
             event.preventDefault();
-            setHighlight((current) =>
-              Math.min(current + 1, filtered.length - 1),
-            );
+            setHighlight((current) => Math.min(current + 1, filtered.length - 1));
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
             setHighlight((current) => Math.max(current - 1, 0));
@@ -239,16 +217,12 @@ export function TypeaheadInput({
                 }}
                 onMouseEnter={() => setHighlight(index)}
                 className={`cursor-pointer px-3 py-2 text-sm ${
-                  index === highlight
-                    ? "bg-accent text-accent-foreground"
-                    : "hover:bg-muted"
+                  index === highlight ? "bg-accent text-accent-foreground" : "hover:bg-muted"
                 }`}
               >
                 <div className="font-medium">{option.label}</div>
                 {option.sublabel && (
-                  <div className="text-xs text-muted-foreground">
-                    {option.sublabel}
-                  </div>
+                  <div className="text-xs text-muted-foreground">{option.sublabel}</div>
                 )}
               </div>
             ))}

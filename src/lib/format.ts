@@ -1,4 +1,7 @@
-export function formatINR(amount: number | null | undefined, opts?: { withSymbol?: boolean; decimals?: number }): string {
+export function formatINR(
+  amount: number | null | undefined,
+  opts?: { withSymbol?: boolean; decimals?: number },
+): string {
   const n = Number(amount ?? 0);
   const decimals = opts?.decimals ?? 2;
   const s = new Intl.NumberFormat("en-IN", {
@@ -16,8 +19,28 @@ export function formatCompactINR(amount: number | null | undefined): string {
   return `₹${n.toFixed(0)}`;
 }
 
-const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-  "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+const ones = [
+  "",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+  "Seventeen",
+  "Eighteen",
+  "Nineteen",
+];
 const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
 function twoDigit(n: number): string {
@@ -37,9 +60,12 @@ export function amountInWords(amount: number): string {
   if (rupees === 0 && paise === 0) return "Zero Rupees Only";
   let n = rupees;
   const parts: string[] = [];
-  const crore = Math.floor(n / 10000000); n %= 10000000;
-  const lakh = Math.floor(n / 100000); n %= 100000;
-  const thousand = Math.floor(n / 1000); n %= 1000;
+  const crore = Math.floor(n / 10000000);
+  n %= 10000000;
+  const lakh = Math.floor(n / 100000);
+  n %= 100000;
+  const thousand = Math.floor(n / 1000);
+  n %= 1000;
   const hundred = n;
   if (crore) parts.push(twoDigit(crore) + " Crore");
   if (lakh) parts.push(twoDigit(lakh) + " Lakh");

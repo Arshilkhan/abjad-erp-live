@@ -9,8 +9,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useFinancialYears, type FinancialYear } from "@/components/reports/shared/useFinancialYears";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  useFinancialYears,
+  type FinancialYear,
+} from "@/components/reports/shared/useFinancialYears";
 import {
   Dialog,
   DialogContent,
@@ -19,7 +28,14 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { toast } from "sonner";
 import { Plus, Search, Pencil, Trash2 } from "lucide-react";
 import { formatINR } from "@/lib/format";
@@ -93,7 +109,8 @@ const OPENING_BALANCE_TYPING = /^-?\d*\.?\d{0,2}$/;
 
 const isValidOpeningBalance = (value: string) => OPENING_BALANCE_PATTERN.test(value.trim());
 
-const pickDefaultYear = (years: FinancialYear[]) => years.find((year) => year.is_active) ?? years[0];
+const pickDefaultYear = (years: FinancialYear[]) =>
+  years.find((year) => year.is_active) ?? years[0];
 
 interface OpeningBalanceSectionProps {
   financialYears: FinancialYear[];
@@ -125,8 +142,8 @@ const OpeningBalanceSection = memo(function OpeningBalanceSection({
       <div>
         <h3 className="text-sm font-semibold">Customer Opening Balance</h3>
         <p className="text-xs text-muted-foreground">
-          Set the opening balance separately for each financial year. Positive means the customer owes us; negative
-          means an advance or credit.
+          Set the opening balance separately for each financial year. Positive means the customer
+          owes us; negative means an advance or credit.
         </p>
       </div>
 
@@ -139,7 +156,11 @@ const OpeningBalanceSection = memo(function OpeningBalanceSection({
             disabled={financialYearsLoading || !financialYears.length}
           >
             <SelectTrigger>
-              <SelectValue placeholder={financialYearsLoading ? "Loading financial years…" : "Select financial year"} />
+              <SelectValue
+                placeholder={
+                  financialYearsLoading ? "Loading financial years…" : "Select financial year"
+                }
+              />
             </SelectTrigger>
             <SelectContent>
               {financialYears.map((year) => (
@@ -246,7 +267,8 @@ function CustomersPage() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("company_bank_accounts")
-        .select(`
+        .select(
+          `
         id,
         bank_name,
         account_holder_name,
@@ -256,7 +278,8 @@ function CustomersPage() {
         is_active,
         is_default,
         display_order
-      `)
+      `,
+        )
         .eq("is_active", true)
         .order("display_order", { ascending: true })
         .order("bank_name", { ascending: true });
@@ -266,9 +289,7 @@ function CustomersPage() {
       return (data ?? []) as BankAccount[];
     },
   });
-  const selectedBankAccount = bankAccounts.find(
-    (account) => account.id === form.bank_account_id,
-  );
+  const selectedBankAccount = bankAccounts.find((account) => account.id === form.bank_account_id);
   const [openingBalanceYearId, setOpeningBalanceYearId] = useState("");
   const [openingBalanceInput, setOpeningBalanceInput] = useState("0");
 
@@ -335,9 +356,7 @@ function CustomersPage() {
       const customersTable = (supabase as any).from("customers");
 
       if (editingId) {
-        const { error } = await customersTable
-          .update(payload)
-          .eq("id", editingId);
+        const { error } = await customersTable.update(payload).eq("id", editingId);
 
         if (error) throw error;
       } else {
@@ -361,7 +380,10 @@ function CustomersPage() {
         throw new Error("Save the customer before adding an opening balance.");
       }
 
-      if (!selectedOpeningBalanceYear || !financialYears.some((year) => year.id === openingBalanceYearId)) {
+      if (
+        !selectedOpeningBalanceYear ||
+        !financialYears.some((year) => year.id === openingBalanceYearId)
+      ) {
         throw new Error("Please select a valid financial year.");
       }
 
@@ -411,7 +433,10 @@ function CustomersPage() {
   const searchIndex = useMemo(
     () =>
       rows.map((r) =>
-        [r.customer_name, r.company_name, r.gst_number, r.mobile, r.email].filter(Boolean).join("\n").toLowerCase(),
+        [r.customer_name, r.company_name, r.gst_number, r.mobile, r.email]
+          .filter(Boolean)
+          .join("\n")
+          .toLowerCase(),
       ),
     [rows],
   );
@@ -450,7 +475,10 @@ function CustomersPage() {
   );
 
   const handleDelete = useCallback((id: string) => remove.mutate(id), [remove.mutate]);
-  const saveOpeningBalanceNow = useCallback(() => saveOpeningBalance.mutate(), [saveOpeningBalance.mutate]);
+  const saveOpeningBalanceNow = useCallback(
+    () => saveOpeningBalance.mutate(),
+    [saveOpeningBalance.mutate],
+  );
 
   return (
     <>
@@ -466,38 +494,36 @@ function CustomersPage() {
             </DialogTrigger>
             <DialogContent className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden p-0">
               <DialogHeader className="shrink-0 border-b px-6 py-4">
-                <DialogTitle>
-                  {editingId ? "Edit Customer" : "New Customer"}
-                </DialogTitle>
+                <DialogTitle>{editingId ? "Edit Customer" : "New Customer"}</DialogTitle>
               </DialogHeader>
 
               {/* Single scrollable content area */}
               <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
                 {/* Customer Details */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {([
-                    ["customer_name", "Customer Name *"],
-                    ["company_name", "Company Name"],
-                    ["contact_person", "Contact Person"],
-                    ["mobile", "Mobile"],
-                    ["email", "Email"],
-                    ["gst_number", "GST Number"],
-                    ["pan_number", "PAN Number"],
-                    ["state", "State"],
-                    ["state_code", "State Code"],
-                    ["place_of_supply", "Place of Supply"],
-                    ["credit_limit", "Credit Limit (₹)", "number"],
-                    ["payment_terms", "Payment Terms"],
-                  ] as const).map(([k, label, type]) => (
+                  {(
+                    [
+                      ["customer_name", "Customer Name *"],
+                      ["company_name", "Company Name"],
+                      ["contact_person", "Contact Person"],
+                      ["mobile", "Mobile"],
+                      ["email", "Email"],
+                      ["gst_number", "GST Number"],
+                      ["pan_number", "PAN Number"],
+                      ["state", "State"],
+                      ["state_code", "State Code"],
+                      ["place_of_supply", "Place of Supply"],
+                      ["credit_limit", "Credit Limit (₹)", "number"],
+                      ["payment_terms", "Payment Terms"],
+                    ] as const
+                  ).map(([k, label, type]) => (
                     <div key={k} className="min-w-0 space-y-1.5">
                       <Label className="text-xs">{label}</Label>
                       <Input
                         type={type ?? "text"}
                         className="w-full"
                         value={(form as any)[k] ?? ""}
-                        onChange={(e) =>
-                          setForm({ ...form, [k]: e.target.value })
-                        }
+                        onChange={(e) => setForm({ ...form, [k]: e.target.value })}
                       />
                     </div>
                   ))}
@@ -527,9 +553,7 @@ function CustomersPage() {
                       </SelectTrigger>
 
                       <SelectContent>
-                        <SelectItem value="__none__">
-                          No bank account assigned
-                        </SelectItem>
+                        <SelectItem value="__none__">No bank account assigned</SelectItem>
 
                         {bankAccounts.map((account) => (
                           <SelectItem key={account.id} value={account.id}>
@@ -560,13 +584,11 @@ function CustomersPage() {
                       </p>
                     )}
 
-                    {!bankAccountsLoading &&
-                      !bankAccountsError &&
-                      bankAccounts.length === 0 && (
-                        <p className="text-xs text-muted-foreground">
-                          No active bank accounts found. Add one in Company Profile settings.
-                        </p>
-                      )}
+                    {!bankAccountsLoading && !bankAccountsError && bankAccounts.length === 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        No active bank accounts found. Add one in Company Profile settings.
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
@@ -575,9 +597,7 @@ function CustomersPage() {
                       rows={2}
                       className="w-full resize-y"
                       value={form.billing_address}
-                      onChange={(e) =>
-                        setForm({ ...form, billing_address: e.target.value })
-                      }
+                      onChange={(e) => setForm({ ...form, billing_address: e.target.value })}
                     />
                   </div>
 
@@ -587,9 +607,7 @@ function CustomersPage() {
                       rows={2}
                       className="w-full resize-y"
                       value={form.shipping_address}
-                      onChange={(e) =>
-                        setForm({ ...form, shipping_address: e.target.value })
-                      }
+                      onChange={(e) => setForm({ ...form, shipping_address: e.target.value })}
                     />
                   </div>
 
@@ -599,9 +617,7 @@ function CustomersPage() {
                       rows={2}
                       className="w-full resize-y"
                       value={form.notes}
-                      onChange={(e) =>
-                        setForm({ ...form, notes: e.target.value })
-                      }
+                      onChange={(e) => setForm({ ...form, notes: e.target.value })}
                     />
                   </div>
                 </div>
@@ -610,14 +626,12 @@ function CustomersPage() {
                 {editingId && (
                   <div className="mt-6 w-full space-y-4 rounded-lg border bg-muted/20 p-4">
                     <div className="space-y-1">
-                      <h3 className="text-sm font-semibold">
-                        Customer Opening Balance
-                      </h3>
+                      <h3 className="text-sm font-semibold">Customer Opening Balance</h3>
 
                       <p className="text-xs leading-relaxed text-muted-foreground">
-                        Set the opening balance separately for each financial year.
-                        A positive balance means the customer owes us; a negative
-                        balance represents an advance or credit.
+                        Set the opening balance separately for each financial year. A positive
+                        balance means the customer owes us; a negative balance represents an advance
+                        or credit.
                       </p>
                     </div>
 
@@ -629,9 +643,7 @@ function CustomersPage() {
                         <Select
                           value={openingBalanceYearId}
                           onValueChange={setOpeningBalanceYearId}
-                          disabled={
-                            financialYearsLoading || !financialYears.length
-                          }
+                          disabled={financialYearsLoading || !financialYears.length}
                         >
                           <SelectTrigger className="w-full">
                             <SelectValue
@@ -671,9 +683,7 @@ function CustomersPage() {
                               setOpeningBalanceInput(value);
                             }
                           }}
-                          disabled={
-                            openingBalanceLoading || !selectedOpeningBalanceYear
-                          }
+                          disabled={openingBalanceLoading || !selectedOpeningBalanceYear}
                         />
                       </div>
                     </div>
@@ -692,14 +702,10 @@ function CustomersPage() {
                           saveOpeningBalance.isPending ||
                           openingBalanceLoading ||
                           !selectedOpeningBalanceYear ||
-                          !/^-?\d{1,12}(\.\d{1,2})?$/.test(
-                            openingBalanceInput.trim()
-                          )
+                          !/^-?\d{1,12}(\.\d{1,2})?$/.test(openingBalanceInput.trim())
                         }
                       >
-                        {saveOpeningBalance.isPending
-                          ? "Saving..."
-                          : "Save Opening Balance"}
+                        {saveOpeningBalance.isPending ? "Saving..." : "Save Opening Balance"}
                       </Button>
                     </div>
                   </div>
@@ -708,11 +714,7 @@ function CustomersPage() {
 
               {/* Fixed footer, outside the scrollable area */}
               <DialogFooter className="shrink-0 border-t px-6 py-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setOpen(false)}
-                >
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
 

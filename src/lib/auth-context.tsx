@@ -1,25 +1,12 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_ROLES } from "@/lib/panels";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
-export type DocumentAction =
-  | "create"
-  | "duplicate"
-  | "cancel"
-  | "download_pdf";
+export type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 
-export type DocumentPermissions = Record<
-  SalesDocumentKind,
-  DocumentAction[]
->;
+export type DocumentPermissions = Record<SalesDocumentKind, DocumentAction[]>;
 
 const DOCUMENT_PANEL_MAP: Record<SalesDocumentKind, string> = {
   tax_invoice: "invoices",
@@ -48,10 +35,7 @@ interface AuthCtx {
   documentPermissions: DocumentPermissions;
   isAdmin: boolean;
   canAccess: (panel: string) => boolean;
-  canPerform: (
-    documentKind: SalesDocumentKind,
-    action: DocumentAction
-  ) => boolean;
+  canPerform: (documentKind: SalesDocumentKind, action: DocumentAction) => boolean;
   refreshAccess: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -66,8 +50,8 @@ const Ctx = createContext<AuthCtx>({
   isAdmin: false,
   canAccess: () => false,
   canPerform: () => false,
-  refreshAccess: async () => { },
-  signOut: async () => { },
+  refreshAccess: async () => {},
+  signOut: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -75,8 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [panels, setPanels] = useState<string[]>([]);
-  const [documentPermissions, setDocumentPermissions] =
-    useState<DocumentPermissions>(EMPTY_DOCUMENT_PERMISSIONS);
+  const [documentPermissions, setDocumentPermissions] = useState<DocumentPermissions>(
+    EMPTY_DOCUMENT_PERMISSIONS,
+  );
   const [loading, setLoading] = useState(true);
 
   const loadAccess = async (userId: string) => {
@@ -86,10 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       { data: ad, error: actionError },
     ] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", userId),
-      supabase
-        .from("user_panel_permissions")
-        .select("panel")
-        .eq("user_id", userId),
+      supabase.from("user_panel_permissions").select("panel").eq("user_id", userId),
       (supabase as any)
         .from("user_document_action_permissions")
         .select("document_kind, action")
@@ -118,18 +100,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     if (!actionError) {
-      (ad ?? []).forEach(
-        (permission: { document_kind: string; action: string }) => {
-          const kind = permission.document_kind as SalesDocumentKind;
-          const action = permission.action as DocumentAction;
+      (ad ?? []).forEach((permission: { document_kind: string; action: string }) => {
+        const kind = permission.document_kind as SalesDocumentKind;
+        const action = permission.action as DocumentAction;
 
-          if (
-            Object.prototype.hasOwnProperty.call(nextPermissions, kind) &&
-            ["create", "duplicate", "cancel", "download_pdf"].includes(action)
-          ) {
-            nextPermissions[kind].push(action);
-          }
-        });
+        if (
+          Object.prototype.hasOwnProperty.call(nextPermissions, kind) &&
+          ["create", "duplicate", "cancel", "download_pdf"].includes(action)
+        ) {
+          nextPermissions[kind].push(action);
+        }
+      });
     }
 
     setRoles(nextRoles);
@@ -210,13 +191,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const isAdmin = roles.some((role) => ADMIN_ROLES.includes(role));
 
-  const canAccess = (panel: string) =>
-    isAdmin || panels.includes(panel);
+  const canAccess = (panel: string) => isAdmin || panels.includes(panel);
 
-  const canPerform = (
-    documentKind: SalesDocumentKind,
-    action: DocumentAction
-  ) => {
+  const canPerform = (documentKind: SalesDocumentKind, action: DocumentAction) => {
     if (isAdmin) return true;
 
     const requiredPanel = DOCUMENT_PANEL_MAP[documentKind];

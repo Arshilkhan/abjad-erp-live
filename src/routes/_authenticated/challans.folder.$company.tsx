@@ -29,7 +29,7 @@ function ChallanFolderPage() {
 
   const { folders, isLoading: isDocumentsLoading } = useInvoiceFolders({
     table: "challan",
-    kind: "challan", 
+    kind: "challan",
     financialYear: selectedFinancialYear,
   });
 
@@ -38,13 +38,12 @@ function ChallanFolderPage() {
   const [q, setQ] = useState("");
   const folder = folders.find((f) => f.slug === company);
 
-  const rows = (folder?.rows ?? []).filter((r: any) =>
-    !q ||
-    [r.customer_name_snapshot, r.challan_number, r.invoice_number]
-      .filter(Boolean)
-      .some((v: string) =>
-        String(v).toLowerCase().includes(q.toLowerCase()),
-      ),
+  const rows = (folder?.rows ?? []).filter(
+    (r: any) =>
+      !q ||
+      [r.customer_name_snapshot, r.challan_number, r.invoice_number]
+        .filter(Boolean)
+        .some((v: string) => String(v).toLowerCase().includes(q.toLowerCase())),
   );
 
   return (
@@ -52,9 +51,7 @@ function ChallanFolderPage() {
       <PageHeader
         title={folder?.name ?? decodeURIComponent(company)}
         description={
-          folder
-            ? `${folder.rows.length} document${folder.rows.length === 1 ? "" : "s"}`
-            : "Folder"
+          folder ? `${folder.rows.length} document${folder.rows.length === 1 ? "" : "s"}` : "Folder"
         }
       />
 

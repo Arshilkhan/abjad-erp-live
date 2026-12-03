@@ -12,10 +12,7 @@ export interface DocumentFormConfig {
   showTaxes: boolean;
 }
 
-export const DOCUMENT_FORM_CONFIG: Record<
-  SalesDocumentKind,
-  DocumentFormConfig
-> = {
+export const DOCUMENT_FORM_CONFIG: Record<SalesDocumentKind, DocumentFormConfig> = {
   tax_invoice: {
     kind: "tax_invoice",
     label: "Tax Invoice",
@@ -84,8 +81,6 @@ export const DOCUMENT_FORM_CONFIG: Record<
   },
 };
 
-export function getDocumentFormConfig(
-  kind: SalesDocumentKind,
-): DocumentFormConfig {
+export function getDocumentFormConfig(kind: SalesDocumentKind): DocumentFormConfig {
   return DOCUMENT_FORM_CONFIG[kind];
 }
