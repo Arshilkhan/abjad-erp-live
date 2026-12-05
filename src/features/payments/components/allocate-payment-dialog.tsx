@@ -24,10 +24,8 @@ import {
   getCustomerName,
   getInvoiceDue,
   getUnallocatedAmount,
-  type Allocation,
-  type Invoice,
-  type Payment,
-} from "./payments-utils";
+} from "../payments-utils";
+import type { Allocation, Invoice, Payment } from "../types";
 
 export function AllocatePaymentDialog({
   payment,

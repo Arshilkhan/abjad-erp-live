@@ -13,7 +13,8 @@ import {
 import { formatINR } from "@/lib/format";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/lib/invoice-history";
-import { getCustomerName, type Allocation, type Payment } from "./payments-utils";
+import { getCustomerName } from "../payments-utils";
+import type { Allocation, Payment } from "../types";
 
 export function CancelPaymentDialog({
   payment,

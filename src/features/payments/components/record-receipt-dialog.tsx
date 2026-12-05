@@ -21,7 +21,8 @@ import {
 import { TypeaheadInput } from "@/components/typeahead-input";
 import { Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { localDate, type Customer } from "./payments-utils";
+import { localDate } from "../payments-utils";
+import type { Customer } from "../types";
 
 export function RecordReceiptDialog({
   open,
