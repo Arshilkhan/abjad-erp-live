@@ -1,6 +1,7 @@
 {
   "name": "tanstack_start_ts",
   "private": true,
+  "packageManager": "bun@1.4.3",
   "sideEffects": false,
   "type": "module",
   "scripts": {
@@ -98,9 +99,7 @@
     "typescript-eslint": "^8.56.1",
     "vite": "^8.0.16"
   },
-  "pnpm": {
-    "overrides": {
-      "entities": "4.5.0"
-    }
+  "overrides": {
+    "entities": "4.5.0"
   }
 }
