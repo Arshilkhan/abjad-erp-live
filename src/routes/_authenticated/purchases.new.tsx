@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { NewPODialog } from "./purchases.index";
+import { NewPODialog } from "@/features/purchases/new-po-dialog";
 
 export const Route = createFileRoute("/_authenticated/purchases/new")({
   head: () => ({
