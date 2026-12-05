@@ -4,14 +4,19 @@ export type InvoiceDateRecord = {
   invoice_date: string | null;
 };
 
-export function getLocalDateString(): string {
-  const date = new Date();
 
+export function getLocalDateString(date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
+}
+
+export function currentFyStart(date = new Date()): number {
+  return date.getMonth() >= 3
+    ? date.getFullYear()
+    : date.getFullYear() - 1;
 }
 
 export function getFinancialYearEndDate(
