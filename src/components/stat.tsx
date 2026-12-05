@@ -1,14 +1,26 @@
+import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function Stat({
   label,
   value,
   accent,
+  variant = "card",
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   accent?: string;
+  variant?: "card" | "compact";
 }) {
+  if (variant === "compact") {
+    return (
+      <div className="rounded-lg border p-3">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-xl font-semibold">{value}</p>
+      </div>
+    );
+  }
+
   return (
     <Card className="relative overflow-hidden">
       <div
