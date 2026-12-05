@@ -1,1 +1,0 @@
-ALTER TABLE public.invoices ADD COLUMN IF NOT EXISTS challan_dates date[] NOT NULL DEFAULT '{}';

@@ -36,4 +36,4 @@ dist-ssr
 
 .vercel/
 
-supabase/
+supabase/.temp/
