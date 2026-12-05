@@ -4,10 +4,6 @@ import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
-  // Webhook/preview routes under /lovable/ authenticate themselves; bypass app middleware.
-  if (new URL(request.url).pathname.startsWith("/lovable/")) {
-    return next();
-  }
   try {
     return await next();
   } catch (error) {

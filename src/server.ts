@@ -44,8 +44,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-// Baseline security headers. Framing headers are intentionally omitted so the
-// Lovable editor preview keeps working; the app sets no cookies cross-site.
+// Baseline security headers. The application does not set cookies cross-site.
 function withSecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Content-Type-Options", "nosniff");
