@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/inventory")({
   component: InventoryPage,
 });
 
-function InventoryPage() {
+export function InventoryPage() {
   const { data: products = [] } = useQuery({
     queryKey: ["inventory"],
     queryFn: async () =>
