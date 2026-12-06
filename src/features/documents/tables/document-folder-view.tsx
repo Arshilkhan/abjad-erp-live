@@ -6,13 +6,13 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useInvoiceFolders } from "@/lib/invoice-folders";
+import { useInvoiceFolders } from "@/features/documents/api/invoice-folders";
 import { formatINR, formatDate } from "@/lib/format";
 
-import { TaxInvoiceTable } from "@/components/documents/tax-invoice-table";
-import { ProformaTable } from "@/components/documents/proforma-table";
-import { QuotationTable } from "@/components/documents/quotation-table";
-import { ChallanTable } from "@/components/documents/challan-table";
+import { TaxInvoiceTable } from "@/features/documents/tables/tax-invoice-table";
+import { ProformaTable } from "@/features/documents/tables/proforma-table";
+import { QuotationTable } from "@/features/documents/tables/quotation-table";
+import { ChallanTable } from "@/features/documents/tables/challan-table";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 

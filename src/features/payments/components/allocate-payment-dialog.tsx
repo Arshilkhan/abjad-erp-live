@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatINR, billNo } from "@/lib/format";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import {
   getCustomerName,
   getInvoiceDue,

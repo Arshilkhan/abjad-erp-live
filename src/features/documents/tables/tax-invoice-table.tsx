@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/table";
 
 import { formatINR, formatDate, billNo } from "@/lib/format";
-import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
+import { CancelInvoiceDialog } from "@/features/documents/components/cancel-invoice-dialog";
 import { useAuth } from "@/features/auth/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 
 export const taxInvoiceStatusStyles: Record<string, string> = {
   paid: "bg-[color:oklch(0.92_0.06_155)] text-[color:oklch(0.35_0.14_155)] border-transparent",

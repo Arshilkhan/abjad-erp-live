@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { toast } from "sonner";
 
 export function CancelInvoiceDialog({

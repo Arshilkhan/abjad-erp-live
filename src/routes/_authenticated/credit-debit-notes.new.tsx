@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CreditNoteForm } from "@/components/forms/credit-note-form";
-import { DebitNoteForm } from "@/components/forms/debit-note-form";
+import { CreditNoteForm } from "@/features/documents/forms/credit-note-form";
+import { DebitNoteForm } from "@/features/documents/forms/debit-note-form";
 
 type NoteKind = "credit_note" | "debit_note";
 

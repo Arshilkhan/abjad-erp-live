@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { formatINR } from "@/lib/format";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { getCustomerName } from "../payments-utils";
 import type { Allocation, Payment } from "../types";
 

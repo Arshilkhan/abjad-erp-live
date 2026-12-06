@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ADMIN_ROLES } from "@/lib/panels";
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 export type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 

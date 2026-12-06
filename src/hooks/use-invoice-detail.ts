@@ -5,9 +5,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { amountInWords } from "@/lib/format";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { downloadInvoicePdf } from "@/lib/invoice-pdf-download.functions";
-import { salesDocumentConfig, type SalesDocumentKind } from "@/lib/sales-documents";
+import { salesDocumentConfig, type SalesDocumentKind } from "@/features/documents/api/sales-documents";
 import { typeLabels } from "@/lib/document-labels";
 
 export function useInvoiceDetail(id: string, kind: SalesDocumentKind) {

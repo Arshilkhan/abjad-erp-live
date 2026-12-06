@@ -7,12 +7,12 @@ import { sendInvoiceEmail } from "@/lib/invoice-email.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/auth-context";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
-import { buildDocumentPayload } from "@/components/forms/shared/document-payload";
-import { saveDocument } from "@/components/forms/shared/save-document";
-import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
-import { importInvoicePdf } from "@/components/forms/shared/pdf-import";
-import { ATOMIC_DOCUMENT_KINDS, saveDocumentAtomic, type SavedDocument } from "@/components/forms/shared/save-document-atomic";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
+import { buildDocumentPayload } from "@/features/documents/forms/shared/document-payload";
+import { saveDocument } from "@/features/documents/forms/shared/save-document";
+import { resolveCustomer, resolveProducts } from "@/features/documents/forms/shared/resolve-document-data";
+import { importInvoicePdf } from "@/features/documents/forms/shared/pdf-import";
+import { ATOMIC_DOCUMENT_KINDS, saveDocumentAtomic, type SavedDocument } from "@/features/documents/forms/shared/save-document-atomic";
 
 export function useDocumentSave(args: any) {
   const {

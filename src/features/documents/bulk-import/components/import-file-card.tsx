@@ -1,11 +1,11 @@
 import { memo, type ReactNode } from "react";
-import type { LineItem } from "@/components/forms/shared/types";
+import type { LineItem } from "@/features/documents/forms/shared/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CheckCircle2, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
-import { computeItem } from "@/components/forms/shared/types";
+import { computeItem } from "@/features/documents/forms/shared/types";
 import { Field } from "@/components/field";
 import { CHARGE_FIELDS, toNumber } from "../bulk-import-utils";
 import type { ExtractedInvoice, ImportFile } from "../types";

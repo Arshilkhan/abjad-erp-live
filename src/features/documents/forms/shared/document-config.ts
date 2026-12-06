@@ -1,4 +1,4 @@
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 export interface DocumentFormConfig {
   kind: SalesDocumentKind;
