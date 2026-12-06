@@ -1,6 +1,6 @@
 
 import type { CustomerForm, FormKey } from "./types";
-import type { FinancialYear } from "@/components/reports/shared/useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 export const EMPTY_FORM: CustomerForm = {
   customer_name: "",

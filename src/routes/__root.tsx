@@ -10,7 +10,7 @@ import {
 import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { AuthProvider } from "../lib/auth-context";
+import { AuthProvider } from "@/features/auth/auth-context";
 
 import { Toaster } from "../components/ui/sonner";
 

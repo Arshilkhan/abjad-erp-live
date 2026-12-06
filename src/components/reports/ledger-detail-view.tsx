@@ -11,7 +11,7 @@ import {
 import { formatDate, formatINR } from "@/lib/format";
 import { ReportCard } from "./shared/ReportCard";
 import { ReportTable } from "./shared/ReportTable";
-import { FinancialYearSelector } from "./shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { TotalTile } from "./shared/ledger-totals";
 import type {
   CustomerSummary,

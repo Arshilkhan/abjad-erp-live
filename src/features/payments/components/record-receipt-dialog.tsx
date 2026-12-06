@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { TypeaheadInput } from "@/components/typeahead-input";
+import { TypeaheadInput } from "@/components/common/typeahead-input";
 import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { localDate } from "../payments-utils";

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/google-drive/callback")({
         const state = url.searchParams.get("state");
         if (!code || !state) return back("missing_code");
 
-        const { verifyState, exchangeCodeAndStore } = await import("@/lib/google-drive.server");
+        const { verifyState, exchangeCodeAndStore } = await import("@/server/drive/google-drive.server");
         const userId = await verifyState(state);
         if (!userId) return back("invalid_state");
 

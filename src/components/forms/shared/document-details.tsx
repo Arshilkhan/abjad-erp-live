@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { TypeaheadInput } from "@/components/typeahead-input";
+import { TypeaheadInput } from "@/components/common/typeahead-input";
 import { Upload, Loader2, X } from "lucide-react";
 import { MOVEMENT_REASONS } from "./types";
 

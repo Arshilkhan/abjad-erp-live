@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
@@ -7,8 +7,8 @@ import { ChevronLeft, Search } from "lucide-react";
 import { TaxInvoiceTable } from "@/components/documents/tax-invoice-table";
 import { useInvoiceFolders } from "@/lib/invoice-folders";
 import { formatINR } from "@/lib/format";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 
 export const Route = createFileRoute("/_authenticated/invoices/folder/$company")({
   head: () => ({ meta: [{ title: "Company Folder — ABJAD ERP" }] }),

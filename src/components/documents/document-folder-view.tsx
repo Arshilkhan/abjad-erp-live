@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Folder, LayoutGrid, List, Search } from "lucide-react";
 
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,8 @@ import { TaxInvoiceTable } from "@/components/documents/tax-invoice-table";
 import { ProformaTable } from "@/components/documents/proforma-table";
 import { QuotationTable } from "@/components/documents/quotation-table";
 import { ChallanTable } from "@/components/documents/challan-table";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 
 type DocumentKind = "tax_invoice" | "proforma" | "quotation" | "delivery_challan";
 type DocumentTable = "invoices" | "performa" | "quotation" | "challan";

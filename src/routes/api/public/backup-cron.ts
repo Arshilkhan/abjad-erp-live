@@ -57,7 +57,7 @@ async function handle(request: Request): Promise<Response> {
     .eq("id", s.id);
 
   try {
-    const { runBackup } = await import("@/lib/backup.server");
+    const { runBackup } = await import("@/server/backup/backup.server");
     const result = await runBackup({ trigger: "scheduled" });
     return Response.json({ ok: true, ...result });
   } catch (e) {

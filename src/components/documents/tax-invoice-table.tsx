@@ -16,7 +16,7 @@ import {
 
 import { formatINR, formatDate, billNo } from "@/lib/format";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/lib/invoice-history";

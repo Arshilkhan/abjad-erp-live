@@ -1,22 +1,22 @@
 import { createFileRoute, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreditDebitNoteTable } from "@/components/documents/credit-debit-note-table";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import type { CreditDebitNoteRow } from "@/components/documents/credit-debit-note-table";
 import {
   filterInvoicesByFinancialYear,
   getFinancialYearEndDate,
-} from "@/components/reports/shared/financial-year-utils";
+} from "@/lib/financial-year/financial-year-utils";
 
 export const Route = createFileRoute("/_authenticated/credit-debit-notes")({
   head: () => ({

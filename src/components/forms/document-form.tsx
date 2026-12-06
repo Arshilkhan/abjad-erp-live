@@ -1,7 +1,7 @@
 import { salesDocumentConfig, type SalesDocumentKind } from "@/lib/sales-documents";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useInvoiceConfig } from "@/lib/invoice-config";

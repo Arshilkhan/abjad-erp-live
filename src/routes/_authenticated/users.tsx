@@ -5,14 +5,14 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { PANELS } from "@/lib/panels";
 import {
   listAppUsers,
@@ -21,7 +21,7 @@ import {
   deleteAppUser,
 } from "@/lib/admin-users.functions";
 import { Trash2, ChevronDown } from "lucide-react";
-import type { DocumentAction, DocumentPermissions } from "@/lib/auth-context";
+import type { DocumentAction, DocumentPermissions } from "@/features/auth/auth-context";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
 export const Route = createFileRoute("/_authenticated/users")({

@@ -1,4 +1,4 @@
-import type { FinancialYear } from "./useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 type FinancialYearSelectorProps = {
   financialYears: FinancialYear[];

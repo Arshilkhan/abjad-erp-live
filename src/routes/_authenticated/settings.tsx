@@ -1,8 +1,8 @@
 
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { InvoiceConfigurationTab } from "@/components/invoice-configuration-tab";
+import { InvoiceConfigurationTab } from "@/features/settings/invoice-configuration-tab";
 import { CompanyProfile } from "@/features/settings/company-profile/company-profile";
 
 export const Route = createFileRoute("/_authenticated/settings")({

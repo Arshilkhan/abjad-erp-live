@@ -22,7 +22,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { formatINR, formatDate } from "@/lib/format";
-import { buildPOHtml, printPOHtml } from "@/lib/po-print";
+import { buildPOHtml, printPOHtml } from "@/features/purchases/po-print";
 import { sendPoEmail } from "@/lib/po-email.functions";
 import { PurchaseOrderSummaryRow } from "./purchase-order-summary-row";
 

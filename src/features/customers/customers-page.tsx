@@ -1,7 +1,7 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { EMPTY_FORM, pickDefaultYear } from "./constants";
 import { useCustomers } from "./use-customers";
 import { CustomerDialog } from "./components/customer-dialog";

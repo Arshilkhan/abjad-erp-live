@@ -2,7 +2,7 @@ import {
   salesDocumentConfig,
   isSalesDocumentKind,
   type SalesDocumentKind,
-} from "./sales-documents";
+} from "@/lib/sales-documents";
 
 export async function fetchSalesDocument(supabase: any, id: string, kind?: string) {
   const k: SalesDocumentKind = kind && isSalesDocumentKind(kind) ? kind : "tax_invoice";

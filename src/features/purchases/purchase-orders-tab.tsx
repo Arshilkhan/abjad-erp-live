@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { PurchaseOrderTable } from "@/components/documents/purchase-order-table";
+import { PurchaseOrderTable } from "@/features/purchases/components/purchase-order-table";
 import { ViewPODialog } from "./view-po-dialog";
 
 export function PurchaseOrdersTab() {

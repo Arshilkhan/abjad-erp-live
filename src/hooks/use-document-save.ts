@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { extractInvoicePdf } from "@/lib/invoice-pdf.functions";
 import { sendInvoiceEmail } from "@/lib/invoice-email.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/lib/invoice-history";
 import { buildDocumentPayload } from "@/components/forms/shared/document-payload";
