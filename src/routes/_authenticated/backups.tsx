@@ -23,7 +23,7 @@ import {
   saveBackupSettings,
   disconnectGoogleDrive,
   getGoogleDriveAuthUrl,
-} from "@/lib/backup.functions";
+} from "@/server/backup/backup.functions";
 
 export const Route = createFileRoute("/_authenticated/backups")({
   head: () => ({

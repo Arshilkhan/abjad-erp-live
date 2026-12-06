@@ -18,7 +18,7 @@ export const getGoogleDriveAuthUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { buildConsentUrl } = await import("./google-drive.server");
+    const { buildConsentUrl } = await import("@/server/drive/google-drive.server");
     return { url: await buildConsentUrl(originFromRequest(), context.userId) };
   });
 
@@ -26,7 +26,7 @@ export const getBackupStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { getCredentials } = await import("./google-drive.server");
+    const { getCredentials } = await import("@/server/drive/google-drive.server");
     const cred = await getCredentials();
 
     const [{ data: settings }, { data: history }] = await Promise.all([
@@ -80,7 +80,7 @@ export const disconnectGoogleDrive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { disconnectDrive } = await import("./google-drive.server");
+    const { disconnectDrive } = await import("@/server/drive/google-drive.server");
     await disconnectDrive();
     return { ok: true };
   });
@@ -89,8 +89,8 @@ export const runBackupNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { enforceRateLimit } = await import("./rate-limit.server");
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
     await enforceRateLimit("backup-run", context.userId, 5, 3600);
-    const { runBackup } = await import("./backup.server");
+    const { runBackup } = await import("@/server/backup/backup.server");
     return await runBackup({ trigger: "manual", userId: context.userId });
   });
