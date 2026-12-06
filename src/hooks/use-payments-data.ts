@@ -2,11 +2,7 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Allocation, Customer, Invoice, Payment } from "@/features/payments/types";
-import {
-  getInvoiceDue,
-  getUnallocatedAmount,
-  localDate,
-} from "@/features/payments/payments-utils";
+import { getInvoiceDue, getUnallocatedAmount, localDate } from "@/features/payments/payments-utils";
 
 type FinancialYear = {
   start_date: string;

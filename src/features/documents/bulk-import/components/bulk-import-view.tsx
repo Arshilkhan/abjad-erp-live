@@ -23,8 +23,17 @@ type BulkImportViewProps = {
   };
   customers: Array<any>;
   updateFile: (id: string, patch: Partial<ImportFile>) => void;
-  updateExtractedField: (id: string, field: keyof NonNullable<ImportFile["data"]>, value: unknown) => void;
-  updateItem: (fileId: string, itemIndex: number, field: keyof ImportFile["items"][number], value: string | number) => void;
+  updateExtractedField: (
+    id: string,
+    field: keyof NonNullable<ImportFile["data"]>,
+    value: unknown,
+  ) => void;
+  updateItem: (
+    fileId: string,
+    itemIndex: number,
+    field: keyof ImportFile["items"][number],
+    value: string | number,
+  ) => void;
   addItem: (fileId: string) => void;
   removeItem: (fileId: string, itemIndex: number) => void;
   removeFile: (id: string) => void;
@@ -40,10 +49,24 @@ type BulkImportViewProps = {
 export function BulkImportView(props: BulkImportViewProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const {
-    files, processing, bulkSaving, stats, customers,
-    updateFile, updateExtractedField, updateItem, addItem, removeItem,
-    removeFile, extractFile, approveOne, handleFilesSelected,
-    startExtraction, refreshAll, discardAll, approveAll,
+    files,
+    processing,
+    bulkSaving,
+    stats,
+    customers,
+    updateFile,
+    updateExtractedField,
+    updateItem,
+    addItem,
+    removeItem,
+    removeFile,
+    extractFile,
+    approveOne,
+    handleFilesSelected,
+    startExtraction,
+    refreshAll,
+    discardAll,
+    approveAll,
   } = props;
 
   const customerOptions = useMemo(
@@ -124,7 +147,11 @@ export function BulkImportView(props: BulkImportViewProps) {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => discardAll(() => { if (inputRef.current) inputRef.current.value = ""; })}
+              onClick={() =>
+                discardAll(() => {
+                  if (inputRef.current) inputRef.current.value = "";
+                })
+              }
               disabled={processing || bulkSaving || files.length === 0}
             >
               <Trash2 className="mr-2 h-4 w-4" />

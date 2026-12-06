@@ -1,4 +1,3 @@
-
 export async function sendInvoiceEmailOnServer(
   supabase: any,
   userId: string,
@@ -9,9 +8,7 @@ export async function sendInvoiceEmailOnServer(
   await enforceRateLimit("invoice-email", userId, 60, 3600);
   await enforceRateLimit("invoice-email-doc", data.invoiceId, 5, 3600);
 
-  const { fetchSalesDocument } = await import(
-    "@/server/sales-document-fetch.server"
-  );
+  const { fetchSalesDocument } = await import("@/server/sales-document-fetch.server");
 
   const doc = await fetchSalesDocument(supabase, data.invoiceId, data.kind);
 
@@ -49,9 +46,7 @@ export async function sendInvoiceEmailOnServer(
     };
   }
 
-  const { buildInvoicePdf } = await import(
-    "@/server/pdf/invoice-pdf-build.server"
-  );
+  const { buildInvoicePdf } = await import("@/server/pdf/invoice-pdf-build.server");
 
   const pdfBytes = await buildInvoicePdf(
     invoice,
@@ -69,9 +64,7 @@ export async function sendInvoiceEmailOnServer(
 
   const pdfBase64 = btoa(binary);
 
-  const { sendResendEmail } = await import(
-    "@/server/email/templates/send-email-resend"
-  );
+  const { sendResendEmail } = await import("@/server/email/templates/send-email-resend");
 
   await sendResendEmail("invoice-sent", email, {
     templateData: {

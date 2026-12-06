@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,19 +13,8 @@ type Props = {
   onSave: () => void;
 };
 
-export function BankAccountForm({
-  form,
-  setForm,
-  editing,
-  saving,
-  onCancel,
-  onSave,
-}: Props) {
-  const bankField = (
-    key: keyof BankForm,
-    label: string,
-    placeholder = "",
-  ) => (
+export function BankAccountForm({ form, setForm, editing, saving, onCancel, onSave }: Props) {
+  const bankField = (key: keyof BankForm, label: string, placeholder = "") => (
     <div className="space-y-1.5">
       <Label className="text-xs">{label}</Label>
       <Input
@@ -45,9 +33,7 @@ export function BankAccountForm({
   return (
     <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
       <div>
-        <h3 className="font-semibold">
-          {editing ? "Edit Bank Account" : "Add Bank Account"}
-        </h3>
+        <h3 className="font-semibold">{editing ? "Edit Bank Account" : "Add Bank Account"}</h3>
         <p className="text-xs text-muted-foreground">
           Enter the bank details exactly as registered with your bank.
         </p>
@@ -129,11 +115,7 @@ export function BankAccountForm({
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button
-          variant="outline"
-          onClick={onCancel}
-          disabled={saving}
-        >
+        <Button variant="outline" onClick={onCancel} disabled={saving}>
           Cancel
         </Button>
 

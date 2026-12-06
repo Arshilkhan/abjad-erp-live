@@ -1,4 +1,7 @@
-import { isSalesDocumentKind, type SalesDocumentKind } from "@/features/documents/api/sales-documents";
+import {
+  isSalesDocumentKind,
+  type SalesDocumentKind,
+} from "@/features/documents/api/sales-documents";
 import { billNo } from "@/lib/format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";

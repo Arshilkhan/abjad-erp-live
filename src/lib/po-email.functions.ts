@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -12,13 +11,7 @@ export const sendPoEmail = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { sendPoEmailOnServer } = await import(
-      "@/server/email/po-email.server"
-    );
+    const { sendPoEmailOnServer } = await import("@/server/email/po-email.server");
 
-    return sendPoEmailOnServer(
-      context.supabase,
-      context.userId,
-      data,
-    );
+    return sendPoEmailOnServer(context.supabase, context.userId, data);
   });

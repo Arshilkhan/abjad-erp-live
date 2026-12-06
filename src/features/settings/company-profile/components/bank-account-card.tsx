@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import type { BankAccount } from "../use-company-profile";
 
@@ -23,9 +22,7 @@ export function BankAccountCard({
     <div className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">
-            {account.bank_name || "Unnamed Bank"}
-          </span>
+          <span className="font-semibold">{account.bank_name || "Unnamed Bank"}</span>
 
           {account.is_default && (
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
@@ -46,20 +43,16 @@ export function BankAccountCard({
 
         <div className="grid gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
           <span>
-            <strong className="text-foreground">Account:</strong>{" "}
-            {account.account_number || "—"}
+            <strong className="text-foreground">Account:</strong> {account.account_number || "—"}
           </span>
           <span>
-            <strong className="text-foreground">IFSC:</strong>{" "}
-            {account.ifsc_code || "—"}
+            <strong className="text-foreground">IFSC:</strong> {account.ifsc_code || "—"}
           </span>
           <span>
-            <strong className="text-foreground">Branch:</strong>{" "}
-            {account.branch_name || "—"}
+            <strong className="text-foreground">Branch:</strong> {account.branch_name || "—"}
           </span>
           <span>
-            <strong className="text-foreground">Account type:</strong>{" "}
-            {account.account_type || "—"}
+            <strong className="text-foreground">Account type:</strong> {account.account_type || "—"}
           </span>
 
           {account.upi_id && (
@@ -69,9 +62,7 @@ export function BankAccountCard({
           )}
         </div>
 
-        {account.notes && (
-          <p className="pt-1 text-xs text-muted-foreground">{account.notes}</p>
-        )}
+        {account.notes && <p className="pt-1 text-xs text-muted-foreground">{account.notes}</p>}
       </div>
 
       <div className="flex shrink-0 flex-wrap gap-2">
@@ -86,11 +77,7 @@ export function BankAccountCard({
           </Button>
         )}
 
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => onEdit(account)}
-        >
+        <Button size="sm" variant="outline" onClick={() => onEdit(account)}>
           Edit
         </Button>
 

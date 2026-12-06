@@ -1,4 +1,3 @@
-
 import { useRouter } from "@tanstack/react-router";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PackageX, History as HistoryIcon } from "lucide-react";
@@ -71,9 +70,7 @@ export function InvoiceDetailPage({ id, kind }: InvoiceDetailPageProps) {
 
       <Tabs defaultValue="invoice" className="print:contents">
         <TabsList className="print:hidden">
-          <TabsTrigger value="invoice">
-            {isTax ? "Invoice" : cfg.label}
-          </TabsTrigger>
+          <TabsTrigger value="invoice">{isTax ? "Invoice" : cfg.label}</TabsTrigger>
 
           {isTax && (
             <TabsTrigger value="rejected">
@@ -114,11 +111,7 @@ export function InvoiceDetailPage({ id, kind }: InvoiceDetailPageProps) {
             )}
 
             {kind === "delivery_challan" ? (
-              <PrintableChallan
-                invoice={invoice}
-                items={items}
-                company={company}
-              />
+              <PrintableChallan invoice={invoice} items={items} company={company} />
             ) : (
               <PrintableInvoice
                 invoice={invoice}

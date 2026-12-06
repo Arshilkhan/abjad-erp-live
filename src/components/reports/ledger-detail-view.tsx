@@ -13,11 +13,7 @@ import { ReportCard } from "./shared/ReportCard";
 import { ReportTable } from "./shared/ReportTable";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { TotalTile } from "./shared/ledger-totals";
-import type {
-  CustomerSummary,
-  FinancialYear,
-  LedgerDisplayRow,
-} from "./shared/ledger-types";
+import type { CustomerSummary, FinancialYear, LedgerDisplayRow } from "./shared/ledger-types";
 
 const TRANSACTION_TABLE_HEADER = (
   <TableHeader>
@@ -80,9 +76,7 @@ export function LedgerDetailView({
           <div className="min-w-0">
             <p className="truncate font-semibold">{customer.customer}</p>
             {customer.email && (
-              <p className="truncate text-xs font-normal text-muted-foreground">
-                {customer.email}
-              </p>
+              <p className="truncate text-xs font-normal text-muted-foreground">{customer.email}</p>
             )}
           </div>
         </div>

@@ -13,7 +13,12 @@ type Props = {
 };
 
 export function POVendorSection({
-  vendor, vendors, isNewVendor, setVendorId, setVendorValue, pickVendor,
+  vendor,
+  vendors,
+  isNewVendor,
+  setVendorId,
+  setVendorValue,
+  pickVendor,
 }: Props) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 [&>div]:min-w-0">

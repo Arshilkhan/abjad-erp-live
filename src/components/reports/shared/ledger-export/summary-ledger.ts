@@ -49,4 +49,3 @@ export async function downloadCustomerLedgerSummaryXLSX(
 
   await downloadWorkbook(workbook, `customer_ledger_summary_${dateSuffix}.xlsx`);
 }
-

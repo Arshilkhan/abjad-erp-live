@@ -1,4 +1,3 @@
-
 import {
   Dialog,
   DialogContent,
@@ -65,9 +64,7 @@ export function CustomerDialog({
   onSave,
   onSaveOpeningBalance,
 }: CustomerDialogProps) {
-  const selectedBankAccount = bankAccounts.find(
-    (account) => account.id === form.bank_account_id,
-  );
+  const selectedBankAccount = bankAccounts.find((account) => account.id === form.bank_account_id);
 
   const setField = (key: keyof CustomerForm, value: string) => {
     setForm((previous) => ({ ...previous, [key]: value }));
@@ -130,12 +127,8 @@ export function CustomerDialog({
                   {selectedBankAccount.account_number
                     ? `A/C: ${selectedBankAccount.account_number}`
                     : "Account number not provided"}
-                  {selectedBankAccount.branch_name
-                    ? ` • ${selectedBankAccount.branch_name}`
-                    : ""}
-                  {selectedBankAccount.ifsc_code
-                    ? ` • IFSC: ${selectedBankAccount.ifsc_code}`
-                    : ""}
+                  {selectedBankAccount.branch_name ? ` • ${selectedBankAccount.branch_name}` : ""}
+                  {selectedBankAccount.ifsc_code ? ` • IFSC: ${selectedBankAccount.ifsc_code}` : ""}
                 </p>
               )}
 
@@ -170,9 +163,8 @@ export function CustomerDialog({
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold">Customer Opening Balance</h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Set the opening balance separately for each financial year. A positive
-                  balance means the customer owes us; a negative balance represents an
-                  advance or credit.
+                  Set the opening balance separately for each financial year. A positive balance
+                  means the customer owes us; a negative balance represents an advance or credit.
                 </p>
               </div>
 

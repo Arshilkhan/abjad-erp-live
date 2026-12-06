@@ -1,4 +1,3 @@
-
 import type { CustomerForm, FormKey } from "./types";
 import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
@@ -52,8 +51,7 @@ export const TEXTAREA_FIELDS: ReadonlyArray<{
 export const OPENING_BALANCE_PATTERN = /^-?\d{1,12}(\.\d{1,2})?$/;
 export const OPENING_BALANCE_TYPING = /^-?\d*\.?\d{0,2}$/;
 
-export const isValidOpeningBalance = (value: string) =>
-  OPENING_BALANCE_PATTERN.test(value.trim());
+export const isValidOpeningBalance = (value: string) => OPENING_BALANCE_PATTERN.test(value.trim());
 
 export const pickDefaultYear = (years: FinancialYear[]) =>
   years.find((year) => year.is_active) ?? years[0];

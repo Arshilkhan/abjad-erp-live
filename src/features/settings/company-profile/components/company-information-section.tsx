@@ -1,4 +1,3 @@
-
 import type { ChangeEvent, Dispatch, SetStateAction } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,26 +13,15 @@ type Props = {
   onSave: () => void;
 };
 
-export function CompanyInformationSection({
-  state,
-  setState,
-  saving,
-  onSave,
-}: Props) {
+export function CompanyInformationSection({ state, setState, saving, onSave }: Props) {
   const setField =
-    (key: keyof CompanyProfile) =>
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    (key: keyof CompanyProfile) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setState((previous) => ({
         ...previous,
         [key]: event.target.value,
       }));
 
-  const field = (
-    key: keyof CompanyProfile,
-    label: string,
-    type = "text",
-    full = false,
-  ) => (
+  const field = (key: keyof CompanyProfile, label: string, type = "text", full = false) => (
     <div className={`space-y-1.5 ${full ? "sm:col-span-2" : ""}`}>
       <Label className="text-xs" htmlFor={`cp-${String(key)}`}>
         {label}
@@ -62,11 +50,7 @@ export function CompanyInformationSection({
 
         <div className="space-y-1.5 sm:col-span-2">
           <Label className="text-xs">Address</Label>
-          <Textarea
-            rows={2}
-            value={state.address ?? ""}
-            onChange={setField("address")}
-          />
+          <Textarea rows={2} value={state.address ?? ""} onChange={setField("address")} />
         </div>
 
         {field("city", "City")}
@@ -82,11 +66,7 @@ export function CompanyInformationSection({
 
         <div className="space-y-1.5 sm:col-span-2">
           <Label className="text-xs">Declaration</Label>
-          <Textarea
-            rows={3}
-            value={state.declaration ?? ""}
-            onChange={setField("declaration")}
-          />
+          <Textarea rows={3} value={state.declaration ?? ""} onChange={setField("declaration")} />
         </div>
 
         <div className="sm:col-span-2 flex justify-end">

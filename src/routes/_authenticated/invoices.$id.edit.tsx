@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { InvoiceForm } from "@/features/documents/forms/invoice-form";
-import { isSalesDocumentKind, type SalesDocumentKind } from "@/features/documents/api/sales-documents";
+import {
+  isSalesDocumentKind,
+  type SalesDocumentKind,
+} from "@/features/documents/api/sales-documents";
 
 export const Route = createFileRoute("/_authenticated/invoices/$id/edit")({
   validateSearch: (search: Record<string, unknown>): { kind?: SalesDocumentKind } => {

@@ -22,10 +22,7 @@ export const emptyLine = (): POLine => ({
   tax_pct: 18,
 });
 
-export function usePOForm(
-  vendors: POVendor[],
-  products: Array<Record<string, any>>,
-) {
+export function usePOForm(vendors: POVendor[], products: Array<Record<string, any>>) {
   const [poNumber, setPoNumber] = useState("");
   const [poDate, setPoDate] = useState(new Date().toISOString().slice(0, 10));
   const [expected, setExpected] = useState("");
@@ -54,17 +51,13 @@ export function usePOForm(
 
   const setLine = (index: number, key: keyof POLine, value: any) =>
     setLines((current) =>
-      current.map((line, rowIndex) =>
-        rowIndex === index ? { ...line, [key]: value } : line,
-      ),
+      current.map((line, rowIndex) => (rowIndex === index ? { ...line, [key]: value } : line)),
     );
 
   const changeProductName = (index: number, value: string) =>
     setLines((current) =>
       current.map((line, rowIndex) =>
-        rowIndex === index
-          ? { ...line, product_name: value, product_id: null }
-          : line,
+        rowIndex === index ? { ...line, product_name: value, product_id: null } : line,
       ),
     );
 
@@ -81,23 +74,16 @@ export function usePOForm(
               hsn: line.hsn || (product?.hsn_code ?? ""),
               rate: line.rate || Number(product?.purchase_price ?? 0),
               tax_pct:
-                product?.gst_percentage != null
-                  ? Number(product.gst_percentage)
-                  : line.tax_pct,
+                product?.gst_percentage != null ? Number(product.gst_percentage) : line.tax_pct,
             }
           : line,
       ),
     );
   };
 
-  const netValue = lines.reduce(
-    (total, line) => total + Number(line.qty) * Number(line.rate),
-    0,
-  );
+  const netValue = lines.reduce((total, line) => total + Number(line.qty) * Number(line.rate), 0);
   const totalTax = lines.reduce(
-    (total, line) =>
-      total +
-      (Number(line.qty) * Number(line.rate) * Number(line.tax_pct)) / 100,
+    (total, line) => total + (Number(line.qty) * Number(line.rate) * Number(line.tax_pct)) / 100,
     0,
   );
   const sgst = isIgst ? 0 : totalTax / 2;
@@ -116,16 +102,25 @@ export function usePOForm(
   };
 
   return {
-    poNumber, setPoNumber,
-    poDate, setPoDate,
-    expected, setExpected,
-    vendorId, setVendorId,
-    vendor, setVendor,
+    poNumber,
+    setPoNumber,
+    poDate,
+    setPoDate,
+    expected,
+    setExpected,
+    vendorId,
+    setVendorId,
+    vendor,
+    setVendor,
     setVendorValue,
-    isIgst, setIsIgst,
-    notes, setNotes,
-    lines, setLines,
-    saving, setSaving,
+    isIgst,
+    setIsIgst,
+    notes,
+    setNotes,
+    lines,
+    setLines,
+    saving,
+    setSaving,
     isNewVendor,
     pickVendor,
     addLine,

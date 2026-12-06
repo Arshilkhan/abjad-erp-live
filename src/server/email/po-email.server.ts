@@ -1,9 +1,4 @@
-
-export async function sendPoEmailOnServer(
-  supabase: any,
-  userId: string,
-  data: { poId: string },
-) {
+export async function sendPoEmailOnServer(supabase: any, userId: string, data: { poId: string }) {
   const { enforceRateLimit } = await import("@/server/rate-limit.server");
 
   await enforceRateLimit("po-email", userId, 60, 3600);
@@ -61,9 +56,7 @@ export async function sendPoEmailOnServer(
     <p>Regards,<br/>${company?.name ?? "ABJAD Engineering Works"}</p>
   </div>`;
 
-  const { sendResendHtmlEmail } = await import(
-    "@/server/email/templates/send-email-resend"
-  );
+  const { sendResendHtmlEmail } = await import("@/server/email/templates/send-email-resend");
 
   await sendResendHtmlEmail({
     to: email,
@@ -79,10 +72,7 @@ export async function sendPoEmailOnServer(
   });
 
   if (po.status === "draft") {
-    await supabase
-      .from("purchase_orders")
-      .update({ status: "sent" })
-      .eq("id", po.id);
+    await supabase.from("purchase_orders").update({ status: "sent" }).eq("id", po.id);
   }
 
   return { sent: true as const, email };

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,16 +84,11 @@ export function useCompanyProfile() {
       }
 
       if (id) {
-        const { error } = await supabase
-          .from("company_profile")
-          .update(rest)
-          .eq("id", id);
+        const { error } = await supabase.from("company_profile").update(rest).eq("id", id);
 
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("company_profile")
-          .insert(rest);
+        const { error } = await supabase.from("company_profile").insert(rest);
 
         if (error) throw error;
       }
@@ -159,21 +153,17 @@ export function useCompanyProfile() {
 
         if (error) throw error;
       } else {
-        const { error } = await supabase
-          .from("company_bank_accounts")
-          .insert({
-            ...payload,
-            display_order: bankAccounts.length,
-          });
+        const { error } = await supabase.from("company_bank_accounts").insert({
+          ...payload,
+          display_order: bankAccounts.length,
+        });
 
         if (error) throw error;
       }
     },
     onSuccess: () => {
       toast.success(
-        editingBankId
-          ? "Bank account updated successfully"
-          : "Bank account added successfully",
+        editingBankId ? "Bank account updated successfully" : "Bank account added successfully",
       );
       resetBankForm();
       queryClient.invalidateQueries({ queryKey: ["company-bank-accounts"] });

@@ -18,7 +18,12 @@ import {
   safeFilename,
   AMOUNT_FORMAT,
 } from "./excel-helpers";
-import { sortLedgerTransactions, documentDebit, documentCredit, documentLabel } from "./ledger-transactions";
+import {
+  sortLedgerTransactions,
+  documentDebit,
+  documentCredit,
+  documentLabel,
+} from "./ledger-transactions";
 import type ExcelJS from "exceljs";
 
 export async function downloadCustomerLedgerXLSX(

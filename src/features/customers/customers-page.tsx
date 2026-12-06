@@ -1,4 +1,3 @@
-
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
@@ -63,25 +62,13 @@ export function CustomersPage() {
 
   useEffect(() => {
     if (!editingId || !selectedOpeningBalanceYear) return;
-    setOpeningBalanceInput(
-      String(customers.existingOpeningBalance?.opening_balance ?? "0"),
-    );
-  }, [
-    editingId,
-    selectedOpeningBalanceYear?.year_label,
-    customers.existingOpeningBalance,
-  ]);
+    setOpeningBalanceInput(String(customers.existingOpeningBalance?.opening_balance ?? "0"));
+  }, [editingId, selectedOpeningBalanceYear?.year_label, customers.existingOpeningBalance]);
 
   const searchIndex = useMemo(
     () =>
       customers.rows.map((row) =>
-        [
-          row.customer_name,
-          row.company_name,
-          row.gst_number,
-          row.mobile,
-          row.email,
-        ]
+        [row.customer_name, row.company_name, row.gst_number, row.mobile, row.email]
           .filter(Boolean)
           .join("\n")
           .toLowerCase(),

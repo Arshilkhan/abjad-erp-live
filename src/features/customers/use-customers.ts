@@ -1,4 +1,3 @@
-
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -30,7 +29,8 @@ export function useCustomers({
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("company_bank_accounts")
-        .select(`
+        .select(
+          `
           id,
           bank_name,
           account_holder_name,
@@ -40,7 +40,8 @@ export function useCustomers({
           is_active,
           is_default,
           display_order
-        `)
+        `,
+        )
         .eq("is_active", true)
         .order("display_order", { ascending: true })
         .order("bank_name", { ascending: true });
@@ -64,11 +65,7 @@ export function useCustomers({
   });
 
   const openingBalanceQuery = useQuery({
-    queryKey: [
-      "customer-opening-balance",
-      editingId,
-      selectedOpeningBalanceYear?.year_label,
-    ],
+    queryKey: ["customer-opening-balance", editingId, selectedOpeningBalanceYear?.year_label],
     enabled: Boolean(editingId && selectedOpeningBalanceYear),
     queryFn: async () => {
       if (!editingId || !selectedOpeningBalanceYear) return null;
@@ -117,20 +114,14 @@ export function useCustomers({
         throw new Error("Save the customer before adding an opening balance.");
       }
 
-      if (
-        !selectedOpeningBalanceYear ||
-        !selectedOpeningBalanceYear.id ||
-        !openingBalanceYearId
-      ) {
+      if (!selectedOpeningBalanceYear || !selectedOpeningBalanceYear.id || !openingBalanceYearId) {
         throw new Error("Please select a valid financial year.");
       }
 
       const value = openingBalanceInput.trim();
 
       if (!OPENING_BALANCE_PATTERN.test(value)) {
-        throw new Error(
-          "Enter a valid amount with up to 12 digits and 2 decimal places.",
-        );
+        throw new Error("Enter a valid amount with up to 12 digits and 2 decimal places.");
       }
 
       const amount = Number(value);

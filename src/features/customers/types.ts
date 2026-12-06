@@ -1,4 +1,3 @@
-
 import type { Tables } from "@/integrations/supabase/types";
 import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 

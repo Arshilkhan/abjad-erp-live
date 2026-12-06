@@ -16,7 +16,15 @@ type Props = {
 };
 
 export function POTotalsSection({
-  notes, setNotes, isIgst, netValue, sgst, cgst, igst, roundOff, rounded,
+  notes,
+  setNotes,
+  isIgst,
+  netValue,
+  sgst,
+  cgst,
+  igst,
+  roundOff,
+  rounded,
 }: Props) {
   return (
     <div className="mt-4 grid grid-cols-2 gap-4">
