@@ -4,7 +4,7 @@
  */
 import { zipSync } from "fflate";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { buildInvoicePdf } from "./invoice-pdf-build.server";
+import { buildInvoicePdf } from "@/server/pdf/invoice-pdf-build.server";
 import { uploadZip } from "./google-drive.server";
 
 type Row = Record<string, any>;

@@ -12,7 +12,7 @@ export const downloadInvoicePdf = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 
-    const { fetchSalesDocument } = await import("./sales-document-fetch.server");
+    const { fetchSalesDocument } = await import("@/lib/sales-document-fetch.server");
 
     const doc = await fetchSalesDocument(supabase, data.invoiceId, data.kind);
 

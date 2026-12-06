@@ -59,7 +59,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
       };
     }
 
-    const { buildInvoicePdf } = await import("./invoice-pdf-build.server");
+    const { buildInvoicePdf } = await import("@/server/pdf/invoice-pdf-build.server");
 
     const pdfBytes = await buildInvoicePdf(
       invoice,

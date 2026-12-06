@@ -41,7 +41,7 @@ export const sendPoEmail = createServerFn({ method: "POST" })
     const email: string | null = vendor?.email ?? null;
     if (!email) return { sent: false as const, reason: "no_email" };
 
-    const { buildPoPdf } = await import("./po-pdf-build.server");
+    const { buildPoPdf } = await import("@/server/pdf/po-pdf-build.server");
     const pdfBytes = await buildPoPdf(po, items ?? [], company ?? null, vendor);
 
     let binary = "";

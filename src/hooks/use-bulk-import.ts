@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { extractInvoicePdfBulk } from "@/lib/invoice-pdf.functions";
+import { extractInvoicePdfBulk } from "@/server/pdf/invoice-pdf.functions";
 import { saveBulkImportedInvoice } from "@/lib/bulk-invoice-import";
 import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
 import { emptyItem, computeItem, type LineItem } from "@/components/forms/shared/types";

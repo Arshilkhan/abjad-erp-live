@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { amountInWords } from "@/lib/format";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/lib/invoice-history";
-import { downloadInvoicePdf } from "@/lib/invoice-pdf-download.functions";
+import { downloadInvoicePdf } from "@/server/pdf/invoice-pdf-download.functions";
 import { salesDocumentConfig, type SalesDocumentKind } from "@/lib/sales-documents";
 import { typeLabels } from "@/lib/document-labels";
 
