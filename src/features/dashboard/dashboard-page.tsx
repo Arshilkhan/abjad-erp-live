@@ -9,7 +9,7 @@ import {
   FileSpreadsheet,
   ShoppingCart,
 } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/lib/auth-context";
 import { formatINR, formatCompactINR } from "@/lib/format";
 import { currentFyStart } from "@/components/reports/shared/financial-year-utils";
