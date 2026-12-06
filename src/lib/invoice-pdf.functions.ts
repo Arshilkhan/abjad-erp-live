@@ -35,7 +35,7 @@ export const extractInvoicePdf = createServerFn({ method: "POST" })
 
     await enforceRateLimit("pdf-extract", context.userId, 20, 3600);
 
-    const { extractInvoiceFromFile } = await import("./invoice-pdf-extract.server");
+    const { extractInvoiceFromFile } = await import("@/server/pdf/invoice-pdf-extract.server");
 
     return await extractInvoiceFromFile(data.fileData, data.fileName);
   });
@@ -72,7 +72,7 @@ export const extractInvoicePdfBulk = createServerFn({ method: "POST" })
 
     await enforceRateLimit("pdf-extract-bulk", context.userId, 200, 3600);
 
-    const { extractInvoiceFromFile } = await import("./invoice-pdf-extract.server");
+    const { extractInvoiceFromFile } = await import("@/server/pdf/invoice-pdf-extract.server");
 
     return await extractInvoiceFromFile(data.fileData, data.fileName);
   });

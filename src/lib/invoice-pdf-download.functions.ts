@@ -22,7 +22,7 @@ export const downloadInvoicePdf = createServerFn({ method: "POST" })
 
     const { invoice, items, company, customerBankAccount } = doc;
 
-    const { buildInvoicePdf } = await import("./invoice-pdf-build.server");
+    const { buildInvoicePdf } = await import("@/server/pdf/invoice-pdf-build.server");
 
     const pdfBytes = await buildInvoicePdf(
       invoice,

@@ -19,7 +19,7 @@ import {
   createAppUser,
   setUserPanels,
   deleteAppUser,
-} from "@/server/admin/admin-users.functions";
+} from "@/lib/admin-users.functions";
 import { Trash2, ChevronDown } from "lucide-react";
 import type { DocumentAction, DocumentPermissions } from "@/features/auth/auth-context";
 import type { SalesDocumentKind } from "@/lib/sales-documents";

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { extractInvoicePdf } from "@/server/pdf/invoice-pdf.functions";
+import { extractInvoicePdf } from "@/lib/invoice-pdf.functions";
 import { sendInvoiceEmail } from "@/lib/invoice-email.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/auth-context";
