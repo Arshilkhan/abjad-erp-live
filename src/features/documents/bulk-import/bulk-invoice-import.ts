@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { computeItem, type LineItem } from "@/components/forms/shared/types";
+import { computeItem, type LineItem } from "@/features/documents/forms/shared/types";
 import type { Json } from "@/integrations/supabase/types";
 
 interface BulkInvoiceData {

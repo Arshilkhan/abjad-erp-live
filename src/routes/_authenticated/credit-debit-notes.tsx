@@ -6,13 +6,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CreditDebitNoteTable } from "@/components/documents/credit-debit-note-table";
+import { CreditDebitNoteTable } from "@/features/documents/tables/credit-debit-note-table";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
-import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
+import { CancelInvoiceDialog } from "@/features/documents/components/cancel-invoice-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/auth-context";
-import type { CreditDebitNoteRow } from "@/components/documents/credit-debit-note-table";
+import type { CreditDebitNoteRow } from "@/features/documents/tables/credit-debit-note-table";
 import {
   filterInvoicesByFinancialYear,
   getFinancialYearEndDate,

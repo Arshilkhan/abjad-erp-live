@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { formatINR, amountInWords } from "@/lib/format";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { toast } from "sonner";
 
 const REASONS = [

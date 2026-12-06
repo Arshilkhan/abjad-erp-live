@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PANELS } from "@/lib/panels";
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 type DocumentAction = "create" | "duplicate" | "cancel" | "download_pdf";
 

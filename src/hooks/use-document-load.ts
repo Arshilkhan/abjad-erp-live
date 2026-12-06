@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { emptyItem, type LineItem } from "@/components/forms/shared/types";
+import { emptyItem, type LineItem } from "@/features/documents/forms/shared/types";
 
 export function useDocumentLoad(args: any) {
   const { existing, hydratedRef, isChallan, isTaxInvoice, formConfig, customer,

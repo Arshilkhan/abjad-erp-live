@@ -5,8 +5,8 @@ import { ChevronLeft, Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ChallanTable } from "@/components/documents/challan-table";
-import { useInvoiceFolders } from "@/lib/invoice-folders";
+import { ChallanTable } from "@/features/documents/tables/challan-table";
+import { useInvoiceFolders } from "@/features/documents/api/invoice-folders";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 

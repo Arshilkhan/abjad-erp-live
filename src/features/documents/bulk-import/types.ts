@@ -1,4 +1,4 @@
-import type { LineItem } from "@/components/forms/shared/types";
+import type { LineItem } from "@/features/documents/forms/shared/types";
 
 export type ExtractedInvoice = {
   customer_name?: string;

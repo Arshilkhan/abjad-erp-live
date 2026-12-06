@@ -13,7 +13,7 @@ import {
 import { formatINR, billNo } from "@/lib/format";
 import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { logInvoiceEvent } from "@/lib/invoice-history";
+import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import type { Allocation } from "../types";
 
 export function ReverseAllocationDialog({

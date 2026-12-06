@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Ban, Copy, Pencil, Printer, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
+import { CancelInvoiceDialog } from "@/features/documents/components/cancel-invoice-dialog";
 import { billNo } from "@/lib/format";
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 type Props = {
   id: string;

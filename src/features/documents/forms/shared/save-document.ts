@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildDocumentItemRows } from "./document-item-payload";
 import type { LineItem } from "./types";
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 interface SaveDocumentArgs {
   supabase: SupabaseClient;

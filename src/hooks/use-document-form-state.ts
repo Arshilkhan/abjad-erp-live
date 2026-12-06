@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { emptyItem, type LineItem } from "@/components/forms/shared/types";
+import { emptyItem, type LineItem } from "@/features/documents/forms/shared/types";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const addSortedUnique = (list: string[], value: string) =>

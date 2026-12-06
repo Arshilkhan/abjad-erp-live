@@ -22,7 +22,7 @@ import {
 } from "@/lib/admin-users.functions";
 import { Trash2, ChevronDown } from "lucide-react";
 import type { DocumentAction, DocumentPermissions } from "@/features/auth/auth-context";
-import type { SalesDocumentKind } from "@/lib/sales-documents";
+import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
 
 export const Route = createFileRoute("/_authenticated/users")({
   head: () => ({

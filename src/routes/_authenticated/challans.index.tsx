@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DocumentFolderView } from "@/components/documents/document-folder-view";
+import { DocumentFolderView } from "@/features/documents/tables/document-folder-view";
 
 export const Route = createFileRoute("/_authenticated/challans/")({
   head: () => ({

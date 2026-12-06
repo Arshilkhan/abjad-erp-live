@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { DocumentForm } from "@/components/forms/document-form";
+import { DocumentForm } from "@/features/documents/forms/document-form";
 
 export type InvoiceFormProps = ComponentProps<typeof DocumentForm>;
 

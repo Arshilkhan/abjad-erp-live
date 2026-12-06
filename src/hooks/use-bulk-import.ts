@@ -2,9 +2,9 @@ import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react"
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractInvoicePdfBulk } from "@/lib/invoice-pdf.functions";
-import { saveBulkImportedInvoice } from "@/lib/bulk-invoice-import";
-import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
-import { emptyItem, computeItem, type LineItem } from "@/components/forms/shared/types";
+import { saveBulkImportedInvoice } from "@/features/documents/bulk-import/bulk-invoice-import";
+import { resolveCustomer, resolveProducts } from "@/features/documents/forms/shared/resolve-document-data";
+import { emptyItem, computeItem, type LineItem } from "@/features/documents/forms/shared/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/auth-context";
 import { amountInWords } from "@/lib/format";
@@ -22,8 +22,8 @@ import {
   readFileAsDataUrl,
   runPool,
   toNumber,
-} from "@/features/invoices/bulk-import/bulk-import-utils";
-import type { ExtractedInvoice, ImportFile } from "@/features/invoices/bulk-import/types";
+} from "@/features/documents/bulk-import/bulk-import-utils";
+import type { ExtractedInvoice, ImportFile } from "@/features/documents/bulk-import/types";
 
 
 export function useBulkImport() {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { InvoiceForm } from "@/components/invoice-form";
+import { InvoiceForm } from "@/features/documents/forms/invoice-form";
 
 export const Route = createFileRoute("/_authenticated/invoices/new")({
   head: () => ({
