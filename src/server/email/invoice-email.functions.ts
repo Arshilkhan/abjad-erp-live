@@ -15,13 +15,13 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 
-    const { enforceRateLimit } = await import("./rate-limit.server");
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
 
     await enforceRateLimit("invoice-email", context.userId, 60, 3600);
 
     await enforceRateLimit("invoice-email-doc", data.invoiceId, 5, 3600);
 
-    const { fetchSalesDocument } = await import("./sales-document-fetch.server");
+    const { fetchSalesDocument } = await import("@/lib/sales-document-fetch.server");
 
     const doc = await fetchSalesDocument(supabase, data.invoiceId, data.kind);
 
@@ -77,7 +77,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
 
     const pdfBase64 = btoa(binary);
 
-    const { sendResendEmail } = await import("@/lib/email-templates/send-email-resend");
+    const { sendResendEmail } = await import("@/server/email/templates/send-email-resend");
 
     await sendResendEmail("invoice-sent", email, {
       templateData: {

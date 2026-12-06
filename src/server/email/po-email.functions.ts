@@ -14,7 +14,7 @@ export const sendPoEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 
-    const { enforceRateLimit } = await import("./rate-limit.server");
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
     await enforceRateLimit("po-email", context.userId, 60, 3600);
     await enforceRateLimit("po-email-doc", data.poId, 5, 3600);
 
@@ -56,7 +56,7 @@ export const sendPoEmail = createServerFn({ method: "POST" })
       <p>Regards,<br/>${company?.name ?? "ABJAD Engineering Works"}</p>
     </div>`;
 
-    const { sendResendHtmlEmail } = await import("@/lib/email-templates/send-email-resend");
+    const { sendResendHtmlEmail } = await import("@/server/email/templates/send-email-resend");
     await sendResendHtmlEmail({
       to: email,
       subject: `Purchase Order ${po.po_number}${company?.name ? ` - ${company.name}` : ""}`,

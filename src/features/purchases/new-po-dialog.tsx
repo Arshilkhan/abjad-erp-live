@@ -21,7 +21,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import type { TypeaheadOption } from "@/components/common/typeahead-input";
-import { sendPoEmail } from "@/lib/po-email.functions";
+import { sendPoEmail } from "@/server/email/po-email.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { savePurchaseOrder } from "./api";
 import { usePOForm } from "@/hooks/use-po-form";
