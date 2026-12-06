@@ -12,7 +12,7 @@ import {
 import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/lib/auth-context";
 import { formatINR, formatCompactINR } from "@/lib/format";
-import { currentFyStart } from "@/components/reports/shared/financial-year-utils";
+import { currentFyStart } from "@/lib/financial-year/financial-year-utils";
 import { useDashboardData } from "./use-dashboard-data";
 import { Kpi } from "./kpi";
 import { MonthlySalesChart } from "./monthly-sales-chart";

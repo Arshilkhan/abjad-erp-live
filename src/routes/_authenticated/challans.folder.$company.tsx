@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ChallanTable } from "@/components/documents/challan-table";
 import { useInvoiceFolders } from "@/lib/invoice-folders";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 
 export const Route = createFileRoute("/_authenticated/challans/folder/$company")({
   head: () => ({ meta: [{ title: "Challan Company Folder — ABJAD ERP" }] }),

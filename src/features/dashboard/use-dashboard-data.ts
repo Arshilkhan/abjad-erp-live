@@ -1,7 +1,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { getLocalDateString } from "@/components/reports/shared/financial-year-utils";
+import { getLocalDateString } from "@/lib/financial-year/financial-year-utils";
 
 export type DashboardInvoice = {
   id: string;

@@ -5,7 +5,7 @@ import type {
   LedgerInvoice,
   LedgerPayment,
 } from "../ledger-types";
-import type { FinancialYear } from "../useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 import {
   ALIGN_LEFT,
   createWorkbook,

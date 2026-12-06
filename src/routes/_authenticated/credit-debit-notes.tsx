@@ -8,7 +8,7 @@ import { Search, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreditDebitNoteTable } from "@/components/documents/credit-debit-note-table";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -16,7 +16,7 @@ import type { CreditDebitNoteRow } from "@/components/documents/credit-debit-not
 import {
   filterInvoicesByFinancialYear,
   getFinancialYearEndDate,
-} from "@/components/reports/shared/financial-year-utils";
+} from "@/lib/financial-year/financial-year-utils";
 
 export const Route = createFileRoute("/_authenticated/credit-debit-notes")({
   head: () => ({

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { ALL_FINANCIAL_YEARS } from "@/features/payments/payments-utils";
 
 export function usePaymentsFinancialYear() {

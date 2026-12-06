@@ -1,6 +1,6 @@
 import type ExcelJS from "exceljs";
 import { billNo } from "@/lib/format";
-import type { FinancialYear } from "./useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 export type LedgerCompanyProfile = {
   name: string | null;

@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { EMPTY_FORM, pickDefaultYear } from "./constants";
 import { useCustomers } from "./use-customers";
 import { CustomerDialog } from "./components/customer-dialog";

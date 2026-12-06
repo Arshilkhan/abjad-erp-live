@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { FinancialYear } from "@/components/reports/shared/useFinancialYears";
-import { filterInvoicesByFinancialYear } from "@/components/reports/shared/financial-year-utils";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
+import { filterInvoicesByFinancialYear } from "@/lib/financial-year/financial-year-utils";
 
 export const UNFILED = "Unfiled";
 

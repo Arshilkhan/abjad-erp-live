@@ -20,7 +20,7 @@ import {
 import { OpeningBalanceSection } from "./opening-balance-section";
 import { INPUT_FIELDS, TEXTAREA_FIELDS } from "../constants";
 import type { BankAccount, CustomerForm } from "../types";
-import type { FinancialYear } from "@/components/reports/shared/useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 type CustomerDialogProps = {
   open: boolean;

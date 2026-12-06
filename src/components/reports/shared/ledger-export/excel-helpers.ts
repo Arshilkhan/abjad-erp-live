@@ -1,6 +1,6 @@
 import type ExcelJS from "exceljs";
 import type { LedgerCompanyProfile, LedgerCustomer } from "../ledger-types";
-import type { FinancialYear } from "../useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const AMOUNT_FORMAT = "#,##0.00;[Red]-#,##0.00";

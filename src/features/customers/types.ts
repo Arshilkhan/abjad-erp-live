@@ -1,6 +1,6 @@
 
 import type { Tables } from "@/integrations/supabase/types";
-import type { FinancialYear } from "@/components/reports/shared/useFinancialYears";
+import type { FinancialYear } from "@/lib/financial-year/useFinancialYears";
 
 export type CustomerRow = Tables<"customers"> & {
   bank_account_id: string | null;

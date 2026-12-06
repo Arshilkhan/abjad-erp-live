@@ -14,7 +14,7 @@ import { ProformaTable } from "@/components/documents/proforma-table";
 import { QuotationTable } from "@/components/documents/quotation-table";
 import { ChallanTable } from "@/components/documents/challan-table";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 
 type DocumentKind = "tax_invoice" | "proforma" | "quotation" | "delivery_challan";
 type DocumentTable = "invoices" | "performa" | "quotation" | "challan";

@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { billNo } from "@/lib/format";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import {
   filterInvoicesByFinancialYear,
   getFinancialYearEndDate,
-} from "@/components/reports/shared/financial-year-utils";
+} from "@/lib/financial-year/financial-year-utils";
 import { customerDisplayName, documentLabel } from "@/components/reports/shared/ledger-utils";
 import type {
   Customer,

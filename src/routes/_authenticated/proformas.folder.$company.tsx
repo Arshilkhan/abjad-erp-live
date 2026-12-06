@@ -9,7 +9,7 @@ import { ProformaTable } from "@/components/documents/proforma-table";
 import { useInvoiceFolders } from "@/lib/invoice-folders";
 import { formatINR } from "@/lib/format";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
-import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
+import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 
 export const Route = createFileRoute("/_authenticated/proformas/folder/$company")({
   head: () => ({ meta: [{ title: "Proforma Company Folder — ABJAD ERP" }] }),
