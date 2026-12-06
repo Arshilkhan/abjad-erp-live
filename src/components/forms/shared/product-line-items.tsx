@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { TypeaheadInput } from "@/components/typeahead-input";
+import { TypeaheadInput } from "@/components/common/typeahead-input";
 import { formatINR } from "@/lib/format";
 import { Plus, Trash2 } from "lucide-react";
 

@@ -13,7 +13,7 @@ import { TaxInvoiceTable } from "@/components/documents/tax-invoice-table";
 import { ProformaTable } from "@/components/documents/proforma-table";
 import { QuotationTable } from "@/components/documents/quotation-table";
 import { ChallanTable } from "@/components/documents/challan-table";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
 
 type DocumentKind = "tax_invoice" | "proforma" | "quotation" | "delivery_challan";

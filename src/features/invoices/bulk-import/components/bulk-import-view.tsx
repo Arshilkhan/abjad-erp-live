@@ -3,7 +3,7 @@ import type { ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileText, Loader2, RefreshCw, Trash2, Upload } from "lucide-react";
-import { Stat } from "@/components/stat";
+import { Stat } from "@/components/common/stat";
 import { ImportFileCard } from "./import-file-card";
 import { MAX_FILES } from "../bulk-import-utils";
 import type { ImportFile } from "../types";

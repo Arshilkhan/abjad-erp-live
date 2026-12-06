@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Search, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CreditDebitNoteTable } from "@/components/documents/credit-debit-note-table";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
 import { supabase } from "@/integrations/supabase/client";

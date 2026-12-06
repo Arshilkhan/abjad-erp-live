@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TypeaheadInput, type TypeaheadOption } from "@/components/typeahead-input";
+import { TypeaheadInput, type TypeaheadOption } from "@/components/common/typeahead-input";
 import { formatINR } from "@/lib/format";
 import type { POLine } from "@/hooks/use-po-form";
 

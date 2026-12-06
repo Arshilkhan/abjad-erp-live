@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { formatINR } from "@/lib/format";
 import { Plus } from "lucide-react";
 

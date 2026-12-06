@@ -1,4 +1,4 @@
-import type { FinancialYear } from "./useFinancialYears";
+import type { FinancialYear } from "@/components/reports/shared/useFinancialYears";
 
 type FinancialYearSelectorProps = {
   financialYears: FinancialYear[];

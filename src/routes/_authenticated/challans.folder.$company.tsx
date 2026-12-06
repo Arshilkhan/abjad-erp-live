@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ChallanTable } from "@/components/documents/challan-table";
 import { useInvoiceFolders } from "@/lib/invoice-folders";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
 
 export const Route = createFileRoute("/_authenticated/challans/folder/$company")({

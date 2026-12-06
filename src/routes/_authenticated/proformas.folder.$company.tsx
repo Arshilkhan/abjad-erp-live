@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ProformaTable } from "@/components/documents/proforma-table";
 import { useInvoiceFolders } from "@/lib/invoice-folders";
 import { formatINR } from "@/lib/format";
-import { FinancialYearSelector } from "@/components/reports/shared/FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/components/reports/shared/useFinancialYears";
 
 export const Route = createFileRoute("/_authenticated/proformas/folder/$company")({

@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { TypeaheadInput, type TypeaheadOption } from "@/components/typeahead-input";
+import { TypeaheadInput, type TypeaheadOption } from "@/components/common/typeahead-input";
 
 type Props = {
   vendor: Record<string, any>;

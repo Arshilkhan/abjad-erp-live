@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { FinancialYearSelector } from "./FinancialYearSelector";
+import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import type { FinancialYear } from "./ledger-types";
 
 export function LedgerFinancialYearFilter({
