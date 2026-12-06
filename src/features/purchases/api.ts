@@ -30,9 +30,29 @@ type SavePurchaseOrderArgs = {
 
 export async function savePurchaseOrder(args: SavePurchaseOrderArgs) {
   const {
-    poNumber, poDate, expected, vendorId, vendor, vendors, isIgst, notes,
-    lines, netValue, sgst, cgst, igst, roundOff, rounded, send, emailPo,
-    invalidateVendors, setSaving, resetForm, onSaved, onClose, saving,
+    poNumber,
+    poDate,
+    expected,
+    vendorId,
+    vendor,
+    vendors,
+    isIgst,
+    notes,
+    lines,
+    netValue,
+    sgst,
+    cgst,
+    igst,
+    roundOff,
+    rounded,
+    send,
+    emailPo,
+    invalidateVendors,
+    setSaving,
+    resetForm,
+    onSaved,
+    onClose,
+    saving,
   } = args;
 
   if (saving) return;
@@ -52,8 +72,7 @@ export async function savePurchaseOrder(args: SavePurchaseOrderArgs) {
 
     if (!vId) {
       const existing = vendors.find(
-        (item: any) =>
-          (item.vendor_name ?? "").toLowerCase() === name.toLowerCase(),
+        (item: any) => (item.vendor_name ?? "").toLowerCase() === name.toLowerCase(),
       );
 
       if (existing) {
@@ -125,24 +144,16 @@ export async function savePurchaseOrder(args: SavePurchaseOrderArgs) {
       purchase_order_id: po.id,
       sr_no: index + 1,
       product_id: line.product_id,
-      description: [line.product_name.trim(), line.description.trim()]
-        .filter(Boolean)
-        .join(" — "),
+      description: [line.product_name.trim(), line.description.trim()].filter(Boolean).join(" — "),
       hsn_code: line.hsn || null,
       quantity: Number(line.qty) || 0,
       unit_rate: Number(line.rate) || 0,
       tax_pct: Number(line.tax_pct) || 0,
-      tax_amount:
-        (Number(line.qty) * Number(line.rate) * Number(line.tax_pct)) / 100,
-      total_amount:
-        Number(line.qty) *
-        Number(line.rate) *
-        (1 + Number(line.tax_pct) / 100),
+      tax_amount: (Number(line.qty) * Number(line.rate) * Number(line.tax_pct)) / 100,
+      total_amount: Number(line.qty) * Number(line.rate) * (1 + Number(line.tax_pct) / 100),
     }));
 
-    const { error: itemsError } = await supabase
-      .from("purchase_order_items")
-      .insert(items);
+    const { error: itemsError } = await supabase.from("purchase_order_items").insert(items);
 
     if (itemsError) {
       toast.error(itemsError.message);
@@ -158,9 +169,7 @@ export async function savePurchaseOrder(args: SavePurchaseOrderArgs) {
           if (result?.sent) {
             toast.success(`PO emailed to ${result.email}`);
           } else {
-            toast.warning(
-              `PO saved, but the email was not sent (${result?.reason ?? "unknown"})`,
-            );
+            toast.warning(`PO saved, but the email was not sent (${result?.reason ?? "unknown"})`);
           }
         } catch (error: any) {
           toast.error(
@@ -168,9 +177,7 @@ export async function savePurchaseOrder(args: SavePurchaseOrderArgs) {
           );
         }
       } else {
-        toast.warning(
-          "PO saved and marked sent, but this vendor has no email on file",
-        );
+        toast.warning("PO saved and marked sent, but this vendor has no email on file");
       }
     } else {
       toast.success("Purchase order saved as draft");

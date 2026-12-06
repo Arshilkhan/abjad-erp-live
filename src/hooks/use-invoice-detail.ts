@@ -7,7 +7,10 @@ import { amountInWords } from "@/lib/format";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { downloadInvoicePdf } from "@/lib/invoice-pdf-download.functions";
-import { salesDocumentConfig, type SalesDocumentKind } from "@/features/documents/api/sales-documents";
+import {
+  salesDocumentConfig,
+  type SalesDocumentKind,
+} from "@/features/documents/api/sales-documents";
 import { typeLabels } from "@/lib/document-labels";
 
 export function useInvoiceDetail(id: string, kind: SalesDocumentKind) {
@@ -337,7 +340,17 @@ export function useInvoiceDetail(id: string, kind: SalesDocumentKind) {
   const invalidateInvoice = () => qc.invalidateQueries({ queryKey: ["invoice", kind, id] });
 
   return {
-    data, isLoading, invoice, items, typeLabel, isCancelled, downloading,
-    downloadPdf, duplicate, markSent, cancelOther, invalidateInvoice,
+    data,
+    isLoading,
+    invoice,
+    items,
+    typeLabel,
+    isCancelled,
+    downloading,
+    downloadPdf,
+    duplicate,
+    markSent,
+    cancelOther,
+    invalidateInvoice,
   };
 }

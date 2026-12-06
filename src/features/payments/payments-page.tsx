@@ -86,10 +86,7 @@ export function PaymentsPage() {
         </TabsList>
 
         <TabsContent value="outstanding">
-          <OutstandingInvoicesTab
-            isLoading={data.isLoading}
-            outstanding={data.outstanding}
-          />
+          <OutstandingInvoicesTab isLoading={data.isLoading} outstanding={data.outstanding} />
         </TabsContent>
         <TabsContent value="unallocated">
           <UnallocatedPaymentsTab

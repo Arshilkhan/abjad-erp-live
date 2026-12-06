@@ -17,7 +17,13 @@ type Props = {
 };
 
 export function POLinesTable({
-  lines, productOptions, addLine, removeLine, setLine, changeProductName, selectProduct,
+  lines,
+  productOptions,
+  addLine,
+  removeLine,
+  setLine,
+  changeProductName,
+  selectProduct,
 }: Props) {
   return (
     <div className="mt-4">
@@ -52,9 +58,7 @@ export function POLinesTable({
                     options={productOptions}
                     placeholder="Product name"
                     onChange={(value) => changeProductName(index, value)}
-                    onSelect={(option) =>
-                      selectProduct(index, option.id, option.label)
-                    }
+                    onSelect={(option) => selectProduct(index, option.id, option.label)}
                   />
                 </td>
                 <td className="p-1">

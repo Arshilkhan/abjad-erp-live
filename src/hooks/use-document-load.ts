@@ -2,14 +2,44 @@ import { useEffect } from "react";
 import { emptyItem, type LineItem } from "@/features/documents/forms/shared/types";
 
 export function useDocumentLoad(args: any) {
-  const { existing, hydratedRef, isChallan, isTaxInvoice, formConfig, customer,
-    setCustomerId, setCustomerText, setInvoiceDate, setDocumentNumber, setPoNumber,
-    setPoDate, setReferenceChallanNumber, setReferenceChallanDates, setChallanNumber,
-    setChallanDates, setWorkOrder, setFreight, setPacking, setOtherCharges,
-    setTransportCharges, setDeliveryCharges, setDeliveryMode, setPaymentTerms,
-    setNotes, setMovementReason, setTransporterName, setPlaceOfDispatch,
-    setPlaceOfDelivery, setItems, setProductTexts, setCustCompany, setCustAddress,
-    setCustMobile, setCustEmail, setCustGst } = args;
+  const {
+    existing,
+    hydratedRef,
+    isChallan,
+    isTaxInvoice,
+    formConfig,
+    customer,
+    setCustomerId,
+    setCustomerText,
+    setInvoiceDate,
+    setDocumentNumber,
+    setPoNumber,
+    setPoDate,
+    setReferenceChallanNumber,
+    setReferenceChallanDates,
+    setChallanNumber,
+    setChallanDates,
+    setWorkOrder,
+    setFreight,
+    setPacking,
+    setOtherCharges,
+    setTransportCharges,
+    setDeliveryCharges,
+    setDeliveryMode,
+    setPaymentTerms,
+    setNotes,
+    setMovementReason,
+    setTransporterName,
+    setPlaceOfDispatch,
+    setPlaceOfDelivery,
+    setItems,
+    setProductTexts,
+    setCustCompany,
+    setCustAddress,
+    setCustMobile,
+    setCustEmail,
+    setCustGst,
+  } = args;
 
   useEffect(() => {
     if (!existing || hydratedRef.current) return;
@@ -23,13 +53,16 @@ export function useDocumentLoad(args: any) {
       setPoNumber(inv.po_number ?? "");
       setPoDate(inv.po_date ?? "");
       setReferenceChallanNumber(inv.reference_challan_number ?? "");
-      setReferenceChallanDates((inv.reference_challan_dates as string[] | null) ??
-        (inv.reference_challan_date ? [inv.reference_challan_date] : []));
+      setReferenceChallanDates(
+        (inv.reference_challan_dates as string[] | null) ??
+          (inv.reference_challan_date ? [inv.reference_challan_date] : []),
+      );
     }
     if (isChallan) {
       setChallanNumber(inv.challan_number ?? "");
-      setChallanDates((inv.challan_dates as string[] | null) ??
-        (inv.challan_date ? [inv.challan_date] : []));
+      setChallanDates(
+        (inv.challan_dates as string[] | null) ?? (inv.challan_date ? [inv.challan_date] : []),
+      );
     }
     setWorkOrder(inv.work_order_number ?? "");
     if (formConfig.showPaymentTerms) {
@@ -53,9 +86,12 @@ export function useDocumentLoad(args: any) {
       const nextTexts: string[] = [];
       existing.items.forEach((it: any, i: number) => {
         nextItems.push({
-          sr_no: it.sr_no ?? i + 1, product_id: it.product_id,
-          hsn_code: it.hsn_code ?? "", description: it.description ?? "",
-          quantity: Number(it.quantity ?? 1), uom: it.uom ?? "NOS",
+          sr_no: it.sr_no ?? i + 1,
+          product_id: it.product_id,
+          hsn_code: it.hsn_code ?? "",
+          description: it.description ?? "",
+          quantity: Number(it.quantity ?? 1),
+          uom: it.uom ?? "NOS",
           unit_rate: isChallan ? 0 : Number(it.unit_rate ?? 0),
           discount_mode: "pct" as const,
           discount_value: isChallan ? 0 : Number(it.discount_pct ?? 0),
@@ -64,9 +100,11 @@ export function useDocumentLoad(args: any) {
         });
         nextTexts.push(it.description ?? "");
       });
-      setItems(nextItems); setProductTexts(nextTexts);
+      setItems(nextItems);
+      setProductTexts(nextTexts);
     } else {
-      setItems([emptyItem(1)]); setProductTexts([""]);
+      setItems([emptyItem(1)]);
+      setProductTexts([""]);
     }
   }, [existing]);
 

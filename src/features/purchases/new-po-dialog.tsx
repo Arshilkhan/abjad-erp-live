@@ -127,7 +127,9 @@ export function NewPODialog({
               value={form.isIgst ? "igst" : "sgst"}
               onValueChange={(value) => form.setIsIgst(value === "igst")}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="sgst">SGST + CGST (intra-state)</SelectItem>
                 <SelectItem value="igst">IGST (inter-state)</SelectItem>

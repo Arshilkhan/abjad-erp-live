@@ -3,7 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { extractInvoicePdfBulk } from "@/lib/invoice-pdf.functions";
 import { saveBulkImportedInvoice } from "@/features/documents/bulk-import/bulk-invoice-import";
-import { resolveCustomer, resolveProducts } from "@/features/documents/forms/shared/resolve-document-data";
+import {
+  resolveCustomer,
+  resolveProducts,
+} from "@/features/documents/forms/shared/resolve-document-data";
 import { emptyItem, computeItem, type LineItem } from "@/features/documents/forms/shared/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/auth-context";
@@ -24,7 +27,6 @@ import {
   toNumber,
 } from "@/features/documents/bulk-import/bulk-import-utils";
 import type { ExtractedInvoice, ImportFile } from "@/features/documents/bulk-import/types";
-
 
 export function useBulkImport() {
   const runExtract = useServerFn(extractInvoicePdfBulk);
@@ -275,21 +277,24 @@ export function useBulkImport() {
     }
   }, [files, processing, bulkSaving, extractFile]);
 
-  const discardAll = useCallback((resetInput?: () => void) => {
-    if (!files.length || processing || bulkSaving) return;
+  const discardAll = useCallback(
+    (resetInput?: () => void) => {
+      if (!files.length || processing || bulkSaving) return;
 
-    const importedCount = files.filter((file) => file.status === "saved").length;
-    const message =
-      importedCount > 0
-        ? `Discard all ${files.length} document(s) from this page? The ${importedCount} already imported invoice(s) will remain saved in the ERP.`
-        : `Discard all ${files.length} document(s) from this import queue?`;
+      const importedCount = files.filter((file) => file.status === "saved").length;
+      const message =
+        importedCount > 0
+          ? `Discard all ${files.length} document(s) from this page? The ${importedCount} already imported invoice(s) will remain saved in the ERP.`
+          : `Discard all ${files.length} document(s) from this import queue?`;
 
-    if (!window.confirm(message)) return;
+      if (!window.confirm(message)) return;
 
-    setFiles([]);
-    resetInput?.();
-    toast.success("All documents were removed from the import queue.");
-  }, [files, processing, bulkSaving]);
+      setFiles([]);
+      resetInput?.();
+      toast.success("All documents were removed from the import queue.");
+    },
+    [files, processing, bulkSaving],
+  );
 
   const approveInvoice = useCallback(
     async (file: ImportFile) => {
@@ -561,5 +566,4 @@ export function useBulkImport() {
     discardAll,
     approveAll,
   };
-
 }

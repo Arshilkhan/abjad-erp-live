@@ -122,7 +122,10 @@ export function ViewPODialog({
 
               <PurchaseOrderSummaryRow k="PO Date" v={formatDate(po.po_date)} />
 
-              <PurchaseOrderSummaryRow k="Expected" v={po.expected_date ? formatDate(po.expected_date) : "—"} />
+              <PurchaseOrderSummaryRow
+                k="Expected"
+                v={po.expected_date ? formatDate(po.expected_date) : "—"}
+              />
 
               <PurchaseOrderSummaryRow k="Status" v={String(po.status)} />
 

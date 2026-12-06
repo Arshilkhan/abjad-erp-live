@@ -1,20 +1,12 @@
 import { PageHeader } from "@/components/layout/page-header";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PurchaseOrdersTab } from "./purchase-orders-tab";
 import { VendorsTab } from "./vendors-tab";
 
 export function PurchasesPage() {
   return (
     <>
-      <PageHeader
-        title="Purchases"
-        description="Vendor directory and purchase orders."
-      />
+      <PageHeader title="Purchases" description="Vendor directory and purchase orders." />
 
       <Tabs defaultValue="orders">
         <TabsList>

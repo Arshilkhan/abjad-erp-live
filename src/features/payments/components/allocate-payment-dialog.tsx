@@ -20,11 +20,7 @@ import {
 import { formatINR, billNo } from "@/lib/format";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
-import {
-  getCustomerName,
-  getInvoiceDue,
-  getUnallocatedAmount,
-} from "../payments-utils";
+import { getCustomerName, getInvoiceDue, getUnallocatedAmount } from "../payments-utils";
 import type { Allocation, Invoice, Payment } from "../types";
 
 export function AllocatePaymentDialog({

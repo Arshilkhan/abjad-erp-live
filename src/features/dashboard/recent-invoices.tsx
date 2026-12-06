@@ -1,4 +1,3 @@
-
 import { Link } from "@tanstack/react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,28 +17,20 @@ type Props = {
   isLoading: boolean;
 };
 
-export function RecentInvoices({
-  invoices,
-  isLoading,
-}: Props) {
+export function RecentInvoices({ invoices, isLoading }: Props) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="text-base">Recent Invoices</CardTitle>
 
-        <Link
-          to="/invoices"
-          className="text-xs font-medium text-primary hover:underline"
-        >
+        <Link to="/invoices" className="text-xs font-medium text-primary hover:underline">
           View all
         </Link>
       </CardHeader>
 
       <CardContent className="p-0">
         {isLoading ? (
-          <p className="p-5 text-sm text-muted-foreground">
-            Loading…
-          </p>
+          <p className="p-5 text-sm text-muted-foreground">Loading…</p>
         ) : invoices.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">
             No invoices yet.{" "}
@@ -51,18 +42,12 @@ export function RecentInvoices({
         ) : (
           <ul className="divide-y">
             {invoices.map((invoice) => (
-              <li
-                key={invoice.id}
-                className="flex items-center justify-between px-5 py-3"
-              >
+              <li key={invoice.id} className="flex items-center justify-between px-5 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    {billNo(invoice.invoice_number)}
-                  </p>
+                  <p className="truncate text-sm font-medium">{billNo(invoice.invoice_number)}</p>
 
                   <p className="truncate text-xs text-muted-foreground">
-                    {invoice.customer_name_snapshot ?? "—"} •{" "}
-                    {formatDate(invoice.invoice_date)}
+                    {invoice.customer_name_snapshot ?? "—"} • {formatDate(invoice.invoice_date)}
                   </p>
                 </div>
 

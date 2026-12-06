@@ -25,10 +25,7 @@ const EMPTY_PAYMENTS: Payment[] = [];
 const EMPTY_OPENING_BALANCES: CustomerOpeningBalance[] = [];
 const COMPANY_PROFILE_STALE_MS = 10 * 60 * 1000;
 
-export function useCustomerLedgerData(
-  selectedCustomerId: string | null,
-  deferredSearch: string,
-) {
+export function useCustomerLedgerData(selectedCustomerId: string | null, deferredSearch: string) {
   const {
     financialYears,
     selectedFinancialYear,

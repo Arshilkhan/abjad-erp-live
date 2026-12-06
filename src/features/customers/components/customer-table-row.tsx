@@ -1,11 +1,7 @@
-
 import { memo } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { formatINR } from "@/lib/format";
 import type { CustomerTableRowProps } from "../types";
 
@@ -35,9 +31,7 @@ export const CustomerTableRow = memo(function CustomerTableRow({
         <span className="text-xs text-muted-foreground">({row.state_code})</span>
       </TableCell>
 
-      <TableCell className="text-right tabular-nums">
-        {formatINR(row.credit_limit)}
-      </TableCell>
+      <TableCell className="text-right tabular-nums">{formatINR(row.credit_limit)}</TableCell>
 
       <TableCell>
         <div className="flex justify-end gap-1">

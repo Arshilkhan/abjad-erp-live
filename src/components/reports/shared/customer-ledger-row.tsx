@@ -1,9 +1,6 @@
 import { memo } from "react";
 import { formatINR } from "@/lib/format";
-import {
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import type { CustomerSummary } from "./ledger-types";
 
 export const CustomerRow = memo(function CustomerRow({

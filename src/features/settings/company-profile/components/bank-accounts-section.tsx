@@ -1,13 +1,8 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BankAccountCard } from "./bank-account-card";
 import { BankAccountForm } from "./bank-account-form";
-import {
-  EMPTY_BANK_FORM,
-  type BankAccount,
-  type BankForm,
-} from "../use-company-profile";
+import { EMPTY_BANK_FORM, type BankAccount, type BankForm } from "../use-company-profile";
 
 type Props = {
   companyId: string | undefined;
@@ -78,14 +73,10 @@ export function BankAccountsSection({
           </p>
         )}
 
-        {loading && (
-          <p className="text-sm text-muted-foreground">Loading bank accounts…</p>
-        )}
+        {loading && <p className="text-sm text-muted-foreground">Loading bank accounts…</p>}
 
         {error && (
-          <p className="text-sm text-destructive">
-            Could not load bank accounts: {error.message}
-          </p>
+          <p className="text-sm text-destructive">Could not load bank accounts: {error.message}</p>
         )}
 
         {!loading && !error && bankAccounts.length === 0 && companyId && (

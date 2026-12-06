@@ -1,4 +1,3 @@
-
 import { CompanyInformationSection } from "./components/company-information-section";
 import { BankAccountsSection } from "./components/bank-accounts-section";
 import { useCompanyProfile } from "./use-company-profile";
@@ -7,11 +6,7 @@ export function CompanyProfile() {
   const profile = useCompanyProfile();
 
   if (profile.companyLoading) {
-    return (
-      <div className="text-sm text-muted-foreground">
-        Loading company profile…
-      </div>
-    );
+    return <div className="text-sm text-muted-foreground">Loading company profile…</div>;
   }
 
   return (

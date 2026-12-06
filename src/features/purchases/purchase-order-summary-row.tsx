@@ -4,11 +4,7 @@ type PurchaseOrderSummaryRowProps = {
   strong?: boolean;
 };
 
-export function PurchaseOrderSummaryRow({
-  k,
-  v,
-  strong,
-}: PurchaseOrderSummaryRowProps) {
+export function PurchaseOrderSummaryRow({ k, v, strong }: PurchaseOrderSummaryRowProps) {
   return (
     <div
       className={`flex justify-between ${

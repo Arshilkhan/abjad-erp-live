@@ -11,8 +11,13 @@ type Props = {
 };
 
 export function PaymentsStats({
-  totalSales, paymentsCollected, totalOutstanding, openInvoices,
-  totalUnallocated, overdue, formatCurrency,
+  totalSales,
+  paymentsCollected,
+  totalOutstanding,
+  openInvoices,
+  totalUnallocated,
+  overdue,
+  formatCurrency,
 }: Props) {
   return (
     <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -21,7 +26,11 @@ export function PaymentsStats({
       <Stat label="Total Outstanding" value={formatCurrency(totalOutstanding)} accent="warning" />
       <Stat label="Open Invoices" value={String(openInvoices)} />
       <Stat label="Unallocated Advances" value={formatCurrency(totalUnallocated)} />
-      <Stat label="Overdue Invoices" value={String(overdue)} accent={overdue ? "warning" : undefined} />
+      <Stat
+        label="Overdue Invoices"
+        value={String(overdue)}
+        accent={overdue ? "warning" : undefined}
+      />
     </div>
   );
 }

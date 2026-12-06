@@ -1,4 +1,3 @@
-
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -12,13 +11,7 @@ export const sendInvoiceEmail = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { sendInvoiceEmailOnServer } = await import(
-      "@/server/email/invoice-email.server"
-    );
+    const { sendInvoiceEmailOnServer } = await import("@/server/email/invoice-email.server");
 
-    return sendInvoiceEmailOnServer(
-      context.supabase,
-      context.userId,
-      data,
-    );
+    return sendInvoiceEmailOnServer(context.supabase, context.userId, data);
   });
