@@ -89,7 +89,7 @@ export const runBackupNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context as any);
-    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    const { enforceRateLimit } = await import("@/server/rate-limit.server");
     await enforceRateLimit("backup-run", context.userId, 5, 3600);
     const { runBackup } = await import("@/server/backup/backup.server");
     return await runBackup({ trigger: "manual", userId: context.userId });

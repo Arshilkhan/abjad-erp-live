@@ -6,7 +6,7 @@ import { saveBulkImportedInvoice } from "@/lib/bulk-invoice-import";
 import { resolveCustomer, resolveProducts } from "@/components/forms/shared/resolve-document-data";
 import { emptyItem, computeItem, type LineItem } from "@/components/forms/shared/types";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { amountInWords } from "@/lib/format";
 import { toast } from "sonner";
 import {

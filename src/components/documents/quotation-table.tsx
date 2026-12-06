@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Pencil, Ban } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 
 import { Button } from "@/components/ui/button";

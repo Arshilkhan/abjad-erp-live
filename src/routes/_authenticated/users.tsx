@@ -12,16 +12,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { PANELS } from "@/lib/panels";
 import {
   listAppUsers,
   createAppUser,
   setUserPanels,
   deleteAppUser,
-} from "@/lib/admin-users.functions";
+} from "@/server/admin/admin-users.functions";
 import { Trash2, ChevronDown } from "lucide-react";
-import type { DocumentAction, DocumentPermissions } from "@/lib/auth-context";
+import type { DocumentAction, DocumentPermissions } from "@/features/auth/auth-context";
 import type { SalesDocumentKind } from "@/lib/sales-documents";
 
 export const Route = createFileRoute("/_authenticated/users")({

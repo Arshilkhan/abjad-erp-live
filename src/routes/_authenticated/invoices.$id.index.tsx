@@ -8,7 +8,7 @@ import { PrintableChallan } from "@/components/invoices/printable-challan";
 import { PrintableInvoice } from "@/components/invoices/printable-invoice";
 import { InvoiceHistoryTab } from "@/components/invoice-history-tab";
 import { RejectedItemsPanel } from "@/components/rejected-items-panel";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 
 export const Route = createFileRoute("/_authenticated/invoices/$id/")({
   validateSearch: (search: Record<string, unknown>): { kind?: SalesDocumentKind } => {

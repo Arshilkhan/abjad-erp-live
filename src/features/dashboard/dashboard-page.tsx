@@ -10,7 +10,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import { formatINR, formatCompactINR } from "@/lib/format";
 import { currentFyStart } from "@/lib/financial-year/financial-year-utils";
 import { useDashboardData } from "./use-dashboard-data";

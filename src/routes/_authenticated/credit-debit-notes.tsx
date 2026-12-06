@@ -11,7 +11,7 @@ import { FinancialYearSelector } from "@/components/common/FinancialYearSelector
 import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
 import { CancelInvoiceDialog } from "@/components/cancel-invoice-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/features/auth/auth-context";
 import type { CreditDebitNoteRow } from "@/components/documents/credit-debit-note-table";
 import {
   filterInvoicesByFinancialYear,

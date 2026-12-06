@@ -14,7 +14,7 @@ export const sendPoEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
 
-    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    const { enforceRateLimit } = await import("@/server/rate-limit.server");
     await enforceRateLimit("po-email", context.userId, 60, 3600);
     await enforceRateLimit("po-email-doc", data.poId, 5, 3600);
 

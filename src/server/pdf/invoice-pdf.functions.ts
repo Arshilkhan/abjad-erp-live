@@ -31,7 +31,7 @@ export const extractInvoicePdf = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    const { enforceRateLimit } = await import("@/server/rate-limit.server");
 
     await enforceRateLimit("pdf-extract", context.userId, 20, 3600);
 
@@ -68,7 +68,7 @@ export const extractInvoicePdfBulk = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    const { enforceRateLimit } = await import("@/server/rate-limit.server");
 
     await enforceRateLimit("pdf-extract-bulk", context.userId, 200, 3600);
 
