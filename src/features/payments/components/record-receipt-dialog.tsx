@@ -136,7 +136,7 @@ export function RecordReceiptDialog({
 
             <div className="space-y-1.5">
               <Label>Receipt Date *</Label>
-              <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              <Input type="date" lang="en-GB" value={date} onChange={(event) => setDate(event.target.value)} />
             </div>
 
             <div className="space-y-1.5">
