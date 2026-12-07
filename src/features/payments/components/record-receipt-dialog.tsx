@@ -1,9 +1,3 @@
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,32 +19,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { TypeaheadInput } from "@/components/common/typeahead-input";
-import { Wallet, CalendarIcon } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { localDate } from "../payments-utils";
 import type { Customer } from "../types";
-
-function formatDateDisplay(value: string) {
-  if (!value) return "";
-
-  const [year, month, day] = value.split("-");
-  return `${day}/${month}/${year}`;
-}
-
-function formatDateStorage(value: Date) {
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, "0");
-  const day = String(value.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-function parseDate(value: string) {
-  if (!value) return undefined;
-
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
 
 export function RecordReceiptDialog({
   open,
@@ -164,33 +136,7 @@ export function RecordReceiptDialog({
 
             <div className="space-y-1.5">
               <Label>Receipt Date *</Label>
-
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full justify-between font-normal"
-                  >
-                    <span>
-                      {date ? formatDateDisplay(date) : "Select receipt date"}
-                    </span>
-                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </PopoverTrigger>
-
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={parseDate(date)}
-                    onSelect={(selectedDate) => {
-                      if (selectedDate) {
-                        setDate(formatDateStorage(selectedDate));
-                      }
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
+              <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
             </div>
 
             <div className="space-y-1.5">
