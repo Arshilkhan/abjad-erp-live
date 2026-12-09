@@ -103,7 +103,7 @@ export function AppSidebar() {
                 ABJAD
               </span>
               <span className="text-[10px] uppercase tracking-widest text-sidebar-foreground/60">
-                Engineering Works
+                ERP
               </span>
             </div>
           )}
