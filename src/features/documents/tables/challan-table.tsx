@@ -108,14 +108,6 @@ export function ChallanTable({ rows, isLoading }: { rows: any[]; isLoading?: boo
           <TableRow>
             <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
               No delivery challans here yet.
-              <Link
-                to="/invoices/new"
-                search={{ kind: "delivery_challan" }}
-                className="text-primary hover:underline"
-              >
-                Create one
-              </Link>
-              .
             </TableCell>
           </TableRow>
         )}

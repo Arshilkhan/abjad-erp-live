@@ -33,10 +33,7 @@ export function RecentInvoices({ invoices, isLoading }: Props) {
           <p className="p-5 text-sm text-muted-foreground">Loading…</p>
         ) : invoices.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">
-            No invoices yet.{" "}
-            <Link to="/invoices" className="text-primary hover:underline">
-              Create one
-            </Link>
+            No invoices yet.
             .
           </p>
         ) : (

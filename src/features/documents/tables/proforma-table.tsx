@@ -119,14 +119,6 @@ export function ProformaTable({ rows, isLoading }: { rows: any[]; isLoading?: bo
           <TableRow>
             <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
               No proforma invoices here yet.
-              <Link
-                to="/invoices/new"
-                search={{ kind: "proforma" }}
-                className="text-primary hover:underline"
-              >
-                Create one
-              </Link>
-              .
             </TableCell>
           </TableRow>
         )}

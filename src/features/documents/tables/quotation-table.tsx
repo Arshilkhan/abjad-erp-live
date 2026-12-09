@@ -119,14 +119,6 @@ export function QuotationTable({ rows, isLoading }: { rows: any[]; isLoading?: b
           <TableRow>
             <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
               No quotations here yet.
-              <Link
-                to="/invoices/new"
-                search={{ kind: "quotation" }}
-                className="text-primary hover:underline"
-              >
-                Create one
-              </Link>
-              .
             </TableCell>
           </TableRow>
         )}

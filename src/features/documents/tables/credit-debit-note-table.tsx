@@ -183,19 +183,6 @@ export function CreditDebitNoteTable({
             <TableRow>
               <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                 No credit or debit notes here yet.
-                {canCreate && onCreate && (
-                  <>
-                    {" "}
-                    <button
-                      type="button"
-                      onClick={onCreate}
-                      className="text-primary hover:underline"
-                    >
-                      Create one
-                    </button>
-                    .
-                  </>
-                )}
               </TableCell>
             </TableRow>
           )}

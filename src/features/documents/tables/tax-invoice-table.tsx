@@ -182,19 +182,6 @@ export function TaxInvoiceTable({ rows, isLoading }: { rows: any[]; isLoading?: 
             <TableRow>
               <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
                 No tax invoices here yet.
-                {canCreateTaxInvoice && (
-                  <>
-                    {" "}
-                    <Link
-                      to="/invoices/new"
-                      search={{ kind: "tax_invoice" }}
-                      className="text-primary hover:underline"
-                    >
-                      Create one
-                    </Link>
-                    .
-                  </>
-                )}
               </TableCell>
             </TableRow>
           )}

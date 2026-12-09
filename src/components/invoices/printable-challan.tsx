@@ -24,7 +24,7 @@ export function PrintableChallan({
           <h1 className="text-xl font-bold">{c.name ?? "ABJAD ENGINEERING WORKS"}</h1>
           <div>{[c.address, c.city, c.state, c.pincode].filter(Boolean).join(", ")}</div>
           <div>GSTIN: {c.gst_number ?? "—"}</div>
-          <div>{[c.mobile, c.alt_mobile, c.email].filter(Boolean).join(" • ")}</div>
+          <div>Contact: {[c.mobile, c.alt_mobile, c.email].filter(Boolean).join(" • ")}</div>
         </div>
         <img
           src={aewLogo}

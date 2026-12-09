@@ -256,22 +256,32 @@ export function useDocumentSave(args: any) {
       );
       if (status === "sent") {
         try {
-          const res: any = await sendEmail({ data: { invoiceId: inv.id, kind: documentType } });
+          const res: any = await sendEmail({ data: { invoiceId: inv.id, kind: documentType }, });
           if (res?.sent) {
             toast.success(`Invoice emailed to ${res.email}`);
             if (isTaxInvoice)
-              await logInvoiceEvent(inv.id, "sent", `Invoice emailed to ${res.email}`);
-          } else if (res?.reason === "no_email")
-            toast.info("Saved. No customer email on file, so nothing was sent.");
-          else if (res?.reason === "recipient_suppressed")
-            toast.warning("Saved. The customer has unsubscribed from emails.");
+              await logInvoiceEvent( inv.id, "sent", `Invoice emailed to ${res.email}`, );
+          } else if (res?.reason === "no_email") {
+            toast.info("Saved. No customer email on file, so nothing was sent.",);
+          } else if (res?.reason === "recipient_suppressed") {
+            toast.warning("Saved. The customer has unsubscribed from emails.",);
+          }
         } catch (err: any) {
-          toast.error(
-            `Invoice saved, but the email could not be sent: ${err?.message ?? "unknown error"}`,
+          const message = err?.message ?? "";
+          const domainMatch = message.match(
+            /The\s+([^\s]+)\s+domain is not verified/i,
           );
+          if (domainMatch) {
+            toast.error(
+              `Your domain "${domainMatch[1]}" is not verified. Please add and verify your domain at https://resend.com/domains`,
+            );
+          } else {
+            toast.error(`Invoice saved, but the email could not be sent: ${message || "unknown error"}`,
+            );
+          }
         }
       }
-      nav({ to: "/invoices/$id", params: { id: inv.id }, search: { kind: documentType } });
+      nav({ to: "/invoices/$id", params: { id: inv.id }, search: { kind: documentType }, });
     },
     onError: (e: any) => toast.error(e.message),
   });
