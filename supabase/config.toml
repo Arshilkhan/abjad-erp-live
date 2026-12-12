@@ -1,4 +1,6 @@
-project_id = "avjmycnnuohtlwdpbwco"
+# Local identifier only; the linked remote project lives in supabase/.temp (gitignored).
+# Link each client deploy with: supabase link --project-ref <ref>
+project_id = "erp"
 [functions.send-auth-email]
 enabled = true
 verify_jwt = false
