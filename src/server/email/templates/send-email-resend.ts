@@ -2,16 +2,12 @@ import * as React from "react";
 import { render } from "@react-email/render";
 import { TEMPLATES } from "./registry";
 
-// Server-only: reads RESEND_API_KEY. Never import from client components.
+// Server-only. Never import from client components.
 
+import { deliverEmail, type OutgoingAttachment } from "../delivery.server";
 import { emailFrom } from "../sender.server";
 
-export interface ResendAttachment {
-  filename: string;
-  /** base64-encoded file content */
-  content: string;
-  contentType?: string;
-}
+export type ResendAttachment = OutgoingAttachment;
 
 export interface SendResendEmailOptions {
   templateData?: Record<string, any>;
@@ -22,20 +18,15 @@ export interface SendResendEmailOptions {
 export type SendResendEmailResult = { sent: true; id?: string };
 
 /**
- * Renders a registered React Email template and sends it through Resend
- * using the project's own RESEND_API_KEY. Throws on provider failure with
- * the upstream status and body included.
+ * Renders a registered React Email template and delivers it (through Resend,
+ * or to the outbox in the test environment; see delivery.server.ts). Throws on
+ * provider failure with the upstream status and body included.
  */
 export async function sendResendEmail(
   templateName: string,
   to: string,
   options: SendResendEmailOptions = {},
 ): Promise<SendResendEmailResult> {
-  const apiKey = process.env["RESEND_API_KEY"];
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
   const template = TEMPLATES[templateName];
   if (!template) {
     throw new Error(
@@ -55,42 +46,18 @@ export async function sendResendEmail(
   const subject =
     typeof template.subject === "function" ? template.subject(templateData) : template.subject;
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      from: await emailFrom(),
-      to: [recipient],
-      subject,
-      html,
-      text,
-      ...(options.replyTo ? { reply_to: options.replyTo } : {}),
-      ...(options.attachments?.length
-        ? {
-            attachments: options.attachments.map((a) => ({
-              filename: a.filename,
-              content: a.content,
-              ...(a.contentType ? { content_type: a.contentType } : {}),
-            })),
-          }
-        : {}),
-    }),
+  return deliverEmail({
+    from: await emailFrom(),
+    to: recipient,
+    subject,
+    html,
+    text,
+    replyTo: options.replyTo,
+    attachments: options.attachments,
   });
-
-  if (!response.ok) {
-    const errorBody = await response.text();
-    console.error(`[resend] send failed [${response.status}]: ${errorBody}`);
-    throw new Error(`Resend request failed [${response.status}]: ${errorBody}`);
-  }
-
-  const result = (await response.json().catch(() => ({}))) as { id?: string };
-  return { sent: true, id: result.id };
 }
 
-/** Sends a ready-made HTML email through Resend (no template registry lookup). */
+/** Delivers a ready-made HTML email (no template registry lookup). */
 export async function sendResendHtmlEmail(opts: {
   to: string;
   subject: string;
@@ -99,40 +66,5 @@ export async function sendResendHtmlEmail(opts: {
   replyTo?: string;
   attachments?: ResendAttachment[];
 }): Promise<SendResendEmailResult> {
-  const apiKey = process.env["RESEND_API_KEY"];
-  if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
-
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      from: await emailFrom(),
-      to: [opts.to],
-      subject: opts.subject,
-      html: opts.html,
-      ...(opts.text ? { text: opts.text } : {}),
-      ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
-      ...(opts.attachments?.length
-        ? {
-            attachments: opts.attachments.map((a) => ({
-              filename: a.filename,
-              content: a.content,
-              ...(a.contentType ? { content_type: a.contentType } : {}),
-            })),
-          }
-        : {}),
-    }),
-  });
-
-  if (!response.ok) {
-    const errorBody = await response.text();
-    console.error(`[resend] send failed [${response.status}]: ${errorBody}`);
-    throw new Error(`Resend request failed [${response.status}]: ${errorBody}`);
-  }
-
-  const result = (await response.json().catch(() => ({}))) as { id?: string };
-  return { sent: true, id: result.id };
+  return deliverEmail({ from: await emailFrom(), ...opts });
 }

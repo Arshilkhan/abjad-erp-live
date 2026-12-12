@@ -2,7 +2,11 @@
 // from Settings → Company Profile and the address in RESEND_FROM_ADDRESS.
 
 export async function emailFrom(): Promise<string> {
-  const address = process.env["RESEND_FROM_ADDRESS"]?.trim();
+  const { emailMode } = await import("./delivery.server");
+  const address =
+    process.env["RESEND_FROM_ADDRESS"]?.trim() ||
+    // Outbox mode sends nothing, so it needs no verified sender.
+    (emailMode() === "outbox" ? "outbox@example.invalid" : undefined);
   if (!address) {
     throw new Error(
       "RESEND_FROM_ADDRESS is not configured. Set it to an address on a domain verified in Resend.",

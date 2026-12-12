@@ -38,3 +38,6 @@ dist-ssr
 
 supabase/.temp/
 .env.example
+
+# Emails kept back in the test environment (EMAIL_MODE=outbox)
+.outbox/
