@@ -286,7 +286,11 @@ export function DocumentForm({
     setItems,
     setProductTexts,
   });
-  const goBack = useCallback(() => router.history.back(), [router]);
+  // Back always returns to this document type's section, wherever the user came from.
+  const goBack = useCallback(
+    () => router.navigate({ to: docCfg.panelPath }),
+    [router, docCfg.panelPath],
+  );
   const lowerLabel = docCfg.label.toLowerCase();
   const title = isEdit
     ? `Edit ${docCfg.label}${(existing?.invoice as any)?.invoice_number ? ` — ${(existing?.invoice as any)?.invoice_number}` : ""}`

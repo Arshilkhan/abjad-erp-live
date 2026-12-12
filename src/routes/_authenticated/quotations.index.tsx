@@ -23,15 +23,5 @@ export const Route = createFileRoute("/_authenticated/quotations/")({
 });
 
 function QuotationsPage() {
-  return (
-    <DocumentFolderView
-      title="Quotations"
-      description="Quotations are stored separately from invoices."
-      table="quotation"
-      kind="quotation"
-      storageKey="erp-quotations-view"
-      folderBasePath="/quotations/folder"
-      createPath="/quotations/new"
-    />
-  );
+  return <DocumentFolderView section="quotation" />;
 }

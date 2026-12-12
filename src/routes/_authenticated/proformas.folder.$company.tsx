@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_authenticated/proformas/folder/$company"
 
 function FolderPage() {
   const { company } = Route.useParams();
-  return <DocumentFolderPage company={company} kind="proforma" />;
+  return <DocumentFolderPage company={company} section="proforma" />;
 }

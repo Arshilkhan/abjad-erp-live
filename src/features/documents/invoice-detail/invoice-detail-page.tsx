@@ -60,7 +60,7 @@ export function InvoiceDetailPage({ id, kind }: InvoiceDetailPageProps) {
         isCancelled={isCancelled}
         downloading={downloading}
         canPerform={canPerform}
-        onBack={() => router.history.back()}
+        onBack={() => router.navigate({ to: cfg.panelPath })}
         onMarkSent={markSent}
         onDuplicate={duplicate}
         onCancel={cancelOther}

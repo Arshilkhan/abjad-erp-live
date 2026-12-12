@@ -48,6 +48,7 @@ import { Route as ApiGoogleDriveCallbackRouteImport } from './routes/api/google-
 import { Route as ApiPublicBackupCronRouteImport } from './routes/api/public/backup-cron'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as AuthenticatedChallansFolderCompanyRouteImport } from './routes/_authenticated/challans.folder.$company'
+import { Route as AuthenticatedCreditDebitNotesFolderCompanyRouteImport } from './routes/_authenticated/credit-debit-notes.folder.$company'
 import { Route as AuthenticatedInvoicesIdIndexRouteImport } from './routes/_authenticated/invoices.$id.index'
 import { Route as AuthenticatedInvoicesIdEditRouteImport } from './routes/_authenticated/invoices.$id.edit'
 import { Route as AuthenticatedInvoicesFolderCompanyRouteImport } from './routes/_authenticated/invoices.folder.$company'
@@ -265,6 +266,12 @@ const AuthenticatedChallansFolderCompanyRoute =
     path: '/folder/$company',
     getParentRoute: () => AuthenticatedChallansRoute,
   } as any)
+const AuthenticatedCreditDebitNotesFolderCompanyRoute =
+  AuthenticatedCreditDebitNotesFolderCompanyRouteImport.update({
+    id: '/folder/$company',
+    path: '/folder/$company',
+    getParentRoute: () => AuthenticatedCreditDebitNotesRoute,
+  } as any)
 const AuthenticatedInvoicesIdIndexRoute =
   AuthenticatedInvoicesIdIndexRouteImport.update({
     id: '/$id/',
@@ -335,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/purchases/': typeof AuthenticatedPurchasesIndexRoute
   '/quotations/': typeof AuthenticatedQuotationsIndexRoute
   '/challans/folder/$company': typeof AuthenticatedChallansFolderCompanyRoute
+  '/credit-debit-notes/folder/$company': typeof AuthenticatedCreditDebitNotesFolderCompanyRoute
   '/invoices/$id/edit': typeof AuthenticatedInvoicesIdEditRoute
   '/invoices/folder/$company': typeof AuthenticatedInvoicesFolderCompanyRoute
   '/proformas/folder/$company': typeof AuthenticatedProformasFolderCompanyRoute
@@ -376,6 +384,7 @@ export interface FileRoutesByTo {
   '/purchases': typeof AuthenticatedPurchasesIndexRoute
   '/quotations': typeof AuthenticatedQuotationsIndexRoute
   '/challans/folder/$company': typeof AuthenticatedChallansFolderCompanyRoute
+  '/credit-debit-notes/folder/$company': typeof AuthenticatedCreditDebitNotesFolderCompanyRoute
   '/invoices/$id/edit': typeof AuthenticatedInvoicesIdEditRoute
   '/invoices/folder/$company': typeof AuthenticatedInvoicesFolderCompanyRoute
   '/proformas/folder/$company': typeof AuthenticatedProformasFolderCompanyRoute
@@ -423,6 +432,7 @@ export interface FileRoutesById {
   '/_authenticated/purchases/': typeof AuthenticatedPurchasesIndexRoute
   '/_authenticated/quotations/': typeof AuthenticatedQuotationsIndexRoute
   '/_authenticated/challans/folder/$company': typeof AuthenticatedChallansFolderCompanyRoute
+  '/_authenticated/credit-debit-notes/folder/$company': typeof AuthenticatedCreditDebitNotesFolderCompanyRoute
   '/_authenticated/invoices/$id/edit': typeof AuthenticatedInvoicesIdEditRoute
   '/_authenticated/invoices/folder/$company': typeof AuthenticatedInvoicesFolderCompanyRoute
   '/_authenticated/proformas/folder/$company': typeof AuthenticatedProformasFolderCompanyRoute
@@ -470,6 +480,7 @@ export interface FileRouteTypes {
     | '/purchases/'
     | '/quotations/'
     | '/challans/folder/$company'
+    | '/credit-debit-notes/folder/$company'
     | '/invoices/$id/edit'
     | '/invoices/folder/$company'
     | '/proformas/folder/$company'
@@ -511,6 +522,7 @@ export interface FileRouteTypes {
     | '/purchases'
     | '/quotations'
     | '/challans/folder/$company'
+    | '/credit-debit-notes/folder/$company'
     | '/invoices/$id/edit'
     | '/invoices/folder/$company'
     | '/proformas/folder/$company'
@@ -557,6 +569,7 @@ export interface FileRouteTypes {
     | '/_authenticated/purchases/'
     | '/_authenticated/quotations/'
     | '/_authenticated/challans/folder/$company'
+    | '/_authenticated/credit-debit-notes/folder/$company'
     | '/_authenticated/invoices/$id/edit'
     | '/_authenticated/invoices/folder/$company'
     | '/_authenticated/proformas/folder/$company'
@@ -850,6 +863,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChallansFolderCompanyRouteImport
       parentRoute: typeof AuthenticatedChallansRoute
     }
+    '/_authenticated/credit-debit-notes/folder/$company': {
+      id: '/_authenticated/credit-debit-notes/folder/$company'
+      path: '/folder/$company'
+      fullPath: '/credit-debit-notes/folder/$company'
+      preLoaderRoute: typeof AuthenticatedCreditDebitNotesFolderCompanyRouteImport
+      parentRoute: typeof AuthenticatedCreditDebitNotesRoute
+    }
     '/_authenticated/invoices/$id/': {
       id: '/_authenticated/invoices/$id/'
       path: '/$id'
@@ -908,12 +928,15 @@ const AuthenticatedChallansRouteWithChildren =
 
 interface AuthenticatedCreditDebitNotesRouteChildren {
   AuthenticatedCreditDebitNotesNewRoute: typeof AuthenticatedCreditDebitNotesNewRoute
+  AuthenticatedCreditDebitNotesFolderCompanyRoute: typeof AuthenticatedCreditDebitNotesFolderCompanyRoute
 }
 
 const AuthenticatedCreditDebitNotesRouteChildren: AuthenticatedCreditDebitNotesRouteChildren =
   {
     AuthenticatedCreditDebitNotesNewRoute:
       AuthenticatedCreditDebitNotesNewRoute,
+    AuthenticatedCreditDebitNotesFolderCompanyRoute:
+      AuthenticatedCreditDebitNotesFolderCompanyRoute,
   }
 
 const AuthenticatedCreditDebitNotesRouteWithChildren =

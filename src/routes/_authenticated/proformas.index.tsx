@@ -17,15 +17,5 @@ export const Route = createFileRoute("/_authenticated/proformas/")({
 });
 
 function ProformasPage() {
-  return (
-    <DocumentFolderView
-      title="Proforma Invoices"
-      description="Proforma invoices are stored separately from tax invoices."
-      table="performa"
-      kind="proforma"
-      storageKey="erp-proformas-view"
-      folderBasePath="/proformas/folder"
-      createPath="/proformas/new"
-    />
-  );
+  return <DocumentFolderView section="proforma" />;
 }

@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_authenticated/quotations/folder/$company
 
 function FolderPage() {
   const { company } = Route.useParams();
-  return <DocumentFolderPage company={company} kind="quotation" />;
+  return <DocumentFolderPage company={company} section="quotation" />;
 }

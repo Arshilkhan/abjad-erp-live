@@ -24,8 +24,9 @@ export type InvoiceFolder = {
 };
 
 export function useInvoiceFolders(opts?: {
-  table?: "invoices" | "quotation" | "challan" | "performa";
-  kind?: string;
+  table?: "invoices" | "quotation" | "challan" | "performa" | "cd_notes";
+  /** Keep only rows whose invoice_type is one of these. */
+  kinds?: readonly string[];
   financialYear?: FinancialYear;
 }) {
   const table = opts?.table ?? "invoices";
@@ -61,7 +62,7 @@ export function useInvoiceFolders(opts?: {
     : (invoicesQ.data ?? []);
 
   for (const r of filteredInvoices) {
-    if (opts?.kind && String(r.invoice_type) !== opts.kind) continue;
+    if (opts?.kinds && !opts.kinds.includes(String(r.invoice_type))) continue;
     const name =
       (r.customer_id ? map.get(r.customer_id) : "") ||
       (r.customer_name_snapshot ?? "").trim() ||

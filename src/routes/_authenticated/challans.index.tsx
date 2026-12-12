@@ -23,15 +23,5 @@ export const Route = createFileRoute("/_authenticated/challans/")({
 });
 
 function ChallansPage() {
-  return (
-    <DocumentFolderView
-      title="Delivery Challans"
-      description="Delivery challans are filed here and are not given a bill number."
-      table="challan"
-      kind="delivery_challan"
-      storageKey="erp-challans-view"
-      folderBasePath="/challans/folder"
-      createPath="/challans/new"
-    />
-  );
+  return <DocumentFolderView section="delivery_challan" />;
 }
