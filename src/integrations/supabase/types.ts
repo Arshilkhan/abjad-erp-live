@@ -566,6 +566,48 @@ export type Database = {
           },
         ];
       };
+      company_branding: {
+        Row: {
+          company_profile_id: string;
+          created_at: string;
+          logo_data: string | null;
+          show_signature: boolean;
+          show_stamp: boolean;
+          signature_data: string | null;
+          stamp_data: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_profile_id: string;
+          created_at?: string;
+          logo_data?: string | null;
+          show_signature?: boolean;
+          show_stamp?: boolean;
+          signature_data?: string | null;
+          stamp_data?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          company_profile_id?: string;
+          created_at?: string;
+          logo_data?: string | null;
+          show_signature?: boolean;
+          show_stamp?: boolean;
+          signature_data?: string | null;
+          stamp_data?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "company_branding_company_profile_id_fkey";
+            columns: ["company_profile_id"];
+            isOneToOne: true;
+            referencedRelation: "company_profile";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       company_profile: {
         Row: {
           address: string | null;
@@ -2546,6 +2588,7 @@ export type Database = {
         Args: { _invoice_id: string };
         Returns: string;
       };
+      get_public_branding: { Args: { include_logo?: boolean }; Returns: Json };
       has_panel: {
         Args: { _panel: string; _user_id?: string };
         Returns: boolean;

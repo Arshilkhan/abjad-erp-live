@@ -4,8 +4,7 @@ import { TEMPLATES } from "./registry";
 
 // Server-only: reads RESEND_API_KEY. Never import from client components.
 
-const SITE_NAME = "ABJAD Engineering Works";
-const FROM_ADDRESS = process.env["RESEND_FROM_ADDRESS"] || "invoices@abjadengineeringworks.in";
+import { emailFrom } from "../sender.server";
 
 export interface ResendAttachment {
   filename: string;
@@ -63,7 +62,7 @@ export async function sendResendEmail(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      from: `${SITE_NAME} <${FROM_ADDRESS}>`,
+      from: await emailFrom(),
       to: [recipient],
       subject,
       html,
@@ -110,7 +109,7 @@ export async function sendResendHtmlEmail(opts: {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      from: `${SITE_NAME} <${FROM_ADDRESS}>`,
+      from: await emailFrom(),
       to: [opts.to],
       subject: opts.subject,
       html: opts.html,

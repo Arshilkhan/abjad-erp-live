@@ -455,7 +455,7 @@ async function extractWithOpenRouter(
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
-      "X-Title": "ABJAD ERP Invoice Extraction",
+      "X-Title": "ERP Invoice Extraction",
     },
     body: JSON.stringify({
       model,

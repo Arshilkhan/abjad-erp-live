@@ -10,9 +10,10 @@ import { useInvoiceFolders } from "@/features/documents/api/invoice-folders";
 import { formatINR, formatDate } from "@/lib/format";
 import { FinancialYearSelector } from "@/components/common/FinancialYearSelector";
 import { useFinancialYears } from "@/lib/financial-year/useFinancialYears";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/invoices")({
-  head: () => ({ meta: [{ title: "Invoices — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Invoices") }] }),
   component: InvoicesLayout,
 });
 
@@ -42,13 +43,13 @@ function InvoicesIndex() {
   const [view, setView] = useState<"folders" | "all">("folders");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("abjad-erp-invoices-view");
+    const saved = window.localStorage.getItem("erp-invoices-view");
     if (saved === "all" || saved === "folders") setView(saved);
   }, []);
 
   const changeView = (next: "folders" | "all") => {
     setView(next);
-    window.localStorage.setItem("abjad-erp-invoices-view", next);
+    window.localStorage.setItem("erp-invoices-view", next);
   };
 
   const s = q.trim().toLowerCase();
@@ -116,9 +117,7 @@ function InvoicesIndex() {
       ) : isLoading ? (
         <p className="py-10 text-center text-muted-foreground">Loading…</p>
       ) : visibleFolders.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">
-          No company folders yet.
-        </p>
+        <p className="py-10 text-center text-muted-foreground">No company folders yet.</p>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleFolders.map((f) => (

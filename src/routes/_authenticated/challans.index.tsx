@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocumentFolderView } from "@/features/documents/tables/document-folder-view";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/challans/")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "Delivery Challans — ABJAD ERP" },
+      { title: pageTitle(matches, "Delivery Challans") },
       {
         name: "description",
         content: "Every delivery challan issued to customers, filed in one place.",
       },
-      { property: "og:title", content: "Delivery Challans — ABJAD ERP" },
+      { property: "og:title", content: pageTitle(matches, "Delivery Challans") },
       {
         property: "og:description",
         content: "Every delivery challan issued to customers, filed in one place.",
@@ -28,7 +29,7 @@ function ChallansPage() {
       description="Delivery challans are filed here and are not given a bill number."
       table="challan"
       kind="delivery_challan"
-      storageKey="abjad-erp-challans-view"
+      storageKey="erp-challans-view"
       folderBasePath="/challans/folder"
       createPath="/challans/new"
     />

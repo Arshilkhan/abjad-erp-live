@@ -3,6 +3,7 @@ import {
   isSalesDocumentKind,
   type SalesDocumentKind,
 } from "@/features/documents/api/sales-documents";
+import { fetchCompanyWithBranding } from "@/lib/branding";
 
 export async function fetchSalesDocument(supabase: any, id: string, kind?: string) {
   const k: SalesDocumentKind = kind && isSalesDocumentKind(kind) ? kind : "tax_invoice";
@@ -15,19 +16,17 @@ export async function fetchSalesDocument(supabase: any, id: string, kind?: strin
     return null;
   }
 
-  const [{ data: items, error: itemsError }, { data: company, error: companyError }] =
-    await Promise.all([
-      supabase
-        .from(cfg.itemsTable)
-        .select("*")
-        .eq("invoice_id", id)
-        .order("sr_no", { ascending: true }),
+  const [{ data: items, error: itemsError }, company] = await Promise.all([
+    supabase
+      .from(cfg.itemsTable)
+      .select("*")
+      .eq("invoice_id", id)
+      .order("sr_no", { ascending: true }),
 
-      supabase.from("company_profile").select("*").limit(1).maybeSingle(),
-    ]);
+    fetchCompanyWithBranding(supabase),
+  ]);
 
   if (itemsError) throw itemsError;
-  if (companyError) throw companyError;
 
   let customerBankAccount = null;
 

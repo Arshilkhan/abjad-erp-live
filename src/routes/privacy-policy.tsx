@@ -1,23 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import logo from "@/assets/aew-logo.jpg";
+import { useQuery } from "@tanstack/react-query";
+import {
+  companyDisplayName,
+  companyNameFromMatches,
+  pageTitle,
+  publicBrandingWithLogoQuery,
+} from "@/lib/branding";
 
 export const Route = createFileRoute("/privacy-policy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy — ABJAD ERP" },
-      {
-        name: "description",
-        content:
-          "Learn how ABJAD Engineering Works collects, uses, stores, and protects information processed through ABJAD ERP.",
-      },
-      { property: "og:title", content: "Privacy Policy — ABJAD ERP" },
-      {
-        property: "og:description",
-        content: "Privacy and data-handling information for ABJAD ERP.",
-      },
-      { name: "robots", content: "index, follow" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicBrandingWithLogoQuery),
+  head: ({ matches }) => {
+    const name = companyNameFromMatches(matches);
+    return {
+      meta: [
+        { title: pageTitle(matches, "Privacy Policy") },
+        {
+          name: "description",
+          content: `Learn how ${name} collects, uses, stores, and protects information processed through its ERP.`,
+        },
+        { property: "og:title", content: pageTitle(matches, "Privacy Policy") },
+        {
+          property: "og:description",
+          content: `Privacy and data-handling information for the ${name} ERP.`,
+        },
+        { name: "robots", content: "index, follow" },
+      ],
+    };
+  },
   component: PrivacyPolicyPage,
 });
 
@@ -37,22 +46,37 @@ const sections = [
   { id: "contact", label: "Contact" },
 ];
 
+function websiteHref(website: string) {
+  return /^https?:\/\//i.test(website) ? website : `https://${website}`;
+}
+
 function PrivacyPolicyPage() {
+  const { data: branding } = useQuery(publicBrandingWithLogoQuery);
+  const name = companyDisplayName(branding);
+  const appName = `${name} ERP`;
+  const email = branding?.email ?? null;
+  const website = branding?.website ?? null;
+  const address = branding?.address ?? null;
+  const emailLink = email ? <a href={`mailto:${email}`}>{email}</a> : "the administrator";
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <a href="https://abjadengineeringworks.in" className="flex min-w-0 items-center gap-3">
-            <img
-              src={logo}
-              alt="ABJAD Engineering Works"
-              className="h-11 w-auto max-w-28 object-contain"
-            />
+          <a
+            href={website ? websiteHref(website) : "/"}
+            className="flex min-w-0 items-center gap-3"
+          >
+            {branding?.logo && (
+              <img
+                src={branding.logo}
+                alt={`${name} logo`}
+                className="h-11 w-auto max-w-28 object-contain"
+              />
+            )}
             <span className="hidden min-w-0 sm:block">
-              <span className="block text-sm font-semibold tracking-tight">
-                Abjad Engineering Works
-              </span>
-              <span className="block text-xs text-muted-foreground">ABJAD ERP</span>
+              <span className="block text-sm font-semibold tracking-tight">{name}</span>
+              <span className="block text-xs text-muted-foreground">{appName}</span>
             </span>
           </a>
           <Link
@@ -87,14 +111,14 @@ function PrivacyPolicyPage() {
 
         <article className="min-w-0">
           <div className="border-b border-border pb-8">
-            <p className="text-sm font-medium text-primary">ABJAD ERP</p>
+            <p className="text-sm font-medium text-primary">{appName}</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
               Privacy Policy
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-              This policy explains how Abjad Engineering Works collects, uses, stores, processes,
-              and protects information when you use ABJAD ERP, including Google account
-              authentication and Google Drive backup functionality.
+              This policy explains how {name} collects, uses, stores, processes, and protects
+              information when you use {appName}, including Google account authentication and Google
+              Drive backup functionality.
             </p>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               <span>Effective date: November 30, 2026</span>
@@ -106,28 +130,34 @@ function PrivacyPolicyPage() {
             <section>
               <h2>1. Introduction</h2>
               <p>
-                Abjad Engineering Works (“ABJAD”, “we”, “our”, or “us”) is committed to protecting
-                the privacy and security of information processed through ABJAD ERP. This Privacy
-                Policy explains our information-handling practices when users access or use the
-                application and its integrations.
+                {name} (“we”, “our”, or “us”) is committed to protecting the privacy and security of
+                information processed through {appName}. This Privacy Policy explains our
+                information-handling practices when users access or use the application and its
+                integrations.
               </p>
               <p>
-                <strong>Application:</strong> ABJAD ERP
+                <strong>Application:</strong> {appName}
                 <br />
-                <strong>Organization:</strong> Abjad Engineering Works
-                <br />
-                <strong>Website:</strong>{" "}
-                <a href="https://abjadengineeringworks.in">abjadengineeringworks.in</a>
-                <br />
-                <strong>Contact email:</strong>{" "}
-                <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>
+                <strong>Organization:</strong> {name}
+                {website && (
+                  <>
+                    <br />
+                    <strong>Website:</strong> <a href={websiteHref(website)}>{website}</a>
+                  </>
+                )}
+                {email && (
+                  <>
+                    <br />
+                    <strong>Contact email:</strong> <a href={`mailto:${email}`}>{email}</a>
+                  </>
+                )}
               </p>
             </section>
 
             <section id="information-we-collect">
               <h2>2. Information We Collect</h2>
               <p>
-                Depending on the features used, ABJAD ERP may collect and process the following
+                Depending on the features used, {appName} may collect and process the following
                 categories of information.
               </p>
               <h3>2.1 Account and authentication information</h3>
@@ -161,7 +191,7 @@ function PrivacyPolicyPage() {
 
             <section id="how-we-use-information">
               <h2>3. How We Use Information</h2>
-              <p>Information processed through ABJAD ERP is used to:</p>
+              <p>Information processed through {appName} is used to:</p>
               <ul>
                 <li>Provide and maintain ERP functionality.</li>
                 <li>Authenticate users and manage accounts.</li>
@@ -182,13 +212,13 @@ function PrivacyPolicyPage() {
               <h2>4. Google Account Authentication and Google Drive</h2>
               <h3>4.1 Google account authentication</h3>
               <p>
-                Users may use their own Google accounts to authenticate or connect to ABJAD ERP.
+                Users may use their own Google accounts to authenticate or connect to {appName}.
                 Google authentication is handled through Google's official OAuth authorization
-                process. ABJAD ERP does not request or collect users' Google account passwords.
+                process. {appName} does not request or collect users' Google account passwords.
               </p>
               <h3>4.2 Google Drive document backup</h3>
               <p>
-                ABJAD ERP allows users to back up business documents generated or maintained within
+                {appName} allows users to back up business documents generated or maintained within
                 the ERP to their respective connected Google Drive accounts. The backup
                 functionality covers ERP documents and files. It does not include a complete
                 database backup, database tables, or the underlying Supabase database.
@@ -209,7 +239,7 @@ function PrivacyPolicyPage() {
               </p>
               <h3>4.3 Google user data usage</h3>
               <p>
-                ABJAD uses information received through Google APIs only for the functionality
+                {name} uses information received through Google APIs only for the functionality
                 authorized by the user and in accordance with applicable Google API policies. Google
                 user data is not sold or used for advertising. It will not be used for purposes
                 unrelated to the authorized application functionality, except as expressly permitted
@@ -218,7 +248,7 @@ function PrivacyPolicyPage() {
               <p>
                 Human access to Google user data will be restricted to circumstances permitted by
                 Google's policies, including user consent, security investigations, legal
-                requirements, or other permitted operational purposes. ABJAD's use and transfer of
+                requirements, or other permitted operational purposes. {name}'s use and transfer of
                 information received from Google APIs will comply with the Google API Services User
                 Data Policy, including its Limited Use requirements.
               </p>
@@ -229,7 +259,7 @@ function PrivacyPolicyPage() {
                 access does not automatically delete previously uploaded backup files.
               </p>
               <p>
-                Users can review or revoke ABJAD ERP's Google account permissions at{" "}
+                Users can review or revoke {appName}'s Google account permissions at{" "}
                 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
                   Google Account permissions
                 </a>
@@ -241,7 +271,7 @@ function PrivacyPolicyPage() {
             <section id="storage-infrastructure">
               <h2>5. Database Storage and Infrastructure</h2>
               <p>
-                ABJAD ERP uses Supabase for database hosting and storage of application information.
+                {appName} uses Supabase for database hosting and storage of application information.
                 The database may contain account information, business records, application
                 configuration, and other information required to operate the application.
               </p>
@@ -252,7 +282,7 @@ function PrivacyPolicyPage() {
                 database security mechanisms.
               </p>
               <p>
-                ABJAD takes reasonable technical and organizational measures to protect stored
+                {name} takes reasonable technical and organizational measures to protect stored
                 information against unauthorized access, alteration, disclosure, or destruction.
               </p>
             </section>
@@ -260,7 +290,7 @@ function PrivacyPolicyPage() {
             <section id="third-party-services">
               <h2>6. Third-Party Services</h2>
               <p>
-                ABJAD ERP uses or may use third-party services to provide and maintain its
+                {appName} uses or may use third-party services to provide and maintain its
                 functionality. These services include:
               </p>
               <ul>
@@ -306,11 +336,11 @@ function PrivacyPolicyPage() {
             <section id="sharing">
               <h2>7. Information Sharing</h2>
               <p>
-                ABJAD does not sell personal or business information. Information may be shared with
-                or processed by service providers when necessary to:
+                {name} does not sell personal or business information. Information may be shared
+                with or processed by service providers when necessary to:
               </p>
               <ul>
-                <li>Operate and maintain ABJAD ERP.</li>
+                <li>Operate and maintain {appName}.</li>
                 <li>Provide database and hosting infrastructure.</li>
                 <li>Deliver emails and notifications.</li>
                 <li>Provide Google authentication and backup functionality.</li>
@@ -327,13 +357,13 @@ function PrivacyPolicyPage() {
             <section id="retention-deletion">
               <h2>8. Data Retention and Deletion</h2>
               <p>
-                ABJAD retains information for as long as necessary to provide ERP services, maintain
-                business records, meet applicable legal obligations, and resolve disputes.
+                {name} retains information for as long as necessary to provide ERP services,
+                maintain business records, meet applicable legal obligations, and resolve disputes.
               </p>
               <h3>8.1 ERP account deletion</h3>
               <p>
                 ERP users cannot independently delete their accounts through the application.
-                Requests for account deletion must be submitted to the ABJAD administrator or Super
+                Requests for account deletion must be submitted to the {name} administrator or Super
                 Admin. The Super Admin is responsible for reviewing and carrying out account
                 deletion requests in accordance with applicable requirements.
               </p>
@@ -355,7 +385,7 @@ function PrivacyPolicyPage() {
             <section id="security">
               <h2>9. Security Measures</h2>
               <p>
-                ABJAD takes reasonable steps to protect information processed through ABJAD ERP.
+                {name} takes reasonable steps to protect information processed through {appName}.
                 Security measures may include:
               </p>
               <ul>
@@ -385,16 +415,15 @@ function PrivacyPolicyPage() {
                 <li>Request clarification about how their information is used.</li>
               </ul>
               <p>
-                Privacy-related requests can be submitted to{" "}
-                <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>. Account
-                deletion requests must be handled by the ABJAD Super Admin.
+                Privacy-related requests can be submitted to {emailLink}. Account deletion requests
+                must be handled by the {name} Super Admin.
               </p>
             </section>
 
             <section id="third-party-policies">
               <h2>11. Third-Party Privacy Policies</h2>
               <p>
-                The following third-party privacy policies may be relevant when using ABJAD ERP:
+                The following third-party privacy policies may be relevant when using {appName}:
               </p>
               <ul>
                 <li>
@@ -440,7 +469,7 @@ function PrivacyPolicyPage() {
             <section id="children">
               <h2>12. Children's Privacy</h2>
               <p>
-                ABJAD ERP is intended for business and organizational use and is not designed for
+                {appName} is intended for business and organizational use and is not designed for
                 children. We do not knowingly collect children's personal information in violation
                 of applicable laws.
               </p>
@@ -449,7 +478,7 @@ function PrivacyPolicyPage() {
             <section id="changes">
               <h2>13. Changes to This Privacy Policy</h2>
               <p>
-                ABJAD may update this Privacy Policy to reflect changes in application
+                {name} may update this Privacy Policy to reflect changes in application
                 functionality, infrastructure, data processing practices, or applicable legal
                 requirements. Updated versions will be published on this page with a revised
                 effective date. Users are encouraged to review this page periodically.
@@ -460,29 +489,27 @@ function PrivacyPolicyPage() {
               <h2>14. Contact Information</h2>
               <p>For privacy-related questions, requests, or concerns, please contact:</p>
               <div className="rounded-xl border border-border bg-card p-5">
-                <p className="font-semibold">ABJAD ENGINEERING WORKS</p>
-                <p className="mt-1 text-sm text-muted-foreground">ABJAD ERP</p>
-                <p className="mt-4 text-sm leading-6">
-                  Unit 08, G-Wing, Udyog Bhavan-02,
-                  <br />
-                  MIDC, Ambarnath, Thane – 421506,
-                  <br />
-                  Maharashtra, India.
-                </p>
-                <p className="mt-4 text-sm">
-                  <a href="mailto:abjadenggworks@gmail.com">abjadenggworks@gmail.com</a>
-                </p>
-                <p className="mt-1 text-sm">
-                  <a href="https://abjadengineerinworks.in" target="_blank" rel="noreferrer">
-                    abjadengineerinworks.in
-                  </a>
-                </p>
+                <p className="font-semibold">{name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{appName}</p>
+                {address && <p className="mt-4 text-sm leading-6">{address}</p>}
+                {email && (
+                  <p className="mt-4 text-sm">
+                    <a href={`mailto:${email}`}>{email}</a>
+                  </p>
+                )}
+                {website && (
+                  <p className="mt-1 text-sm">
+                    <a href={websiteHref(website)} target="_blank" rel="noreferrer">
+                      {website}
+                    </a>
+                  </p>
+                )}
               </div>
             </section>
           </div>
 
           <footer className="border-t border-border py-6 text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Abjad Engineering Works. All rights reserved.
+            © {new Date().getFullYear()} {name}. All rights reserved.
           </footer>
         </article>
       </div>

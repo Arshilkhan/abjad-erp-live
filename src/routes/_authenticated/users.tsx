@@ -23,17 +23,18 @@ import {
 import { Trash2, ChevronDown } from "lucide-react";
 import type { DocumentAction, DocumentPermissions } from "@/features/auth/auth-context";
 import type { SalesDocumentKind } from "@/features/documents/api/sales-documents";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/users")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "Users & Permissions — ABJAD ERP" },
+      { title: pageTitle(matches, "Users & Permissions") },
       {
         name: "description",
         content:
           "Create users and control which ERP panels and document actions each user can access.",
       },
-      { property: "og:title", content: "Users & Permissions — ABJAD ERP" },
+      { property: "og:title", content: pageTitle(matches, "Users & Permissions") },
       {
         property: "og:description",
         content:

@@ -46,6 +46,7 @@ import { Route as AuthenticatedQuotationsIndexRouteImport } from './routes/_auth
 import { Route as AuthenticatedQuotationsNewRouteImport } from './routes/_authenticated/quotations.new'
 import { Route as ApiGoogleDriveCallbackRouteImport } from './routes/api/google-drive/callback'
 import { Route as ApiPublicBackupCronRouteImport } from './routes/api/public/backup-cron'
+import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as AuthenticatedChallansFolderCompanyRouteImport } from './routes/_authenticated/challans.folder.$company'
 import { Route as AuthenticatedInvoicesIdIndexRouteImport } from './routes/_authenticated/invoices.$id.index'
 import { Route as AuthenticatedInvoicesIdEditRouteImport } from './routes/_authenticated/invoices.$id.edit'
@@ -253,6 +254,11 @@ const ApiPublicBackupCronRoute = ApiPublicBackupCronRouteImport.update({
   path: '/api/public/backup-cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
+  id: '/api/public/favicon',
+  path: '/api/public/favicon',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedChallansFolderCompanyRoute =
   AuthenticatedChallansFolderCompanyRouteImport.update({
     id: '/folder/$company',
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/api/google-drive/callback': typeof ApiGoogleDriveCallbackRoute
   '/api/public/backup-cron': typeof ApiPublicBackupCronRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/challans/': typeof AuthenticatedChallansIndexRoute
   '/proformas/': typeof AuthenticatedProformasIndexRoute
   '/purchases/': typeof AuthenticatedPurchasesIndexRoute
@@ -363,6 +370,7 @@ export interface FileRoutesByTo {
   '/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/api/google-drive/callback': typeof ApiGoogleDriveCallbackRoute
   '/api/public/backup-cron': typeof ApiPublicBackupCronRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/challans': typeof AuthenticatedChallansIndexRoute
   '/proformas': typeof AuthenticatedProformasIndexRoute
   '/purchases': typeof AuthenticatedPurchasesIndexRoute
@@ -409,6 +417,7 @@ export interface FileRoutesById {
   '/_authenticated/quotations/new': typeof AuthenticatedQuotationsNewRoute
   '/api/google-drive/callback': typeof ApiGoogleDriveCallbackRoute
   '/api/public/backup-cron': typeof ApiPublicBackupCronRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/_authenticated/challans/': typeof AuthenticatedChallansIndexRoute
   '/_authenticated/proformas/': typeof AuthenticatedProformasIndexRoute
   '/_authenticated/purchases/': typeof AuthenticatedPurchasesIndexRoute
@@ -455,6 +464,7 @@ export interface FileRouteTypes {
     | '/quotations/new'
     | '/api/google-drive/callback'
     | '/api/public/backup-cron'
+    | '/api/public/favicon'
     | '/challans/'
     | '/proformas/'
     | '/purchases/'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/quotations/new'
     | '/api/google-drive/callback'
     | '/api/public/backup-cron'
+    | '/api/public/favicon'
     | '/challans'
     | '/proformas'
     | '/purchases'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/_authenticated/quotations/new'
     | '/api/google-drive/callback'
     | '/api/public/backup-cron'
+    | '/api/public/favicon'
     | '/_authenticated/challans/'
     | '/_authenticated/proformas/'
     | '/_authenticated/purchases/'
@@ -560,6 +572,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiGoogleDriveCallbackRoute: typeof ApiGoogleDriveCallbackRoute
   ApiPublicBackupCronRoute: typeof ApiPublicBackupCronRoute
+  ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -823,6 +836,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBackupCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/favicon': {
+      id: '/api/public/favicon'
+      path: '/api/public/favicon'
+      fullPath: '/api/public/favicon'
+      preLoaderRoute: typeof ApiPublicFaviconRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/challans/folder/$company': {
       id: '/_authenticated/challans/folder/$company'
       path: '/folder/$company'
@@ -1034,6 +1054,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiGoogleDriveCallbackRoute: ApiGoogleDriveCallbackRoute,
   ApiPublicBackupCronRoute: ApiPublicBackupCronRoute,
+  ApiPublicFaviconRoute: ApiPublicFaviconRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

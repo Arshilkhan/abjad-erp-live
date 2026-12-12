@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/format";
-import aewLogo from "@/assets/aew-logo.jpg";
+import { PrintableLogo, PrintableSignOff } from "./printable-branding";
 
 export function PrintableChallan({
   invoice,
@@ -21,16 +21,12 @@ export function PrintableChallan({
     <div className="text-[11px] text-black" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
       <div className="flex items-start justify-between gap-4 pb-2" style={{ minHeight: 62 }}>
         <div>
-          <h1 className="text-xl font-bold">{c.name ?? "ABJAD ENGINEERING WORKS"}</h1>
+          <h1 className="text-xl font-bold">{c.name ?? ""}</h1>
           <div>{[c.address, c.city, c.state, c.pincode].filter(Boolean).join(", ")}</div>
           <div>GSTIN: {c.gst_number ?? "—"}</div>
           <div>Contact: {[c.mobile, c.alt_mobile, c.email].filter(Boolean).join(" • ")}</div>
         </div>
-        <img
-          src={aewLogo}
-          alt="AEW logo"
-          style={{ height: 58, width: "auto", objectFit: "contain" }}
-        />
+        <PrintableLogo company={company} height={58} />
       </div>
       <h2 className="bg-primary py-2 text-center text-xl font-bold text-primary-foreground">
         DELIVERY CHALLAN
@@ -95,6 +91,19 @@ export function PrintableChallan({
           <span>Company Stamp</span>
         </div>
       </section>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <p className="italic" style={{ fontSize: 10 }}>
+          Not a tax invoice. This document accompanies goods in movement only.
+        </p>
+        <section className={`${border} relative w-[40%] p-2 text-right`}>
+          <div className="font-bold">
+            For <span className="text-red-600">{c.name ?? ""}</span>
+          </div>
+          <div style={{ height: 48 }} />
+          <div className="font-semibold">Authorised Signatory</div>
+          <PrintableSignOff company={company} />
+        </section>
+      </div>
     </div>
   );
 }

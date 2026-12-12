@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DocumentFolderPage } from "@/features/documents/document-folder-page";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/challans/folder/$company")({
-  head: () => ({ meta: [{ title: "Challan Company Folder — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Challan Company Folder") }] }),
   component: FolderPage,
 });
 

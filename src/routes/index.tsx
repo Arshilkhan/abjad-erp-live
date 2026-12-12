@@ -1,13 +1,20 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAuth } from "@/features/auth/auth-context";
+import { companyNameFromMatches, pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "ABJAD ERP — Workspace" },
-      { name: "description", content: "Open the ABJAD Engineering Works ERP workspace." },
-      { property: "og:title", content: "ABJAD ERP — Workspace" },
-      { property: "og:description", content: "Open the ABJAD Engineering Works ERP workspace." },
+      { title: pageTitle(matches, "Workspace") },
+      {
+        name: "description",
+        content: `Open the ${companyNameFromMatches(matches)} ERP workspace.`,
+      },
+      { property: "og:title", content: pageTitle(matches, "Workspace") },
+      {
+        property: "og:description",
+        content: `Open the ${companyNameFromMatches(matches)} ERP workspace.`,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

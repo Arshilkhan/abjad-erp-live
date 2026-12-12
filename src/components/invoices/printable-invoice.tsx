@@ -1,5 +1,5 @@
 import { amountInWords, billNo, formatDate } from "@/lib/format";
-import aewLogo from "@/assets/aew-logo.jpg";
+import { PrintableLogo, PrintableSignOff } from "./printable-branding";
 
 export function PrintableInvoice({
   invoice,
@@ -70,14 +70,13 @@ export function PrintableInvoice({
       <div className="flex items-start justify-between gap-4 pb-2">
         <div className="flex-1">
           <h1 className="m-0 font-bold" style={{ fontSize: 15, lineHeight: 1.15 }}>
-            {c.name ?? "ABJAD ENGINEERING WORKS"}
+            {c.name ?? ""}
           </h1>
           <div className="mt-1" style={{ fontSize: 9 }}>
             <span className="underline font-semibold">OFFICE &amp; WORKS:</span>{" "}
             {[c.address, c.city, c.state ? `(${c.state})` : "", c.pincode]
               .filter(Boolean)
-              .join(", ") ||
-              "UNIT NO. 008, G-WING, UDYOG BHAVAN -2, PLOT NO. K-3, MIDC ANAND NAGER AMBERNATH (E) PIN 421 506"}
+              .join(", ")}
             {(c.mobile || c.alt_mobile) && (
               <>
                 , {c.mobile}
@@ -88,7 +87,7 @@ export function PrintableInvoice({
             {c.website && <div className="italic text-blue-700">Website: {c.website}</div>}
           </div>
         </div>
-        <img src={aewLogo} alt="AEW logo" className="h-20 w-auto object-contain" />
+        <PrintableLogo company={company} height={80} />
       </div>
 
       {/* TITLE BANNER */}
@@ -415,15 +414,13 @@ export function PrintableInvoice({
             <td className={`${cellBorder} p-1 w-[60%]`}>
               <span className="font-bold">Delivery :</span> By Road
             </td>
-            <td className={`${cellBorder} p-1 text-right align-top`} rowSpan={3}>
+            <td className={`${cellBorder} relative p-1 text-right align-top`} rowSpan={3}>
               <div className="font-bold">
-                For{" "}
-                <span className="text-red-600 underline">
-                  {c.name ?? "ABJAD ENGINEERING WORKS"}
-                </span>
+                For <span className="text-red-600 underline">{c.name ?? ""}</span>
               </div>
               <div className="my-8">&nbsp;</div>
               <div className="font-semibold">Authorised Signatory</div>
+              <PrintableSignOff company={company} />
             </td>
           </tr>
           <tr>

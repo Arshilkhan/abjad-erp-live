@@ -15,9 +15,10 @@ import { Input } from "@/components/ui/input";
 import { formatINR, formatDate, billNo } from "@/lib/format";
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/cancelled-invoices")({
-  head: () => ({ meta: [{ title: "Cancelled Invoices — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Cancelled Invoices") }] }),
   component: CancelledInvoicesPage,
 });
 

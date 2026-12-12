@@ -29,9 +29,10 @@ import { toast } from "sonner";
 import { Plus, Search, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { formatINR } from "@/lib/format";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/products")({
-  head: () => ({ meta: [{ title: "Products — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Products") }] }),
   component: ProductsPage,
 });
 

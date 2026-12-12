@@ -5,7 +5,15 @@
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const FOLDER_NAME = "ABJAD ERP Backups";
+async function backupFolderName(): Promise<string> {
+  const { data } = await supabaseAdmin
+    .from("company_profile")
+    .select("name")
+    .limit(1)
+    .maybeSingle();
+  const name = data?.name?.trim();
+  return name ? `${name} Backups` : "ERP Backups";
+}
 const OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.file";
 
 export function googleClient() {
@@ -186,7 +194,10 @@ async function ensureFolder(cred: CredRow, token: string): Promise<string> {
   const res = await fetch("https://www.googleapis.com/drive/v3/files", {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ name: FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+    body: JSON.stringify({
+      name: await backupFolderName(),
+      mimeType: "application/vnd.google-apps.folder",
+    }),
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`Could not create the Drive folder [${res.status}]: ${text}`);
@@ -205,7 +216,7 @@ export async function uploadZip(fileName: string, bytes: Uint8Array) {
   const token = await accessToken(cred);
   const folderId = await ensureFolder(cred, token);
 
-  const boundary = `abjad${Math.random().toString(36).slice(2)}`;
+  const boundary = `erp${Math.random().toString(36).slice(2)}`;
   const enc = new TextEncoder();
   const head = enc.encode(
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +

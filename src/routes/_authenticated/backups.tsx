@@ -24,20 +24,20 @@ import {
   disconnectGoogleDrive,
   getGoogleDriveAuthUrl,
 } from "@/lib/backup.functions";
+import { companyDisplayName, pageTitle, publicBrandingQuery } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/backups")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "Backups — ABJAD ERP" },
+      { title: pageTitle(matches, "Backups") },
       {
         name: "description",
-        content:
-          "Back up ABJAD ERP invoices and records to Google Drive, on demand or on a schedule.",
+        content: "Back up invoices and records to Google Drive, on demand or on a schedule.",
       },
-      { property: "og:title", content: "Backups — ABJAD ERP" },
+      { property: "og:title", content: pageTitle(matches, "Backups") },
       {
         property: "og:description",
-        content: "Back up ABJAD ERP invoices and records to Google Drive.",
+        content: "Back up invoices and records to Google Drive.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,6 +60,7 @@ const fmtWhen = (s: string | null | undefined) =>
 
 function BackupsPage() {
   const qc = useQueryClient();
+  const companyName = companyDisplayName(useQuery(publicBrandingQuery).data);
   const status = useServerFn(getBackupStatus);
   const runNow = useServerFn(runBackupNow);
   const saveSettings = useServerFn(saveBackupSettings);
@@ -146,7 +147,7 @@ function BackupsPage() {
           <CardHeader>
             <CardTitle className="text-base">Google Drive</CardTitle>
             <CardDescription>
-              A ZIP with every invoice PDF plus spreadsheet exports is stored in an “ABJAD ERP
+              A ZIP with every invoice PDF plus spreadsheet exports is stored in a “{companyName}
               Backups” folder.
             </CardDescription>
           </CardHeader>

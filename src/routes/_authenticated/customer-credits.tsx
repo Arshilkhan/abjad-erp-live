@@ -15,9 +15,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatINR, formatDate, billNo } from "@/lib/format";
 import { toast } from "sonner";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/customer-credits")({
-  head: () => ({ meta: [{ title: "Customer Credits — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Customer Credits") }] }),
   component: CustomerCreditsPage,
 });
 

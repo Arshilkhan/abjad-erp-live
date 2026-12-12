@@ -13,7 +13,7 @@ export type FinancialYear = {
 export function useFinancialYears() {
   const [selectedFinancialYearId, setSelectedFinancialYearId] = useState(() =>
     typeof window !== "undefined"
-      ? (window.sessionStorage.getItem("abjad-selected-financial-year") ?? "")
+      ? (window.sessionStorage.getItem("erp-selected-financial-year") ?? "")
       : "",
   );
 
@@ -49,7 +49,7 @@ export function useFinancialYears() {
 
   useEffect(() => {
     if (selectedFinancialYearId) {
-      sessionStorage.setItem("abjad-selected-financial-year", selectedFinancialYearId);
+      sessionStorage.setItem("erp-selected-financial-year", selectedFinancialYearId);
     }
   }, [selectedFinancialYearId]);
 

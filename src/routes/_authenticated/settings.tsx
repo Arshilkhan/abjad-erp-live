@@ -3,9 +3,10 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InvoiceConfigurationTab } from "@/features/settings/invoice-configuration-tab";
 import { CompanyProfile } from "@/features/settings/company-profile/company-profile";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Settings") }] }),
   component: SettingsPage,
 });
 

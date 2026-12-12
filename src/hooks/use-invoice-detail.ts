@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { amountInWords } from "@/lib/format";
+import { fetchCompanyWithBranding } from "@/lib/branding";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { downloadInvoicePdf } from "@/lib/invoice-pdf-download.functions";
@@ -49,12 +50,11 @@ export function useInvoiceDetail(id: string, kind: SalesDocumentKind) {
       const [inv, items, company] = await Promise.all([
         supabase.from(docTable).select("*").eq("id", id).single(),
         supabase.from(itemsTable).select("*").eq("invoice_id", id).order("sr_no"),
-        supabase.from("company_profile").select("*").limit(1).maybeSingle(),
+        fetchCompanyWithBranding(supabase),
       ]);
 
       if (inv.error) throw inv.error;
       if (items.error) throw items.error;
-      if (company.error) throw company.error;
 
       const rows = (items.data ?? []) as any[];
       const invoice = inv.data as any;
@@ -149,7 +149,7 @@ export function useInvoiceDetail(id: string, kind: SalesDocumentKind) {
       return {
         invoice,
         items: rows,
-        company: company.data,
+        company,
         customerBankAccount,
       };
     },

@@ -11,6 +11,11 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/features/auth/auth-context";
+import { companyDisplayName, publicBrandingQuery } from "@/lib/branding";
+import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-keys";
+
+// Runs once in the browser, before any component reads its saved settings.
+migrateLegacyStorageKeys();
 
 import { Toaster } from "../components/ui/sonner";
 
@@ -72,34 +77,32 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ABJAD ERP — Billing & Inventory" },
-      {
-        name: "description",
-        content:
-          "GST billing, inventory, and manufacturing management for ABJAD Engineering Works.",
-      },
-      { name: "author", content: "ABJAD Engineering Works" },
-      { property: "og:title", content: "ABJAD ERP — Billing & Inventory" },
-      {
-        property: "og:description",
-        content:
-          "GST billing, inventory, and manufacturing management for ABJAD Engineering Works.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/fav-icon.png", type: "image/png" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicBrandingQuery),
+  head: ({ loaderData }) => {
+    const name = companyDisplayName(loaderData);
+    const title = `${name} — Billing & Inventory`;
+    const description = `GST billing, inventory, and manufacturing management for ${name}.`;
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title },
+        { name: "description", content: description },
+        { name: "author", content: name },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "icon", href: "/api/public/favicon" },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

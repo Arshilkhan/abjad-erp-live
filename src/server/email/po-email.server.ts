@@ -53,7 +53,7 @@ export async function sendPoEmailOnServer(supabase: any, userId: string, data: {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111827">
     <p>Dear ${vendorName},</p>
     <p>Please find attached our Purchase Order <strong>${po.po_number}</strong>.</p>
-    <p>Regards,<br/>${company?.name ?? "ABJAD Engineering Works"}</p>
+    <p>Regards,<br/>${company?.name ?? ""}</p>
   </div>`;
 
   const { sendResendHtmlEmail } = await import("@/server/email/templates/send-email-resend");

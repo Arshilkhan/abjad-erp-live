@@ -1,5 +1,6 @@
 import { CompanyInformationSection } from "./components/company-information-section";
 import { BankAccountsSection } from "./components/bank-accounts-section";
+import { BrandingSection } from "./components/branding-section";
 import { useCompanyProfile } from "./use-company-profile";
 
 export function CompanyProfile() {
@@ -17,6 +18,8 @@ export function CompanyProfile() {
         saving={profile.saveCompany.isPending}
         onSave={() => profile.saveCompany.mutate()}
       />
+
+      <BrandingSection companyId={profile.company?.id} />
 
       <BankAccountsSection
         companyId={profile.company?.id}

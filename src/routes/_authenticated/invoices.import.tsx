@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { InvoiceForm } from "@/features/documents/forms/invoice-form";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/invoices/import")({
-  head: () => ({ meta: [{ title: "Import Invoice — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Import Invoice") }] }),
   component: () => <InvoiceForm importMode />,
 });

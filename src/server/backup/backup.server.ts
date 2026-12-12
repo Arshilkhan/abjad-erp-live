@@ -6,6 +6,7 @@ import { zipSync } from "fflate";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { buildInvoicePdf } from "@/server/pdf/invoice-pdf-build.server";
 import { uploadZip } from "@/server/drive/google-drive.server";
+import { fetchCompanyWithBranding, slugify } from "@/lib/branding";
 
 type Row = Record<string, any>;
 
@@ -99,11 +100,7 @@ export async function runBackup(opts: { trigger: "manual" | "scheduled"; userId?
     }
 
     // Invoice PDFs
-    const { data: company } = await supabaseAdmin
-      .from("company_profile")
-      .select("*")
-      .limit(1)
-      .maybeSingle();
+    const company = await fetchCompanyWithBranding(supabaseAdmin);
     let pdfCount = 0;
     const docSets = [
       ["invoices", "invoice_items", "invoices"],
@@ -149,7 +146,7 @@ export async function runBackup(opts: { trigger: "manual" | "scheduled"; userId?
 
     const zipped = zipSync(files, { level: 6 });
     const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 16);
-    const fileName = `abjad-erp-backup-${stamp}.zip`;
+    const fileName = `${slugify(company?.["name"] as string | undefined)}-backup-${stamp}.zip`;
 
     const uploaded = await uploadZip(fileName, zipped);
 

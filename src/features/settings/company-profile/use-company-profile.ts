@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useRouter } from "@tanstack/react-router";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type CompanyProfile = Tables<"company_profile">;
@@ -25,6 +26,7 @@ export type BankForm = typeof EMPTY_BANK_FORM;
 
 export function useCompanyProfile() {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const [state, setState] = useState<Partial<CompanyProfile>>({});
   const [bankForm, setBankForm] = useState<BankForm>({ ...EMPTY_BANK_FORM });
@@ -96,6 +98,10 @@ export function useCompanyProfile() {
     onSuccess: () => {
       toast.success("Company profile saved successfully");
       queryClient.invalidateQueries({ queryKey: ["company"] });
+      // The company name is used in page titles, the sign-in page and emails.
+      queryClient
+        .invalidateQueries({ queryKey: ["public-branding"] })
+        .then(() => router.invalidate());
     },
     onError: (error: Error) => toast.error(error.message),
   });

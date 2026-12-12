@@ -71,6 +71,7 @@ export async function sendInvoiceEmailOnServer(
       invoiceNumber: invoice.invoice_number,
       invoiceDate: invoice.invoice_date,
       companyName,
+      senderName: company?.name ?? "",
     },
     attachments: [
       {

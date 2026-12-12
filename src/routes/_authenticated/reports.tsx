@@ -13,10 +13,11 @@ import { CustomerCreditsReport } from "@/components/reports/CustomerCreditsRepor
 import { ChargesReport } from "@/components/reports/ChargesReport";
 import { ImportsReport } from "@/components/reports/ImportsReport";
 import { useState } from "react";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/reports")({
-  head: () => ({
-    meta: [{ title: "Reports — ABJAD ERP" }],
+  head: ({ matches }) => ({
+    meta: [{ title: pageTitle(matches, "Reports") }],
   }),
   component: ReportsPage,
 });

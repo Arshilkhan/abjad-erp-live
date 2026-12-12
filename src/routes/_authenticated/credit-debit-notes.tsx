@@ -17,10 +17,11 @@ import {
   filterInvoicesByFinancialYear,
   getFinancialYearEndDate,
 } from "@/lib/financial-year/financial-year-utils";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/credit-debit-notes")({
-  head: () => ({
-    meta: [{ title: "Credit / Debit Notes — ABJAD ERP" }],
+  head: ({ matches }) => ({
+    meta: [{ title: pageTitle(matches, "Credit / Debit Notes") }],
   }),
   component: CreditDebitNotesLayout,
 });

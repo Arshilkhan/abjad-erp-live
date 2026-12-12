@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { formatDate } from "@/lib/format";
-import { AEW_LOGO_BASE64 } from "@/assets/aew-logo-base64";
+import { drawStampAndSignature, embedBranding } from "./brand-images.server";
 import type { Tables } from "@/integrations/supabase/types";
 
 type ChallanRow = Tables<"challan">;
@@ -39,6 +39,7 @@ export async function buildChallanPdf(
   const red = rgb(0.86, 0.15, 0.15);
 
   const c = company;
+  const brand = await embedBranding(pdf, company);
   let y = 841.89 - M;
 
   const draw = (
@@ -137,7 +138,7 @@ export async function buildChallanPdf(
   };
 
   // ---------- HEADER (consignor from company profile) ----------
-  draw(c?.name ?? "ABJAD ENGINEERING WORKS", L, y - 14, 15, {
+  draw(c?.name ?? "", L, y - 14, 15, {
     bold: true,
     maxWidth: W - 140,
     minSize: 9,
@@ -170,18 +171,13 @@ export async function buildChallanPdf(
     y -= 10;
   }
 
-  const logoH = 58;
-  try {
-    if (AEW_LOGO_BASE64) {
-      const bytes = Uint8Array.from(atob(AEW_LOGO_BASE64), (ch) => ch.charCodeAt(0));
-      const img = await pdf.embedJpg(bytes);
-      const w = (img.width / img.height) * logoH;
-      page.drawImage(img, { x: R - w, y: 841.89 - M - logoH, width: w, height: logoH });
-    }
-  } catch {
-    // logo optional
+  if (brand.logo) {
+    const scale = Math.min(125 / brand.logo.width, 58 / brand.logo.height);
+    const w = brand.logo.width * scale;
+    const h = brand.logo.height * scale;
+    page.drawImage(brand.logo, { x: R - w, y: 841.89 - M - h, width: w, height: h });
+    y = Math.min(y, 841.89 - M - h - 4);
   }
-  y = Math.min(y, 841.89 - M - logoH - 4);
 
   // ---------- TITLE ----------
   y -= 4;
@@ -388,7 +384,7 @@ export async function buildChallanPdf(
     borderColor: black,
     borderWidth: 0.6,
   });
-  draw(`For ${c?.name ?? "ABJAD ENGINEERING WORKS"}`, R - signW + 5, y - 13, 9.5, {
+  draw(`For ${c?.name ?? ""}`, R - signW + 5, y - 13, 9.5, {
     bold: true,
     color: red,
     maxWidth: signW - 10,
@@ -397,6 +393,8 @@ export async function buildChallanPdf(
   draw("Not a tax invoice. This document accompanies goods in movement only.", L, y - 13, 8, {
     italic: true,
   });
+
+  drawStampAndSignature(page, brand, { x: R - signW, y: y - signH, width: signW, height: signH });
 
   return await pdf.save();
 }

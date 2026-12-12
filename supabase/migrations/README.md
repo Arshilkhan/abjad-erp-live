@@ -33,3 +33,4 @@ Tick a migration once it has run successfully in that client's SQL Editor.
 | 20261213000100_sync_schema | ☐ | ☐ |
 | 20261213000200_fix_credit_debit_notes | ☐ | ☐ |
 | 20261213000300_invoice_policies_tax_invoice_only | ☐ | ☐ |
+| 20261214000100_company_branding | ☐ | ☐ |

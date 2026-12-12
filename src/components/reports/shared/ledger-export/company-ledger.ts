@@ -34,7 +34,7 @@ export async function downloadCompanyLedgerXLSX(
 ) {
   if (!invoices.length && !payments.length && !openingBalances.length) return;
 
-  const workbook = await createWorkbook();
+  const workbook = await createWorkbook(company.name);
   const sheet = workbook.addWorksheet("Company Ledger");
 
   addCompanyHeader(sheet, company, financialYear, effectiveEndDate);

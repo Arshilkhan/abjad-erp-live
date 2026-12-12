@@ -14,9 +14,10 @@ import {
 } from "@/components/ui/table";
 import { formatINR } from "@/lib/format";
 import { AlertTriangle } from "lucide-react";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/inventory")({
-  head: () => ({ meta: [{ title: "Inventory — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Inventory") }] }),
   component: InventoryPage,
 });
 

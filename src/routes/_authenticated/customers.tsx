@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CustomersPage } from "@/features/customers/customers-page";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/customers")({
-  head: () => ({ meta: [{ title: "Customers — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Customers") }] }),
   component: CustomersPage,
 });

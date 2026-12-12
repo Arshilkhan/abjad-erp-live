@@ -67,7 +67,7 @@ export function TaxInvoiceTable({ rows, isLoading }: { rows: any[]; isLoading?: 
   };
 
   const [sortField, setSortField] = useState<SortField | null>(() => {
-    const saved = localStorage.getItem("abjad-erp-tax-invoice-sort-field");
+    const saved = localStorage.getItem("erp-tax-invoice-sort-field");
 
     return saved === "invoice" || saved === "customer" || saved === "date" || saved === "total"
       ? saved
@@ -75,7 +75,7 @@ export function TaxInvoiceTable({ rows, isLoading }: { rows: any[]; isLoading?: 
   });
 
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">(() => {
-    const saved = localStorage.getItem("abjad-erp-tax-invoice-sort-direction");
+    const saved = localStorage.getItem("erp-tax-invoice-sort-direction");
 
     return saved === "desc" ? "desc" : "asc";
   });
@@ -86,14 +86,14 @@ export function TaxInvoiceTable({ rows, isLoading }: { rows: any[]; isLoading?: 
 
       setSortDirection(nextDirection);
 
-      localStorage.setItem("abjad-erp-tax-invoice-sort-direction", nextDirection);
+      localStorage.setItem("erp-tax-invoice-sort-direction", nextDirection);
     } else {
       setSortField(field);
       setSortDirection("asc");
 
-      localStorage.setItem("abjad-erp-tax-invoice-sort-field", field);
+      localStorage.setItem("erp-tax-invoice-sort-field", field);
 
-      localStorage.setItem("abjad-erp-tax-invoice-sort-direction", "asc");
+      localStorage.setItem("erp-tax-invoice-sort-direction", "asc");
     }
   };
 

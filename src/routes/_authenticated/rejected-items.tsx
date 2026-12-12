@@ -13,9 +13,10 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatINR, formatDate, billNo } from "@/lib/format";
+import { pageTitle } from "@/lib/branding";
 
 export const Route = createFileRoute("/_authenticated/rejected-items")({
-  head: () => ({ meta: [{ title: "Rejected Items — ABJAD ERP" }] }),
+  head: ({ matches }) => ({ meta: [{ title: pageTitle(matches, "Rejected Items") }] }),
   component: RejectedItemsPage,
 });
 

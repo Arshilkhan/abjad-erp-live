@@ -23,14 +23,16 @@ const Email = ({
   invoiceNumber = "",
   invoiceDate = "",
   companyName = "",
-  senderName = "ABJAD Engineering Works",
+  senderName = "",
 }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>{`Invoice ${invoiceNumber} from ${senderName}`}</Preview>
+    <Preview>
+      {senderName ? `Invoice ${invoiceNumber} from ${senderName}` : `Invoice ${invoiceNumber}`}
+    </Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>{senderName}</Text>
+        {senderName ? <Text style={brand}>{senderName}</Text> : null}
         <Heading style={h1}>Invoice {invoiceNumber}</Heading>
         <Section style={card}>
           <Text style={row}>
@@ -51,7 +53,7 @@ const Email = ({
         <Hr style={hr} />
 
         <Text style={muted}>Thank you for your business.</Text>
-        <Text style={muted}>{senderName}</Text>
+        {senderName ? <Text style={muted}>{senderName}</Text> : null}
       </Container>
     </Body>
   </Html>
@@ -60,13 +62,15 @@ const Email = ({
 export const template = {
   component: Email,
   subject: (data: Record<string, any>) =>
-    `Invoice ${data["invoiceNumber"] ?? ""} from ${data["senderName"] ?? "ABJAD Engineering Works"}`.trim(),
+    data["senderName"]
+      ? `Invoice ${data["invoiceNumber"] ?? ""} from ${data["senderName"]}`
+      : `Invoice ${data["invoiceNumber"] ?? ""}`,
   displayName: "Invoice sent to customer",
   previewData: {
     invoiceNumber: "12-fluid-tech",
     invoiceDate: "2026-08-29",
     companyName: "Fluid Tech Systems",
-    senderName: "ABJAD Engineering Works",
+    senderName: "Your Company",
   },
 } satisfies TemplateEntry;
 

@@ -53,7 +53,7 @@ export function CreditDebitNoteTable({
   onCancel,
 }: CreditDebitNoteTableProps) {
   const [sortField, setSortField] = useState<SortField | null>(() => {
-    const saved = localStorage.getItem("abjad-erp-credit-debit-note-sort-field");
+    const saved = localStorage.getItem("erp-credit-debit-note-sort-field");
 
     return saved === "number" ||
       saved === "type" ||
@@ -65,7 +65,7 @@ export function CreditDebitNoteTable({
   });
 
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">(() => {
-    const saved = localStorage.getItem("abjad-erp-credit-debit-note-sort-direction");
+    const saved = localStorage.getItem("erp-credit-debit-note-sort-direction");
 
     return saved === "desc" ? "desc" : "asc";
   });
@@ -76,14 +76,14 @@ export function CreditDebitNoteTable({
 
       setSortDirection(nextDirection);
 
-      localStorage.setItem("abjad-erp-credit-debit-note-sort-direction", nextDirection);
+      localStorage.setItem("erp-credit-debit-note-sort-direction", nextDirection);
     } else {
       setSortField(field);
       setSortDirection("asc");
 
-      localStorage.setItem("abjad-erp-credit-debit-note-sort-field", field);
+      localStorage.setItem("erp-credit-debit-note-sort-field", field);
 
-      localStorage.setItem("abjad-erp-credit-debit-note-sort-direction", "asc");
+      localStorage.setItem("erp-credit-debit-note-sort-direction", "asc");
     }
   };
 

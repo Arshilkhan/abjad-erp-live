@@ -7,15 +7,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
-import logo from "@/assets/aew-logo.jpg";
+import { useQuery } from "@tanstack/react-query";
+import {
+  companyDisplayName,
+  companyNameFromMatches,
+  pageTitle,
+  publicBrandingWithLogoQuery,
+} from "@/lib/branding";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
-      { title: "Sign in — ABJAD ERP" },
-      { name: "description", content: "Sign in to the ABJAD billing and inventory ERP." },
-      { property: "og:title", content: "Sign in — ABJAD ERP" },
-      { property: "og:description", content: "Sign in to the ABJAD billing and inventory ERP." },
+      { title: pageTitle(matches, "Sign in") },
+      {
+        name: "description",
+        content: `Sign in to the ${companyNameFromMatches(matches)} billing and inventory ERP.`,
+      },
+      { property: "og:title", content: pageTitle(matches, "Sign in") },
+      {
+        property: "og:description",
+        content: `Sign in to the ${companyNameFromMatches(matches)} billing and inventory ERP.`,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -25,11 +37,13 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "signin" | "forgot-email" | "forgot-otp" | "forgot-new";
 
-const RECOVERY_SESSION_MARKER = "abjad-password-recovery-active";
+const RECOVERY_SESSION_MARKER = "erp-password-recovery-active";
 
 function AuthPage() {
   const nav = useNavigate();
   const { user, loading } = useAuth();
+  const { data: branding } = useQuery(publicBrandingWithLogoQuery);
+  const companyName = companyDisplayName(branding);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -208,8 +222,7 @@ function AuthPage() {
               Billing and inventory, in one place.
             </h2>
             <p className="text-base leading-relaxed text-primary-foreground/80">
-              Invoices, challans, purchases and payments — managed end to end for your engineering
-              works.
+              Invoices, challans, purchases and payments — managed end to end for your business.
             </p>
           </div>
         </div>
@@ -218,12 +231,18 @@ function AuthPage() {
       {/* Mobile branding */}
       <div className="relative overflow-hidden border-b-4 border-warning bg-primary px-6 pb-3 pt-8 text-primary-foreground md:hidden">
         <div className="relative z-10 mx-auto max-w-[400px]">
-          <div className="mb-7 inline-flex items-center bg-primary-foreground p-2 shadow-sm">
-            <img src={logo} alt="ABJAD Engineering Works" className="h-12 w-auto object-contain" />
-          </div>
+          {branding?.logo && (
+            <div className="mb-7 inline-flex items-center bg-primary-foreground p-2 shadow-sm">
+              <img
+                src={branding.logo}
+                alt={`${companyName} logo`}
+                className="h-12 w-auto object-contain"
+              />
+            </div>
+          )}
 
           <p className="text-xs font-semibold uppercase text-primary-foreground/70">
-            ABJAD Engineering Works
+            {companyName}
           </p>
 
           <p className="mt-2 max-w-[300px] text-xl font-semibold leading-snug">
@@ -241,7 +260,7 @@ function AuthPage() {
               <div className="mb-7 md:mb-8">
                 <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
                 <p className="mt-1.5 text-sm text-muted-foreground">
-                  Sign in to continue to ABJAD ERP.
+                  Sign in to continue to {companyName}.
                 </p>
               </div>
               <form onSubmit={signIn} className="space-y-5">

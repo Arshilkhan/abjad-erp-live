@@ -11,7 +11,7 @@ export function usePaymentsFinancialYear() {
 
   const [selectedFinancialYearId, setSelectedFinancialYearId] = useState(() =>
     typeof window !== "undefined"
-      ? (window.sessionStorage.getItem("abjad-payments-financial-year") ?? "")
+      ? (window.sessionStorage.getItem("erp-payments-financial-year") ?? "")
       : "",
   );
 
@@ -30,7 +30,7 @@ export function usePaymentsFinancialYear() {
 
   useEffect(() => {
     if (selectedFinancialYearId && typeof window !== "undefined") {
-      window.sessionStorage.setItem("abjad-payments-financial-year", selectedFinancialYearId);
+      window.sessionStorage.setItem("erp-payments-financial-year", selectedFinancialYearId);
     }
   }, [selectedFinancialYearId]);
 

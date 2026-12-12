@@ -46,7 +46,7 @@ export async function downloadCustomerLedgerXLSX(
 
   if (!invoices.length && !customerPayments.length && openingBalance === 0) return;
 
-  const workbook = await createWorkbook();
+  const workbook = await createWorkbook(company.name);
   const sheet = workbook.addWorksheet("Customer Ledger");
 
   addCompanyAndCustomerHeader(sheet, company, customer, financialYear, effectiveEndDate);

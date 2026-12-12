@@ -40,10 +40,10 @@ export function formatDate(date: string | null | undefined) {
   return `${day}-${month}-${year}`;
 }
 
-export async function createWorkbook(): Promise<ExcelJS.Workbook> {
+export async function createWorkbook(creator?: string | null): Promise<ExcelJS.Workbook> {
   const { default: Excel } = await import("exceljs");
   const workbook = new Excel.Workbook();
-  workbook.creator = "ABJAD ERP";
+  if (creator) workbook.creator = creator;
   workbook.created = new Date();
   return workbook;
 }

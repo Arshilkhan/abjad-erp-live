@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { amountInWords, formatDate, billNo } from "@/lib/format";
-import { AEW_LOGO_BASE64 } from "@/assets/aew-logo-base64";
+import { drawStampAndSignature, embedBranding } from "./brand-images.server";
 
 type Row = Record<string, unknown>;
 
@@ -52,6 +52,7 @@ export async function buildInvoicePdf(
   const red = rgb(0.86, 0.15, 0.15);
 
   const c = company ?? {};
+  const brand = await embedBranding(pdf, company);
   let y = 841.89 - M;
 
   const draw = (
@@ -157,21 +158,20 @@ export async function buildInvoicePdf(
   };
 
   // ---------- HEADER ----------
-  draw(clean(c["name"] ?? "ABJAD ENGINEERING WORKS"), L, y - 14, 15, {
+  draw(clean(c["name"] ?? ""), L, y - 14, 15, {
     bold: true,
     maxWidth: W - 140,
     minSize: 9,
   });
   y -= 18;
-  const addr =
-    [c["address"], c["city"], c["state"] ? `(${c["state"]})` : "", c["pincode"]]
-      .filter(Boolean)
-      .join(", ") ||
-    "UNIT NO. 008, G-WING, UDYOG BHAVAN -2, PLOT NO. K-3, MIDC ANAND NAGER AMBERNATH (E) PIN 421 506";
-  const headLines = wrap(`OFFICE & WORKS: ${addr}`, W - 130, 9);
-  for (const l of headLines) {
-    draw(l, L, y - 10, 9);
-    y -= 10;
+  const addr = [c["address"], c["city"], c["state"] ? `(${c["state"]})` : "", c["pincode"]]
+    .filter(Boolean)
+    .join(", ");
+  if (addr) {
+    for (const l of wrap(`OFFICE & WORKS: ${addr}`, W - 130, 9)) {
+      draw(l, L, y - 10, 9);
+      y -= 10;
+    }
   }
   const phone = [c["mobile"], c["alt_mobile"]].filter(Boolean).join(" / ");
   if (phone) {
@@ -196,20 +196,14 @@ export async function buildInvoicePdf(
   }
 
   // ---------- LOGO ----------
-  const logoH = 58;
-  try {
-    const b64 = AEW_LOGO_BASE64;
-    if (b64) {
-      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-      const img = await pdf.embedJpg(bytes);
-      const w = (img.width / img.height) * logoH;
-      page.drawImage(img, { x: R - w, y: 841.89 - M - logoH, width: w, height: logoH });
-    }
-  } catch {
-    // logo optional
+  if (brand.logo) {
+    const scale = Math.min(125 / brand.logo.width, 58 / brand.logo.height);
+    const w = brand.logo.width * scale;
+    const h = brand.logo.height * scale;
+    page.drawImage(brand.logo, { x: R - w, y: 841.89 - M - h, width: w, height: h });
+    // Never let the content start above the logo's bottom edge.
+    y = Math.min(y, 841.89 - M - h - 4);
   }
-  // Never let the content start above the logo's bottom edge.
-  y = Math.min(y, 841.89 - M - logoH - 4);
 
   // ---------- TITLE BANNER ----------
   y -= 4;
@@ -456,11 +450,12 @@ export async function buildInvoicePdf(
     borderColor: black,
     borderWidth: 0.6,
   });
-  draw(`For ${c["name"] ?? "ABJAD ENGINEERING WORKS"}`, L + footL + 5, y - 13, 9.5, {
+  draw(`For ${c["name"] ?? ""}`, L + footL + 5, y - 13, 9.5, {
     bold: true,
     color: red,
     maxWidth: W - footL - 10,
   });
+  const signBox = { x: L + footL, y: y - footH, width: W - footL, height: footH };
   draw("Authorised Signatory", L + footL + 5, y - footH + 6, 9.5, { bold: true });
   y -= footH + 10;
 
@@ -474,6 +469,8 @@ export async function buildInvoicePdf(
     draw(l, L, y, 8);
     y -= 9;
   });
+
+  drawStampAndSignature(page, brand, signBox);
 
   return await pdf.save();
 }

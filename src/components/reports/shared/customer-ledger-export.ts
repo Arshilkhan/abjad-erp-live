@@ -93,10 +93,10 @@ function formatDate(date: string | null | undefined) {
   return `${day}-${month}-${year}`;
 }
 
-async function createWorkbook(): Promise<ExcelJS.Workbook> {
+async function createWorkbook(creator?: string | null): Promise<ExcelJS.Workbook> {
   const { default: Excel } = await import("exceljs");
   const workbook = new Excel.Workbook();
-  workbook.creator = "ABJAD ERP";
+  if (creator) workbook.creator = creator;
   workbook.created = new Date();
   return workbook;
 }
@@ -341,7 +341,7 @@ export async function downloadCustomerLedgerXLSX(
 
   if (!invoices.length && !customerPayments.length && openingBalance === 0) return;
 
-  const workbook = await createWorkbook();
+  const workbook = await createWorkbook(company.name);
   const sheet = workbook.addWorksheet("Customer Ledger");
 
   addCompanyAndCustomerHeader(sheet, company, customer, financialYear, effectiveEndDate);
@@ -422,7 +422,7 @@ export async function downloadCompanyLedgerXLSX(
 ) {
   if (!invoices.length && !payments.length && !openingBalances.length) return;
 
-  const workbook = await createWorkbook();
+  const workbook = await createWorkbook(company.name);
   const sheet = workbook.addWorksheet("Company Ledger");
 
   addCompanyHeader(sheet, company, financialYear, effectiveEndDate);
