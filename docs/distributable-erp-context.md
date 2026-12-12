@@ -19,8 +19,8 @@ Change". It has six steps:
 | 1 | Baseline migration, seed script, `.env.example` | Done (`9e6c9b8`) |
 | 1b | Bring both client databases in sync; fix credit/debit-note bugs | Done (`9e6c9b8`) |
 | 2 | Branding from the company profile instead of hardcoded "Abjad" | Done (`cdd1718`) |
-| 3 | Atomic document numbering | **Next** |
-| 4 | Currency/locale formatting, default state, financial-year start | Not started |
+| 3 | Atomic document numbering | Done (migration `20261217000100`) |
+| 4 | Currency/locale formatting, default state, financial-year start | **Next** |
 | 5 | Module toggles | Not started |
 | 6 | First-run setup wizard | Not started |
 
@@ -85,6 +85,7 @@ Change". It has six steps:
 | `20261214000100_company_branding` | `company_branding` table (logo, signature, stamp, print toggles) and `get_public_branding()` | ✔ | ✔ |
 | `20261215000100_new_products_no_stock` | `save_sales_document` no longer gives a product created from a line item the line's quantity as stock (the browser path in `resolve-document-data.ts` changed too) | ✔ | ✔ |
 | `20261216000100_realtime_publication` | Adds the business tables to the `supabase_realtime` publication (not `company_branding`, `google_drive_credentials`, `rate_limits`) for live updates | ✔ | ✔ |
+| `20261217000100_atomic_document_numbering` | Numbers assigned inside `save_sales_document` under a per-type, per-year lock; `financial_year_id` and per-year uniqueness on `performa`/`quotation`; credit/debit notes saved through the RPC; `next_document_number()`, `preview_document_number()`, `financial_year_label()` | ✔ | ✔ |
 
 Check the README checklist for the owner's ticks; this table may be out of date.
 
@@ -117,51 +118,25 @@ Check the README checklist for the owner's ticks; this table may be out of date.
 - **Unused column:** the old `company_profile.logo_url` column is not used
   anywhere.
 
-## Step 3 (next): atomic numbering
+## Step 3 (done): how numbering works
 
-Current behaviour:
-
-- **Most document types** get their number in the browser:
-  `src/features/documents/forms/shared/save-document.ts:125-149` reads the
-  highest number, adds 1, and retries up to 25 times when it collides with a
-  unique index.
-- **Challans** are numbered on the server inside `save_sales_document`. That
-  function has the prefixes hardcoded.
-- **Prefixes and tables** are set in
-  `src/features/documents/api/sales-documents.ts`:
-
-  | Document | Table |
-  |---|---|
-  | Tax invoice | `invoices` |
-  | Proforma | `performa` |
-  | Quotation | `quotation` |
-  | Challan | `challan` |
-  | Credit/debit note | `cd_notes` |
-
-- **Unique index:** invoice numbers are unique per type and financial year
-  (`invoices_type_fy_number_uidx`).
-
-The aim is server-side numbering, using a counter table or advisory locks,
-with the same visible formats, shipped as a migration plus app changes.
-
-## Document sections (UI)
-
-- Every section (invoices, proformas, quotations, challans, credit/debit
-  notes) is described once in `src/features/documents/document-sections.ts`
-  and uses the same list page (`tables/document-folder-view.tsx`), folder page
-  (`document-folder-page.tsx`), toolbar and table (`tables/document-table.tsx`).
-- Back buttons on the document form and document page go to the type's
-  section (`panelPath`), not to the browser's previous page.
-
-## Live updates
-
-- `src/features/realtime/realtime-sync.tsx` (mounted in `__root.tsx`)
-  subscribes to Supabase Realtime row changes while signed in and invalidates
-  every React Query query (batched, 300 ms quiet / 1.5 s max), so on-screen data
-  refreshes without a reload, including other users' changes. It also refreshes
-  everything after a reconnect, and the user's access after permission changes.
-- Needs migration `20261216000100_realtime_publication`. A new table needs
-  adding to that publication (in a new migration) to trigger live updates.
+- **Every type saves through `save_sales_document`.** That covers tax
+  invoices, proformas, quotations, challans and credit/debit notes. The
+  browser save path (`save-document.ts`) was removed.
+- **The form shows a preview.** It calls `preview_document_number(kind, date)`.
+  If the user leaves the number alone, the app sends
+  `p_options.auto_number = true` and the function assigns the next number on
+  save. It does this under `pg_advisory_xact_lock('doc-number:<table>:<kind>:<fy label>')`
+  using `next_document_number()`: the highest 3-digit number in that type and
+  year plus 1, at most 999.
+- **If someone else saved first,** the app shows "Saved as 006: 005 was taken…".
+- **Typed, imported and edited numbers are kept as entered.** New documents
+  with a typed number still take the same lock, and duplicates are rejected by
+  the unique indexes.
+- **Challans are unchanged:** `dc-<n>-<company>`, numbered under their own lock.
+- **Numbering restarts at 001 each financial year (April) for every type.**
+  Proformas and quotations now have `financial_year_id`, set by the
+  `set_invoice_financial_year()` trigger, and are unique per year.
 
 ## Step 4 notes (for later)
 

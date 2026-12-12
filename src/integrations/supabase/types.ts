@@ -1583,6 +1583,7 @@ export type Database = {
           customer_name_snapshot: string | null;
           delivery_charges: number;
           delivery_mode: string | null;
+          financial_year_id: string | null;
           discount_amount: number | null;
           freight: number | null;
           grand_total: number | null;
@@ -1631,6 +1632,7 @@ export type Database = {
           customer_name_snapshot?: string | null;
           delivery_charges?: number;
           delivery_mode?: string | null;
+          financial_year_id?: string | null;
           discount_amount?: number | null;
           freight?: number | null;
           grand_total?: number | null;
@@ -1678,6 +1680,7 @@ export type Database = {
           customer_name_snapshot?: string | null;
           delivery_charges?: number;
           delivery_mode?: string | null;
+          financial_year_id?: string | null;
           discount_amount?: number | null;
           freight?: number | null;
           grand_total?: number | null;
@@ -2086,6 +2089,7 @@ export type Database = {
           customer_name_snapshot: string | null;
           delivery_charges: number;
           delivery_mode: string | null;
+          financial_year_id: string | null;
           discount_amount: number | null;
           freight: number | null;
           grand_total: number | null;
@@ -2134,6 +2138,7 @@ export type Database = {
           customer_name_snapshot?: string | null;
           delivery_charges?: number;
           delivery_mode?: string | null;
+          financial_year_id?: string | null;
           discount_amount?: number | null;
           freight?: number | null;
           grand_total?: number | null;
@@ -2181,6 +2186,7 @@ export type Database = {
           customer_name_snapshot?: string | null;
           delivery_charges?: number;
           delivery_mode?: string | null;
+          financial_year_id?: string | null;
           discount_amount?: number | null;
           freight?: number | null;
           grand_total?: number | null;
@@ -2620,6 +2626,18 @@ export type Database = {
           p_payment_date?: string;
           p_reference?: string;
         };
+        Returns: string;
+      };
+      next_document_number: {
+        Args: { p_fy: string; p_kind: string };
+        Returns: string;
+      };
+      preview_document_number: {
+        Args: { p_date: string; p_kind: string };
+        Returns: string;
+      };
+      financial_year_label: {
+        Args: { p_date: string };
         Returns: string;
       };
       save_sales_document: {

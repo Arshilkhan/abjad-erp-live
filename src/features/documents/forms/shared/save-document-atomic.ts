@@ -7,6 +7,8 @@ export const ATOMIC_DOCUMENT_KINDS: ReadonlySet<string> = new Set([
   "proforma",
   "quotation",
   "delivery_challan",
+  "credit_note",
+  "debit_note",
 ]);
 
 export interface AtomicCustomerInput {
@@ -36,6 +38,8 @@ interface SaveDocumentAtomicArgs {
   customer: AtomicCustomerInput;
   isChallan: boolean;
   imported: boolean;
+  /** Let the database assign the next number on save (the user did not type one). */
+  autoNumber: boolean;
 }
 
 export async function saveDocumentAtomic({
@@ -48,6 +52,7 @@ export async function saveDocumentAtomic({
   customer,
   isChallan,
   imported,
+  autoNumber,
 }: SaveDocumentAtomicArgs): Promise<SavedDocument> {
   const rows = buildDocumentItemRows(items, "", isChallan).map((row, index) => ({
     ...row,
@@ -60,7 +65,7 @@ export async function saveDocumentAtomic({
     p_payload: payload,
     p_items: rows,
     p_customer: customer,
-    p_options: { imported },
+    p_options: { imported, auto_number: autoNumber },
   });
 
   if (error) throw error;

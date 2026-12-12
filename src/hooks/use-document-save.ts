@@ -9,21 +9,13 @@ import { useAuth } from "@/features/auth/auth-context";
 import { toast } from "sonner";
 import { logInvoiceEvent } from "@/features/documents/api/invoice-history";
 import { buildDocumentPayload } from "@/features/documents/forms/shared/document-payload";
-import { saveDocument } from "@/features/documents/forms/shared/save-document";
-import {
-  resolveCustomer,
-  resolveProducts,
-} from "@/features/documents/forms/shared/resolve-document-data";
 import { importInvoicePdf } from "@/features/documents/forms/shared/pdf-import";
-import {
-  ATOMIC_DOCUMENT_KINDS,
-  saveDocumentAtomic,
-  type SavedDocument,
-} from "@/features/documents/forms/shared/save-document-atomic";
+import { saveDocumentAtomic } from "@/features/documents/forms/shared/save-document-atomic";
 
 export function useDocumentSave(args: any) {
   const {
     documentType,
+    manuallyEditedDocumentNumberRef,
     docCfg,
     docTable,
     docItemsTable,
@@ -105,6 +97,15 @@ export function useDocumentSave(args: any) {
   const runExtract = useServerFn(extractInvoicePdf);
   const sendEmail = useServerFn(sendInvoiceEmail);
 
+  // New documents whose number the user left alone get the next free number
+  // from the database when saved. Typed, imported and edited numbers are kept.
+  const autoNumber = () =>
+    !isEdit &&
+    !isChallan &&
+    !importMode &&
+    !pdfImported &&
+    !manuallyEditedDocumentNumberRef?.current;
+
   const save = useMutation({
     mutationFn: async (status: "draft" | "sent") => {
       if (!isEdit && !canPerform(documentType, "create"))
@@ -115,7 +116,7 @@ export function useDocumentSave(args: any) {
         throw new Error("Customer GST Number is mandatory");
       if (isChallan && settings?.mandatory_challan_number && !challanNumber)
         throw new Error("Challan Number is mandatory");
-      if (!isChallan && !documentNumber.trim())
+      if (!isChallan && !autoNumber() && !documentNumber.trim())
         throw new Error(`${docCfg.label} Number is mandatory`);
       if (formConfig.showPaymentTerms) {
         const requireCharge = (key: string, val: number) => {
@@ -174,71 +175,31 @@ export function useDocumentSave(args: any) {
           deliveryCharges,
           paymentTerms,
         });
-      if (ATOMIC_DOCUMENT_KINDS.has(documentType)) {
-        return saveDocumentAtomic({
-          supabase,
-          documentType,
-          editId,
-          payload: buildPayload({
-            id: "",
-            name: custCompany,
-            gst: custGst || null,
-            address: custAddress || null,
-          }),
-          items,
-          productTexts,
-          customer: {
-            id: customerId,
-            name: customerText,
-            company: custCompany,
-            address: custAddress,
-            mobile: custMobile,
-            email: custEmail,
-            gst: custGst,
-          },
-          isChallan,
-          imported: !!(isTaxInvoice && (importMode || pdfImported)),
-        });
-      }
-      const [cust, resolvedItems] = await Promise.all([
-        resolveCustomer({
-          supabase,
-          customer,
-          customers,
-          customerText,
-          custCompany,
-          custAddress,
-          custMobile,
-          custEmail,
-          custGst,
-          createdBy: user?.id,
-        }),
-        resolveProducts({ supabase, items, productTexts, products }),
-      ]);
-      const payload = buildPayload({
-        id: cust.id,
-        name: cust.company_name || cust.customer_name,
-        gst: cust.gst_number,
-        address: custAddress.trim() || cust.billing_address,
-      });
-      return saveDocument({
+      return saveDocumentAtomic({
         supabase,
         documentType,
-        docTable,
-        docItemsTable,
-        payload,
-        items: resolvedItems,
-        isChallan,
-        isEdit,
         editId,
-        docPrefix: docCfg.prefix,
-        customerName:
-          custCompany || cust.company_name || cust.customer_name || customerText || "customer",
-        createdBy: user?.id,
-        isTaxInvoice,
-        importMode,
-        pdfImported,
-      }) as Promise<SavedDocument>;
+        payload: buildPayload({
+          id: "",
+          name: custCompany,
+          gst: custGst || null,
+          address: custAddress || null,
+        }),
+        items,
+        productTexts,
+        customer: {
+          id: customerId,
+          name: customerText,
+          company: custCompany,
+          address: custAddress,
+          mobile: custMobile,
+          email: custEmail,
+          gst: custGst,
+        },
+        isChallan,
+        imported: !!(isTaxInvoice && (importMode || pdfImported)),
+        autoNumber: autoNumber(),
+      });
     },
     onSuccess: async (inv, status) => {
       qc.invalidateQueries({ queryKey: ["customers-list"] });
@@ -254,34 +215,39 @@ export function useDocumentSave(args: any) {
       toast.success(
         `${docCfg.label} ${inv.invoice_number} ${isEdit ? "updated" : importMode ? "imported" : "created"}`,
       );
+      if (autoNumber() && documentNumber.trim() && inv.invoice_number !== documentNumber.trim()) {
+        toast.info(
+          `Saved as ${inv.invoice_number}: ${documentNumber.trim()} was taken by another document in the meantime.`,
+        );
+      }
       if (status === "sent") {
         try {
-          const res: any = await sendEmail({ data: { invoiceId: inv.id, kind: documentType }, });
+          const res: any = await sendEmail({ data: { invoiceId: inv.id, kind: documentType } });
           if (res?.sent) {
             toast.success(`Invoice emailed to ${res.email}`);
             if (isTaxInvoice)
-              await logInvoiceEvent(inv.id, "sent", `Invoice emailed to ${res.email}`, );
+              await logInvoiceEvent(inv.id, "sent", `Invoice emailed to ${res.email}`);
           } else if (res?.reason === "no_email") {
-            toast.info("Saved. No customer email on file, so nothing was sent.",);
+            toast.info("Saved. No customer email on file, so nothing was sent.");
           } else if (res?.reason === "recipient_suppressed") {
-            toast.warning("Saved. The customer has unsubscribed from emails.",);
+            toast.warning("Saved. The customer has unsubscribed from emails.");
           }
         } catch (err: any) {
           const message = err?.message ?? "";
-          const isDomainNotVerified =
-            /domain is not verified/i.test(message);
-            if (isDomainNotVerified) {
+          const isDomainNotVerified = /domain is not verified/i.test(message);
+          if (isDomainNotVerified) {
             const currentDomain = window.location.hostname;
             toast.error(
               `Email sending is not configured correctly for your ERP domain "${currentDomain}". Please contact your administrator to verify the email-sending domain at https://resend.com/domains.`,
             );
           } else {
-            toast.error(`Invoice saved, but the email could not be sent: ${message || "unknown error"}`,
+            toast.error(
+              `Invoice saved, but the email could not be sent: ${message || "unknown error"}`,
             );
           }
         }
       }
-      nav({ to: "/invoices/$id", params: { id: inv.id }, search: { kind: documentType }, });
+      nav({ to: "/invoices/$id", params: { id: inv.id }, search: { kind: documentType } });
     },
     onError: (e: any) => toast.error(e.message),
   });

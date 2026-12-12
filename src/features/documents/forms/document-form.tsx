@@ -212,6 +212,7 @@ export function DocumentForm({
   });
   const { save, saveDraft, saveAndSend, handlePdf } = useDocumentSave({
     documentType,
+    manuallyEditedDocumentNumberRef,
     docCfg,
     docTable,
     docItemsTable,

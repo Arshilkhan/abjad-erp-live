@@ -41,3 +41,4 @@ Tick a migration once it has run successfully in that client's SQL Editor.
 | 20261214000100_company_branding | ✔ | ✔ |
 | 20261215000100_new_products_no_stock | ✔ | ✔ |
 | 20261216000100_realtime_publication | ✔ | ✔ |
+| 20261217000100_atomic_document_numbering | ✔ | ✔ |

@@ -51,35 +51,19 @@ export function useDocumentLookups(args: any) {
     queryFn: async () =>
       (await supabase.from("company_profile").select("state_code").limit(1).maybeSingle()).data,
   });
+  // A preview only: the number is assigned when the document is saved
+  // (save_sales_document), so two people saving at once never collide.
   const { data: suggestedDocumentNumber } = useQuery({
     queryKey: ["document-number-suggestion", documentType, invoiceDate],
     enabled: !isEdit && !importMode && !isChallan && Boolean(invoiceDate),
     staleTime: 0,
     queryFn: async () => {
-      const { data: financialYear, error: financialYearError } = await db
-        .from("f_year")
-        .select("id")
-        .lte("start_date", invoiceDate)
-        .gte("end_date", invoiceDate)
-        .maybeSingle();
-      if (financialYearError) throw financialYearError;
-      if (!financialYear?.id)
-        throw new Error(`No financial year is configured for ${invoiceDate}.`);
-      const { data: numbers, error: numbersError } = await db
-        .from(docTable)
-        .select("invoice_number")
-        .eq("invoice_type", documentType)
-        .eq("financial_year_id", financialYear.id);
-      if (numbersError) throw numbersError;
-      const highestNumber = (numbers ?? []).reduce((highest: number, row: any) => {
-        const value = String(row.invoice_number ?? "").trim();
-        return /^\d{3}$/.test(value) ? Math.max(highest, Number(value)) : highest;
-      }, 0);
-      if (highestNumber >= 999)
-        throw new Error(
-          "The three-digit document number limit (999) has been reached for this financial year.",
-        );
-      return String(highestNumber + 1).padStart(3, "0");
+      const { data, error } = await db.rpc("preview_document_number", {
+        p_kind: documentType,
+        p_date: invoiceDate,
+      });
+      if (error) throw error;
+      return data as string;
     },
   });
   useEffect(() => {
