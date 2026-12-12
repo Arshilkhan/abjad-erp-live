@@ -15,10 +15,10 @@ Change". It has six steps:
 
 | # | Step | Status |
 |---|---|---|
-| 0 | Testing environment: separate Supabase project, emails kept back | Code done on `chore/test-environment`; owner to create the project (`docs/testing-environment.md`) |
+| 0 | Testing environment: separate Supabase project, emails kept back | Done (`c106433`) |
 | 1 | Baseline migration, seed script, `.env.example` | Done (`9e6c9b8`) |
-| 1b | Bring both client databases in sync; fix credit/debit-note bugs | Done (`9e6c9b8`), migrations not yet run on clients |
-| 2 | Branding from the company profile instead of hardcoded "Abjad" | Done (`cdd1718`), migration not yet run on every client |
+| 1b | Bring both client databases in sync; fix credit/debit-note bugs | Done (`9e6c9b8`) |
+| 2 | Branding from the company profile instead of hardcoded "Abjad" | Done (`cdd1718`) |
 | 3 | Atomic document numbering | **Next** |
 | 4 | Currency/locale formatting, default state, financial-year start | Not started |
 | 5 | Module toggles | Not started |
@@ -79,12 +79,12 @@ Change". It has six steps:
 | Migration | What it does | abjad | aditya |
 |---|---|---|---|
 | `20261212000000_baseline` | Full schema for new clients | n/a | n/a |
-| `20261213000100_sync_schema` | Catches aditya up: new-user trigger, bank columns on documents, moves bank details from `company_profile` into `company_bank_accounts`, credit/debit-note permissions, fixes the challan-numbering regex in `save_sales_document`. Changes nothing on abjad. | ☐ | ☐ |
-| `20261213000200_fix_credit_debit_notes` | Triggers on `cd_notes`/`cd_items` (financial year, totals, `updated_at`); `cancel_invoice_document` and `duplicate_invoice_document` now also find notes in `cd_notes` | ☐ | ☐ |
-| `20261213000300_invoice_policies_tax_invoice_only` | Invoice policies cover tax invoices only. Refuses to run if any credit/debit notes are still stored in `invoices`. | ☐ | ☐ |
-| `20261214000100_company_branding` | `company_branding` table (logo, signature, stamp, print toggles) and `get_public_branding()` | probably ✔ (the `.env.local` project already returns it) | ☐ |
-| `20261215000100_new_products_no_stock` | `save_sales_document` no longer gives a product created from a line item the line's quantity as stock (the browser path in `resolve-document-data.ts` changed too) | ☐ | ☐ |
-| `20261216000100_realtime_publication` | Adds the business tables to the `supabase_realtime` publication (not `company_branding`, `google_drive_credentials`, `rate_limits`) for live updates | ☐ | ☐ |
+| `20261213000100_sync_schema` | Catches aditya up: new-user trigger, bank columns on documents, moves bank details from `company_profile` into `company_bank_accounts`, credit/debit-note permissions, fixes the challan-numbering regex in `save_sales_document`. Changes nothing on abjad. | ✔ | ✔ |
+| `20261213000200_fix_credit_debit_notes` | Triggers on `cd_notes`/`cd_items` (financial year, totals, `updated_at`); `cancel_invoice_document` and `duplicate_invoice_document` now also find notes in `cd_notes` | ✔ | ✔ |
+| `20261213000300_invoice_policies_tax_invoice_only` | Invoice policies cover tax invoices only. Refuses to run if any credit/debit notes are still stored in `invoices`. | ✔ | ✔ |
+| `20261214000100_company_branding` | `company_branding` table (logo, signature, stamp, print toggles) and `get_public_branding()` | ✔ | ✔ |
+| `20261215000100_new_products_no_stock` | `save_sales_document` no longer gives a product created from a line item the line's quantity as stock (the browser path in `resolve-document-data.ts` changed too) | ✔ | ✔ |
+| `20261216000100_realtime_publication` | Adds the business tables to the `supabase_realtime` publication (not `company_branding`, `google_drive_credentials`, `rate_limits`) for live updates | ✔ | ✔ |
 
 Check the README checklist for the owner's ticks; this table may be out of date.
 
@@ -194,18 +194,18 @@ with the same visible formats, shipped as a migration plus app changes.
 
 ## Branches
 
-| Branch | Contents |
+| Branch | Role |
 |---|---|
-| `chore/distributable-db-baseline` | Steps 1 and 1b (`9e6c9b8`) |
-| `feat/dynamic-branding` | Step 2 (`cdd1718`), branched from the branch above |
-| `chore/test-environment` | Testing environment, branched from the branch above |
+| `main` | Default branch. Holds all the work so far, including steps 1, 1b and 2, the testing environment, consistent document sections, the stock fix and live updates. |
+| `stage` | Working branch. Do new work here, push it, then merge into `main`. |
 
-None of these branches is pushed or merged.
+Every other branch was merged into `main` and deleted on 2026-12-12.
 
 ## Open actions for the owner
 
-1. Run the pending migrations on each client, in filename order, and tick the
-   README checklist.
+1. Every migration up to `20261216000100_realtime_publication` has been run
+   on both clients (owner, 2026-12-12). Future migrations: test project first
+   (`bun run test-env push`), then each client, and tick the README checklist.
 2. Set `RESEND_FROM_ADDRESS`:
    - in Vercel, for each client;
    - as a Supabase edge-function secret;

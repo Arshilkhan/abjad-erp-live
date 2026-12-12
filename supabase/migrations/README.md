@@ -35,9 +35,9 @@ Tick a migration once it has run successfully in that client's SQL Editor.
 | Migration | abjad-erp-live | aditya-erp-live |
 |---|---|---|
 | 20261212000000_baseline | n/a (existing) | n/a (existing) |
-| 20261213000100_sync_schema | ☐ | ☐ |
-| 20261213000200_fix_credit_debit_notes | ☐ | ☐ |
-| 20261213000300_invoice_policies_tax_invoice_only | ☐ | ☐ |
-| 20261214000100_company_branding | ☐ | ☐ |
-| 20261215000100_new_products_no_stock | ☐ | ☐ |
-| 20261216000100_realtime_publication | ☐ | ☐ |
+| 20261213000100_sync_schema | ✔ | ✔ |
+| 20261213000200_fix_credit_debit_notes | ✔ | ✔ |
+| 20261213000300_invoice_policies_tax_invoice_only | ✔ | ✔ |
+| 20261214000100_company_branding | ✔ | ✔ |
+| 20261215000100_new_products_no_stock | ✔ | ✔ |
+| 20261216000100_realtime_publication | ✔ | ✔ |
