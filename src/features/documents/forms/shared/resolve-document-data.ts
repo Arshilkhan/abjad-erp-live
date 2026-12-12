@@ -159,7 +159,7 @@ export async function resolveProducts({
         unit: it.uom || null,
         selling_price: Number(it.unit_rate) || 0,
         gst_percentage: Number(it.tax_pct) || 0,
-        stock_quantity: Number(it.quantity) || 0,
+        // Stock starts at 0: a line's quantity is not stock on hand.
       })
       .select()
       .single();
