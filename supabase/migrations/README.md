@@ -10,6 +10,11 @@ each file into that client's Supabase SQL Editor, in filename order.
 3. Every migration dated after the baseline, in order.
 4. Sign up in the app. The first account becomes `super_admin`. Then fill in Settings → Company Profile.
 
+## Test project
+
+The test project is migrated with the Supabase CLI, not by hand: `bun run test-env push`
+(see `docs/testing-environment.md`). Push a new migration there first, then run it on each client.
+
 ## Existing client
 
 Skip the baseline. Run only the migrations newer than the last one applied to that client.
@@ -34,3 +39,5 @@ Tick a migration once it has run successfully in that client's SQL Editor.
 | 20261213000200_fix_credit_debit_notes | ☐ | ☐ |
 | 20261213000300_invoice_policies_tax_invoice_only | ☐ | ☐ |
 | 20261214000100_company_branding | ☐ | ☐ |
+| 20261215000100_new_products_no_stock | ☐ | ☐ |
+| 20261216000100_realtime_publication | ☐ | ☐ |

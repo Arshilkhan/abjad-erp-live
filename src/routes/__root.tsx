@@ -11,6 +11,8 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/features/auth/auth-context";
+import { isTestEnv } from "@/lib/app-env";
+import { RealtimeSync } from "@/features/realtime/realtime-sync";
 import { companyDisplayName, publicBrandingQuery } from "@/lib/branding";
 import { migrateLegacyStorageKeys } from "@/lib/legacy-storage-keys";
 
@@ -129,9 +131,23 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <RealtimeSync />
         <Outlet />
         <Toaster richColors position="top-right" />
+        {isTestEnv() && <TestEnvironmentBadge />}
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+/** Always visible in the test environment, so it is never mistaken for production. */
+function TestEnvironmentBadge() {
+  return (
+    <div
+      role="status"
+      className="pointer-events-none fixed bottom-3 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-amber-500 px-3 py-1 text-xs font-semibold tracking-wide text-black shadow-md"
+    >
+      TEST ENVIRONMENT
+    </div>
   );
 }
